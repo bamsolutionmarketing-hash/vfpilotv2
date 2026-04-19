@@ -24,27 +24,27 @@ export function middleware(request: NextRequest) {
     return NextResponse.next()
   }
   
-  // Check for auth token (simplified for local development)
-  // In production, this would verify Supabase session
-  const authToken = request.cookies.get('auth-token')?.value
-  
+  // TODO: Enable auth when Phase 5 is complete
+  // For now, allow all routes in local development
+  // const authToken = request.cookies.get('auth-token')?.value
+  //
   // Protected app routes - redirect to login if not authenticated
-  if (pathname.startsWith('/home') || 
-      pathname.startsWith('/journal') || 
-      pathname.startsWith('/arcade') ||
-      pathname.startsWith('/settings')) {
-    if (!authToken) {
-      return NextResponse.redirect(new URL('/login', request.url))
-    }
-  }
-  
+  // if (pathname.startsWith('/home') || 
+  //     pathname.startsWith('/journal') || 
+  //     pathname.startsWith('/arcade') ||
+  //     pathname.startsWith('/settings')) {
+  //   if (!authToken) {
+  //     return NextResponse.redirect(new URL('/login', request.url))
+  //   }
+  // }
+  //
   // Admin routes - check admin role
-  if (pathname.startsWith('/admin')) {
-    const userRole = request.cookies.get('user-role')?.value
-    if (userRole !== 'admin') {
-      return NextResponse.redirect(new URL('/home', request.url))
-    }
-  }
+  // if (pathname.startsWith('/admin')) {
+  //   const userRole = request.cookies.get('user-role')?.value
+  //   if (userRole !== 'admin') {
+  //     return NextResponse.redirect(new URL('/home', request.url))
+  //   }
+  // }
   
   return NextResponse.next()
 }

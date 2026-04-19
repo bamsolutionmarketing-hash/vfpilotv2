@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { Settings, LogOut } from 'lucide-react'
+import PriceTicker from '@/components/PriceTicker'
 
 export default function AppLayout({
   children,
@@ -8,10 +10,10 @@ export default function AppLayout({
   return (
     <div className="min-h-screen">
       {/* Top bar */}
-      <header className="fixed top-0 left-0 right-0 z-50 glass">
+      <header className="fixed top-0 left-0 right-0 z-50 glass border-b border-surface-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <Link href="/home" className="text-xl font-bold text-emerald-400">
+            <Link href="/home" className="text-xl font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
               VFPilot
             </Link>
             
@@ -23,19 +25,26 @@ export default function AppLayout({
               </div>
               
               {/* Avatar */}
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400" />
+              <Link href="/settings" className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-xs font-bold text-surface-900">
+                U
+              </Link>
               
               {/* Settings */}
-              <Link href="/settings" className="text-surface-300 hover:text-white">
-                ⚙️
+              <Link href="/settings" className="text-surface-400 hover:text-white transition-colors">
+                <Settings size={18} />
               </Link>
             </div>
           </div>
         </div>
       </header>
 
+      {/* Price Ticker — visible on both boards */}
+      <div className="fixed top-16 left-0 right-0 z-40">
+        <PriceTicker />
+      </div>
+
       {/* Main content */}
-      <main className="pt-16">
+      <main className="pt-24">
         {children}
       </main>
     </div>
