@@ -1,9 +1,9 @@
 # Build Progress — VFPilot v2
 
 ```
-LAST_COMPLETED_STEP: 0044
-CURRENT_PHASE: Phase 2 — Supabase + Database
-STATUS: Phase 1 Complete
+LAST_COMPLETED_STEP: 0091
+CURRENT_PHASE: Phase 3 — Next.js Bootstrap
+STATUS: Phase 2 Local-First Complete
 ```
 
 ---
@@ -11,7 +11,7 @@ STATUS: Phase 1 Complete
 ## Phase Checklist (652 steps total)
 
 - [x] Phase 1 — Environment Setup (0001–0044) ✅
-- [ ] Phase 2 — Supabase + Database 24 tables (0045–0091)
+- [x] Phase 2 — Database Schema + Local SQLite (0045–0091) ✅
 - [ ] Phase 3 — Next.js Bootstrap (0092–0119)
 - [ ] Phase 4 — Public Website (0120–0137)
 - [ ] Phase 5 — Auth: Login + Register (0138–0160)
