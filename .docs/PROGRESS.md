@@ -1,9 +1,9 @@
 # Build Progress — VFPilot v2
 
 ```
-LAST_COMPLETED_STEP: 0137
-CURRENT_PHASE: Phase 5 — Auth: Login + Register
-STATUS: Phase 4 Complete
+LAST_COMPLETED_STEP: 0192
+CURRENT_PHASE: Phase 7 — Journal: Dashboard + Write + History
+STATUS: Phase 6 Complete
 ```
 
 ---
@@ -14,8 +14,8 @@ STATUS: Phase 4 Complete
 - [x] Phase 2 — Database Schema + Local SQLite (0045–0091) ✅
 - [x] Phase 3 — Next.js Bootstrap (0092–0119) ✅
 - [x] Phase 4 — Public Website (0120–0137) ✅
-- [ ] Phase 5 — Auth: Login + Register (0138–0160)
-- [ ] Phase 6 — Board Selection + Ticker (0161–0192)
+- [ ] Phase 5 — Auth: Login + Register (0138–0160) ⏳ skipped (local stubs)
+- [x] Phase 6 — Board Selection + Ticker (0161–0192) ✅
 - [ ] Phase 7 — Journal: Dashboard + Write + History (0193–0239)
 - [ ] Phase 8 — Journal: AI Coach + Insights + Habits (0240–0294)
 - [ ] Phase 9 — Journal: Trader Test 40Q + Learning (0295–0317)
