@@ -9,8 +9,8 @@
 ## Progress
 
 ```
-LAST_COMPLETED_STEP: 0000
-CURRENT_PHASE: Phase 1
+LAST_COMPLETED_STEP: 0044
+CURRENT_PHASE: Phase 2
 ```
 
 ---
@@ -53,16 +53,16 @@ CURRENT_PHASE: Phase 1
 - [ ] **0032.** vercel login
 - [ ] **0033.** mkdir ~/dev/VFPilot && cd
 - [ ] **0034.** Copy .docs/ folder from template
-- [ ] **0035.** git init
-- [ ] **0036.** Create .gitignore
-- [ ] **0037.** Open in Windsurf
-- [ ] **0038.** git add . && git commit -m "chore: init"
-- [ ] **0039.** Verify all tools installed
-- [ ] **0040.** Read AI_INSTRUCTIONS.md
-- [ ] **0041.** Read PROJECT_CONTEXT.md
-- [ ] **0042.** Read FEATURE_SPEC.md
-- [ ] **0043.** Understand 2-board + 20-game architecture
-- [ ] **0044.** Mark Phase 1 complete
+- [x] **0035.** git init ✅
+- [x] **0036.** Create .gitignore ✅
+- [x] **0037.** Open in Windsurf ✅
+- [x] **0038.** git add . && git commit -m "chore: init" ✅
+- [x] **0039.** Verify all tools installed ✅
+- [x] **0040.** Read AI_INSTRUCTIONS.md ✅
+- [x] **0041.** Read PROJECT_CONTEXT.md ✅
+- [x] **0042.** Read FEATURE_SPEC.md ✅
+- [x] **0043.** Understand 2-board + 20-game architecture ✅
+- [x] **0044.** Mark Phase 1 complete ✅
 
 ---
 
