@@ -1,7 +1,162 @@
 'use client'
 
-import { useState } from 'react'
-import { ChevronLeft, ChevronRight, Check, Flame, Trophy } from 'lucide-react'
+import { useState, useMemo } from 'react'
+import { Check } from 'lucide-react'
+
+type HabitStatus = 'done' | 'missed' | 'empty'
+
+const SEG_COLORS: Record<HabitStatus, string> = {
+  done: '#10b981',
+  missed: '#ef4444',
+  empty: '',
+}
+
+function getDaysInMonth(month: number, year: number) {
+  return new Date(year, month + 1, 0).getDate()
+}
+
+// Radial habit calendar — each spoke = 1 day, each layer = 1 habit
+function RadialCalendar({
+  month, year, data, habitCount, onPrev, onNext,
+}: {
+  month: number
+  year: number
+  data: { habits: HabitStatus[] }[]
+  habitCount: number
+  onPrev: () => void
+  onNext: () => void
+}) {
+  const cx = 250, cy = 250
+  const innerR = 58       // center label circle
+  const segStart = 64     // first segment inner edge
+  const segSize = 11      // px per habit layer
+  const segWidth = 6      // bar thickness
+  const maxR = segStart + habitCount * segSize
+  const labelR = maxR + 22
+  const totalDays = getDaysInMonth(month, year)
+  const angleStep = (2 * Math.PI) / totalDays
+  const startAngle = -Math.PI / 2   // 12 o'clock, clockwise
+
+  const today = new Date()
+  const isCurrentMonth = month === today.getMonth() && year === today.getFullYear()
+  const todayDay = today.getDate()
+
+  const monthLabel = new Date(year, month)
+    .toLocaleDateString('vi-VN', { month: 'short' })
+    .replace('.', '')
+    .toUpperCase()
+
+  return (
+    <div>
+      <svg width="100%" viewBox="0 0 500 500">
+        {/* Subtle ring guides per habit layer */}
+        {Array.from({ length: habitCount + 1 }, (_, i) => (
+          <circle
+            key={i}
+            cx={cx} cy={cy}
+            r={segStart + i * segSize}
+            fill="none"
+            stroke="#1e293b"
+            strokeWidth={0.5}
+            opacity={0.6}
+          />
+        ))}
+
+        {/* Center circle */}
+        <circle cx={cx} cy={cy} r={innerR} fill="#0f172a" stroke="#334155" strokeWidth={1.5} />
+        <text x={cx} y={cy - 10} textAnchor="middle" fill="#64748b" fontSize="11" fontFamily="system-ui">
+          {monthLabel}
+        </text>
+        <text x={cx} y={cy + 12} textAnchor="middle" fill="#f1f5f9" fontSize="22" fontWeight="700" fontFamily="system-ui">
+          {year}
+        </text>
+
+        {/* Spokes + segments + day numbers */}
+        {data.map(({ habits }, i) => {
+          const day = i + 1
+          const angle = startAngle + i * angleStep
+          const angleDeg = (angle * 180) / Math.PI
+          const lx = cx + labelR * Math.cos(angle)
+          const ly = cy + labelR * Math.sin(angle)
+          const isToday = isCurrentMonth && day === todayDay
+
+          return (
+            <g key={day}>
+              {/* Spoke line */}
+              <line
+                x1={cx + innerR + 2} y1={cy}
+                x2={cx + maxR} y2={cy}
+                stroke={isToday ? '#10b981' : '#334155'}
+                strokeWidth={isToday ? 1 : 0.5}
+                opacity={0.5}
+                transform={`rotate(${angleDeg} ${cx} ${cy})`}
+              />
+
+              {/* Habit segment bars — more habits = more layers */}
+              {habits.map((status, hi) => {
+                if (status === 'empty') return null
+                return (
+                  <rect
+                    key={hi}
+                    x={cx + segStart + hi * segSize}
+                    y={cy - segWidth / 2}
+                    width={segSize - 1.5}
+                    height={segWidth}
+                    fill={SEG_COLORS[status]}
+                    rx={2}
+                    opacity={0.9}
+                    transform={`rotate(${angleDeg} ${cx} ${cy})`}
+                  />
+                )
+              })}
+
+              {/* Day number label */}
+              <text
+                x={lx} y={ly}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fill={isToday ? '#10b981' : '#475569'}
+                fontSize={isToday ? '11' : '9'}
+                fontWeight={isToday ? '700' : '400'}
+                fontFamily="system-ui"
+              >
+                {day}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+
+      {/* Month navigation */}
+      <div className="flex items-center justify-center gap-6 -mt-4 mb-1">
+        <button onClick={onPrev} className="px-2 py-1 rounded-lg hover:bg-surface-800 text-surface-400 transition-colors text-sm">
+          ◀
+        </button>
+        <span className="text-sm text-surface-300 font-medium">
+          {new Date(year, month).toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' })}
+        </span>
+        <button onClick={onNext} className="px-2 py-1 rounded-lg hover:bg-surface-800 text-surface-400 transition-colors text-sm">
+          ▶
+        </button>
+      </div>
+
+      {/* Legend */}
+      <div className="flex items-center justify-center gap-6 mt-3 text-xs text-surface-500">
+        <span className="flex items-center gap-2">
+          <span className="w-4 h-2.5 rounded inline-block bg-emerald-500" />
+          Done
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="w-4 h-2.5 rounded inline-block bg-red-500" />
+          Missed
+        </span>
+        <span className="flex items-center gap-2 text-surface-600">
+          (mỗi lớp = 1 thói quen)
+        </span>
+      </div>
+    </div>
+  )
+}
 
 // 12 Default Habits across 4 groups
 const DEFAULT_HABITS = [
@@ -47,7 +202,7 @@ type ViewMode = 'habits' | 'heatmap' | 'challenges'
 export default function HabitsPage() {
   const [view, setView] = useState<ViewMode>('habits')
   const [checkedHabits, setCheckedHabits] = useState<Set<string>>(new Set())
-  const [heatmapMonth, setHeatmapMonth] = useState(() => {
+  const [calMonth, setCalMonth] = useState(() => {
     const now = new Date()
     return { month: now.getMonth(), year: now.getFullYear() }
   })
@@ -65,37 +220,58 @@ export default function HabitsPage() {
   const totalCount = DEFAULT_HABITS.length
   const completionPercent = Math.round((completedCount / totalCount) * 100)
 
-  // Group habits
   const groups = DEFAULT_HABITS.reduce<Record<string, typeof DEFAULT_HABITS>>((acc, h) => {
     if (!acc[h.group]) acc[h.group] = []
     acc[h.group].push(h)
     return acc
   }, {})
 
-  // Heatmap data (mock — will come from DB)
-  const getDaysInMonth = (month: number, year: number) => new Date(year, month + 1, 0).getDate()
-  const getFirstDayOfWeek = (month: number, year: number) => new Date(year, month, 1).getDay()
+  const prevMonth = () => setCalMonth(prev => {
+    const month = prev.month === 0 ? 11 : prev.month - 1
+    const year = prev.month === 0 ? prev.year - 1 : prev.year
+    return { month, year }
+  })
 
-  const daysInMonth = getDaysInMonth(heatmapMonth.month, heatmapMonth.year)
-  const firstDay = getFirstDayOfWeek(heatmapMonth.month, heatmapMonth.year)
+  const nextMonth = () => setCalMonth(prev => {
+    const month = prev.month === 11 ? 0 : prev.month + 1
+    const year = prev.month === 11 ? prev.year + 1 : prev.year
+    return { month, year }
+  })
 
-  const prevMonth = () => {
-    setHeatmapMonth(prev => {
-      const month = prev.month === 0 ? 11 : prev.month - 1
-      const year = prev.month === 0 ? prev.year - 1 : prev.year
-      return { month, year }
+  const today = new Date()
+  const todayDay = today.getDate()
+  const isCurrentMonth = calMonth.month === today.getMonth() && calMonth.year === today.getFullYear()
+
+  // Build per-day habit data for the radial calendar
+  const calendarData = useMemo(() => {
+    const total = getDaysInMonth(calMonth.month, calMonth.year)
+    return Array.from({ length: total }, (_, i) => {
+      const day = i + 1
+
+      if (isCurrentMonth && day === todayDay) {
+        // Today: reflect the actual checked habits
+        return {
+          habits: DEFAULT_HABITS.map(h =>
+            checkedHabits.has(h.id) ? 'done' : 'empty'
+          ) as HabitStatus[],
+        }
+      } else if (isCurrentMonth && day > todayDay) {
+        // Future days: all empty
+        return { habits: DEFAULT_HABITS.map(() => 'empty' as HabitStatus) }
+      } else {
+        // Past days: deterministic pseudo-random mock (stable across renders)
+        const seed = day + calMonth.month * 31 + calMonth.year
+        return {
+          habits: DEFAULT_HABITS.map((_, idx) => {
+            const v = ((seed * 1031 + idx * 797 + day * 233) >>> 0) % 100
+            if (v < 62) return 'done' as HabitStatus
+            if (v < 78) return 'missed' as HabitStatus
+            return 'empty' as HabitStatus
+          }),
+        }
+      }
     })
-  }
-
-  const nextMonth = () => {
-    setHeatmapMonth(prev => {
-      const month = prev.month === 11 ? 0 : prev.month + 1
-      const year = prev.month === 11 ? prev.year + 1 : prev.year
-      return { month, year }
-    })
-  }
-
-  const monthName = new Date(heatmapMonth.year, heatmapMonth.month).toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' })
+  }, [checkedHabits, calMonth.month, calMonth.year, isCurrentMonth, todayDay])
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -110,7 +286,7 @@ export default function HabitsPage() {
       <div className="flex gap-1 bg-surface-800 rounded-xl p-1">
         {([
           ['habits', 'Hôm nay'],
-          ['heatmap', 'Lịch'],
+          ['heatmap', 'Lịch xoay'],
           ['challenges', 'Thử thách'],
         ] as [ViewMode, string][]).map(([key, label]) => (
           <button
@@ -128,7 +304,6 @@ export default function HabitsPage() {
       {/* Today's Habits */}
       {view === 'habits' && (
         <div className="space-y-6">
-          {/* Progress bar */}
           <div className="glass rounded-xl p-4">
             <div className="flex justify-between text-sm mb-2">
               <span className="text-surface-400">Tiến độ hôm nay</span>
@@ -142,7 +317,6 @@ export default function HabitsPage() {
             </div>
           </div>
 
-          {/* Habit groups */}
           {Object.entries(groups).map(([group, habits]) => (
             <div key={group}>
               <h3 className="text-sm font-semibold text-surface-400 mb-3">{group}</h3>
@@ -174,63 +348,17 @@ export default function HabitsPage() {
         </div>
       )}
 
-      {/* Heatmap Calendar */}
+      {/* Radial Calendar */}
       {view === 'heatmap' && (
-        <div className="glass rounded-xl p-5">
-          <div className="flex items-center justify-between mb-4">
-            <button onClick={prevMonth} className="p-1.5 rounded-lg hover:bg-surface-800 text-surface-400">
-              <ChevronLeft size={18} />
-            </button>
-            <span className="text-sm font-medium capitalize">{monthName}</span>
-            <button onClick={nextMonth} className="p-1.5 rounded-lg hover:bg-surface-800 text-surface-400">
-              <ChevronRight size={18} />
-            </button>
-          </div>
-
-          {/* Day labels */}
-          <div className="grid grid-cols-7 gap-1 mb-1">
-            {['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'].map(d => (
-              <div key={d} className="text-center text-[10px] text-surface-500 py-1">{d}</div>
-            ))}
-          </div>
-
-          {/* Calendar grid */}
-          <div className="grid grid-cols-7 gap-1">
-            {Array.from({ length: firstDay }).map((_, i) => (
-              <div key={`empty-${i}`} />
-            ))}
-            {Array.from({ length: daysInMonth }).map((_, i) => {
-              const day = i + 1
-              const isToday = day === new Date().getDate() && heatmapMonth.month === new Date().getMonth() && heatmapMonth.year === new Date().getFullYear()
-              // Mock density — will come from DB
-              const density = 0
-              return (
-                <div
-                  key={day}
-                  className={`aspect-square rounded-lg flex items-center justify-center text-xs ${
-                    isToday ? 'ring-1 ring-emerald-400' : ''
-                  } ${
-                    density >= 80 ? 'bg-emerald-500/40 text-white' :
-                    density >= 50 ? 'bg-emerald-500/20 text-surface-300' :
-                    density > 0 ? 'bg-emerald-500/10 text-surface-400' :
-                    'bg-surface-800 text-surface-500'
-                  }`}
-                >
-                  {day}
-                </div>
-              )
-            })}
-          </div>
-
-          {/* Legend */}
-          <div className="flex items-center justify-end gap-1 mt-3">
-            <span className="text-[10px] text-surface-500">Ít</span>
-            <div className="w-3 h-3 rounded bg-surface-800" />
-            <div className="w-3 h-3 rounded bg-emerald-500/10" />
-            <div className="w-3 h-3 rounded bg-emerald-500/20" />
-            <div className="w-3 h-3 rounded bg-emerald-500/40" />
-            <span className="text-[10px] text-surface-500">Nhiều</span>
-          </div>
+        <div className="glass rounded-2xl p-4">
+          <RadialCalendar
+            month={calMonth.month}
+            year={calMonth.year}
+            data={calendarData}
+            habitCount={DEFAULT_HABITS.length}
+            onPrev={prevMonth}
+            onNext={nextMonth}
+          />
         </div>
       )}
 
