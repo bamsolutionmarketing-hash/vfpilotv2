@@ -1,9 +1,9 @@
 # Build Progress — VFPilot v2
 
 ```
-LAST_COMPLETED_STEP: 0091
-CURRENT_PHASE: Phase 3 — Next.js Bootstrap
-STATUS: Phase 2 Local-First Complete
+LAST_COMPLETED_STEP: 0119
+CURRENT_PHASE: Phase 4 — Public Website
+STATUS: Phase 3 Complete
 ```
 
 ---
@@ -12,7 +12,7 @@ STATUS: Phase 2 Local-First Complete
 
 - [x] Phase 1 — Environment Setup (0001–0044) ✅
 - [x] Phase 2 — Database Schema + Local SQLite (0045–0091) ✅
-- [ ] Phase 3 — Next.js Bootstrap (0092–0119)
+- [x] Phase 3 — Next.js Bootstrap (0092–0119) ✅
 - [ ] Phase 4 — Public Website (0120–0137)
 - [ ] Phase 5 — Auth: Login + Register (0138–0160)
 - [ ] Phase 6 — Board Selection + Ticker (0161–0192)

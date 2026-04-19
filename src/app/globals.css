@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 255, 255, 255;
+  --background-start-rgb: 2, 6, 23;
+  --background-end-rgb: 15, 23, 42;
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+  
+  body {
+    @apply bg-surface-900 text-white antialiased;
+    background: linear-gradient(
+      to bottom,
+      rgb(var(--background-start-rgb)),
+      rgb(var(--background-end-rgb))
+    );
+    min-height: 100vh;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .gradient-emerald {
+    @apply bg-gradient-to-br from-emerald-500/20 via-emerald-500/10 to-transparent;
+  }
+  
+  .gradient-purple {
+    @apply bg-gradient-to-br from-purple-500/20 via-purple-500/10 to-transparent;
+  }
+  
+  .glass {
+    @apply bg-surface-800/80 backdrop-blur-xl border border-surface-700/50;
+  }
+  
+  .card-hover {
+    @apply transition-all duration-300 hover:scale-[1.02] hover:shadow-xl;
+  }
+}
