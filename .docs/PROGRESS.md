@@ -1,9 +1,9 @@
 # Build Progress — VFPilot v2
 
 ```
-LAST_COMPLETED_STEP: 0294
-CURRENT_PHASE: Phase 9 — Journal: Trader Test 40Q + Learning
-STATUS: Phase 8 Complete
+LAST_COMPLETED_STEP: 0317
+CURRENT_PHASE: Phase 10 — Arcade: Core Foundation
+STATUS: Phase 9 Complete
 ```
 
 ---
@@ -18,7 +18,7 @@ STATUS: Phase 8 Complete
 - [x] Phase 6 — Board Selection + Ticker (0161–0192) ✅
 - [x] Phase 7 — Journal: Dashboard + Write + History (0193–0239) ✅
 - [x] Phase 8 — Journal: AI Coach + Insights + Habits (0240–0294) ✅
-- [ ] Phase 9 — Journal: Trader Test 40Q + Learning (0295–0317)
+- [x] Phase 9 — Journal: Trader Test 40Q + Learning (0295–0317) ✅
 - [ ] Phase 10 — Arcade: Core Foundation (0318–0415)
 - [ ] Phase 11 — Arcade: Viral Games 1-10 (0416–0471)
 - [ ] Phase 12 — Arcade: Flow State TA 11-20 (0472–0519)
