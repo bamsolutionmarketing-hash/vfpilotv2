@@ -50,7 +50,7 @@ export default function LearnPage() {
             <GraduationCap className="text-purple-400" />
             Thư viện Học tập
           </h1>
-          <p className="text-xs text-surface-400 mt-1">150 bài microlearning — tâm lý, risk, charts & kỷ luật</p>
+          <p className="text-xs text-surface-400 mt-1">300 bài microlearning — tâm lý, risk, charts & kỷ luật</p>
         </div>
         <div className="text-right">
           <div className="text-xs text-emerald-400 font-bold">+10 XP/bài</div>
@@ -149,12 +149,12 @@ export default function LearnPage() {
               <div className="space-y-2">
                 <h2 className="text-sm font-bold text-emerald-400 flex items-center gap-2">
                   <TrendingUp size={14} />
-                  Cơ bản (Bài 1-18)
+                  Cơ bản (Bài 1-50)
                 </h2>
-                {beginnerLessons.slice(0, 6).map(a => <LessonCard key={a.slug} article={a} />)}
-                {beginnerLessons.length > 6 && (
+                {beginnerLessons.slice(0, 15).map(a => <LessonCard key={a.slug} article={a} />)}
+                {beginnerLessons.length > 15 && (
                   <p className="text-xs text-surface-500 text-center py-2">
-                    +{beginnerLessons.length - 6} bài khác
+                    +{beginnerLessons.length - 15} bài khác
                   </p>
                 )}
               </div>
@@ -165,9 +165,9 @@ export default function LearnPage() {
               <div className="space-y-2 pt-4 border-t border-surface-800">
                 <h2 className="text-sm font-bold text-amber-400 flex items-center gap-2">
                   <TrendingUp size={14} />
-                  Trung cấp (Bài 51-100)
+                  Trung cấp (Bài 51-125)
                 </h2>
-                {intermediateLessons.slice(0, 4).map(a => <LessonCard key={a.slug} article={a} />)}
+                {intermediateLessons.slice(0, 20).map(a => <LessonCard key={a.slug} article={a} />)}
               </div>
             )}
             
@@ -176,9 +176,9 @@ export default function LearnPage() {
               <div className="space-y-2 pt-4 border-t border-surface-800">
                 <h2 className="text-sm font-bold text-rose-400 flex items-center gap-2">
                   <TrendingUp size={14} />
-                  Nâng cao (Bài 101-150)
+                  Nâng cao (Bài 126-300)
                 </h2>
-                {advancedLessons.slice(0, 4).map(a => <LessonCard key={a.slug} article={a} />)}
+                {advancedLessons.slice(0, 30).map(a => <LessonCard key={a.slug} article={a} />)}
               </div>
             )}
           </>

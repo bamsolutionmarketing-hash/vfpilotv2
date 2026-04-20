@@ -84,7 +84,7 @@ export default function ArticleDetailPage() {
         {/* Lesson number badge */}
         <div className="flex items-center gap-3 mb-4">
           <span className="px-3 py-1 bg-purple-500/10 text-purple-400 text-sm font-bold rounded-full border border-purple-500/20">
-            Bài {article.lessonNumber}/150
+            Bài {article.lessonNumber}/300
           </span>
           <span className={`px-2 py-1 rounded text-[10px] font-bold border ${diffStyle.bg} ${diffStyle.text} ${diffStyle.border}`}>
             {diffStyle.label}
@@ -161,7 +161,7 @@ export default function ArticleDetailPage() {
         {!article.lessonNumber || article.lessonNumber <= 1 && <div />}
         
         {/* Next */}
-        {article.lessonNumber < 150 && (
+        {article.lessonNumber < 300 && (
           <Link 
             href={`/journal/learn/${ARTICLES[article.lessonNumber]?.slug}`}
             className="flex items-center gap-1 text-xs text-surface-400 hover:text-purple-400 transition-colors ml-auto"

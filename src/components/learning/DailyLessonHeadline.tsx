@@ -63,7 +63,7 @@ export default function DailyLessonHeadline() {
             </span>
             <span className="text-xs text-surface-500">•</span>
             <span className="text-xs text-purple-400 font-medium">
-              #{dayNumber}/150
+              #{dayNumber}/300
             </span>
             {isRead && (
               <span className="text-xs text-emerald-400 ml-auto">
