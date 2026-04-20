@@ -53,7 +53,7 @@ export default function PriceTicker() {
       <div 
         className="flex items-center h-full gap-6 px-4 whitespace-nowrap absolute"
         style={{
-          animation: 'scroll-left 40s linear infinite',
+          animation: 'scroll-left 180s linear infinite',
         }}
       >
         {duplicatedPrices.map((p, idx) => (

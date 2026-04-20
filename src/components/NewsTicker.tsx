@@ -1,46 +1,148 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
+import { ChevronUp, ChevronDown } from 'lucide-react'
 
-declare global {
-  interface Window {
-    TradingView?: any
-  }
+// TradingView RSS News Feed
+interface TradingViewNews {
+  title: string
+  source: string
+  published: number
+  category: string
+  url: string
 }
 
+const TV_NEWS_API = 'https://news-headlines.tradingview.com/v2/headlines?platform=web&lang=en&locale=us'
+
+const DEFAULT_NEWS: TradingViewNews[] = [
+  { title: 'Đang tải tin tức...', source: 'System', published: Date.now(), category: 'general', url: '#' },
+  { title: 'Kết nối TradingView...', source: 'System', published: Date.now(), category: 'general', url: '#' },
+  { title: 'Đang cập nhật...', source: 'System', published: Date.now(), category: 'general', url: '#' },
+  { title: 'Chờ dữ liệu...', source: 'System', published: Date.now(), category: 'general', url: '#' },
+]
+
+const CATEGORY_COLORS: Record<string, string> = {
+  'general': 'text-surface-400',
+  'forex': 'text-cyan-400',
+  'crypto': 'text-purple-400',
+  'stock': 'text-emerald-400',
+  'index': 'text-amber-400',
+  'futures': 'text-blue-400',
+  'bond': 'text-rose-400',
+}
+
+const CATEGORY_LABELS: Record<string, string> = {
+  'general': 'Tin',
+  'forex': 'Forex',
+  'crypto': 'Crypto',
+  'stock': 'Stock',
+  'index': 'Chỉ số',
+  'futures': 'Futures',
+  'bond': 'Bond',
+}
+
+const ITEMS_PER_VIEW = 2
+
 export default function NewsTicker() {
-  const containerRef = useRef<HTMLDivElement>(null)
+  const [news, setNews] = useState<TradingViewNews[]>(DEFAULT_NEWS)
+  const [currentIndex, setCurrentIndex] = useState(0)
+
+  const fetchNews = async () => {
+    try {
+      const response = await fetch(TV_NEWS_API, {
+        headers: { 'Accept': 'application/json' }
+      })
+      if (!response.ok) throw new Error('Failed to fetch news')
+      
+      const data = await response.json()
+      if (data.items && Array.isArray(data.items)) {
+        const formattedNews = data.items.slice(0, 20).map((item: any) => ({
+          title: item.title || 'No title',
+          source: item.source || 'TradingView',
+          published: item.published || Date.now(),
+          category: item.category || 'general',
+          url: item.url || '#'
+        }))
+        setNews(formattedNews)
+        setCurrentIndex(0)
+      }
+    } catch (error) {
+      console.log('News fetch error:', error)
+    }
+  }
 
   useEffect(() => {
-    // Load TradingView script
-    const script = document.createElement('script')
-    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-timeline.js'
-    script.async = true
-    script.innerHTML = JSON.stringify({
-      "feedMode": "all_symbols",
-      "isTransparent": true,
-      "displayMode": "compact",
-      "width": "100%",
-      "height": "100%",
-      "colorTheme": "dark",
-      "locale": "en"
-    })
-
-    if (containerRef.current) {
-      containerRef.current.innerHTML = ''
-      containerRef.current.appendChild(script)
-    }
-
-    return () => {
-      if (containerRef.current) {
-        containerRef.current.innerHTML = ''
-      }
-    }
+    fetchNews()
+    const fetchInterval = setInterval(fetchNews, 300_000) // Refresh data every 5 min
+    return () => clearInterval(fetchInterval)
   }, [])
 
+  // Auto slide every 1 minute
+  useEffect(() => {
+    const slideInterval = setInterval(() => {
+      setCurrentIndex(prev => (prev + ITEMS_PER_VIEW) % news.length)
+    }, 60_000)
+    return () => clearInterval(slideInterval)
+  }, [news.length])
+
+  const visibleNews = news.slice(currentIndex, currentIndex + ITEMS_PER_VIEW)
+  const displayNews = visibleNews.length < ITEMS_PER_VIEW 
+    ? [...visibleNews, ...news.slice(0, ITEMS_PER_VIEW - visibleNews.length)]
+    : visibleNews
+
+  const handlePrev = () => {
+    setCurrentIndex(prev => {
+      const newIndex = prev - ITEMS_PER_VIEW
+      return newIndex < 0 ? news.length - (Math.abs(newIndex) % news.length || ITEMS_PER_VIEW) : newIndex
+    })
+  }
+
+  const handleNext = () => {
+    setCurrentIndex(prev => (prev + ITEMS_PER_VIEW) % news.length)
+  }
+
   return (
-    <div className="h-7 bg-surface-900 border-b border-surface-800 overflow-hidden">
-      <div ref={containerRef} className="h-full w-full" />
+    <div className="bg-surface-900 border-b border-surface-800 p-2">
+      <div className="flex items-center gap-2">
+        {/* Navigation - horizontal */}
+        <div className="flex items-center gap-1">
+          <button 
+            onClick={handlePrev}
+            className="p-1 rounded hover:bg-surface-700 text-surface-400 hover:text-white transition-colors"
+          >
+            <ChevronUp size={12} />
+          </button>
+          <button 
+            onClick={handleNext}
+            className="p-1 rounded hover:bg-surface-700 text-surface-400 hover:text-white transition-colors"
+          >
+            <ChevronDown size={12} />
+          </button>
+        </div>
+
+        {/* News List - 2 columns */}
+        <div className="flex-1 grid grid-cols-2 gap-2">
+          {displayNews.map((item, idx) => (
+            <a
+              key={`${currentIndex}-${idx}-${item.published}`}
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 text-xs hover:bg-surface-800 px-2 py-1 rounded transition-colors"
+            >
+              <span className={`font-bold shrink-0 ${CATEGORY_COLORS[item.category] || 'text-surface-400'}`}>
+                [{CATEGORY_LABELS[item.category] || item.category.toUpperCase()}]
+              </span>
+              <span className="text-surface-300 truncate flex-1">
+                {item.title}
+              </span>
+              <span className="text-surface-500 text-[10px] shrink-0">
+                {item.source}
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

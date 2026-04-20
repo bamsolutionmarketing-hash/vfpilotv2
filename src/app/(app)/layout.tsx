@@ -44,13 +44,13 @@ export default function AppLayout({
         <PriceTicker />
       </div>
 
-      {/* News Ticker — Financial news headlines */}
+      {/* News Ticker — Financial news (2 items, 2 columns) */}
       <div className="fixed top-24 left-0 right-0 z-40">
         <NewsTicker />
       </div>
 
       {/* Main content */}
-      <main className="pt-32">
+      <main className="pt-36">
         {children}
       </main>
     </div>
