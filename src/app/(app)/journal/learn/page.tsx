@@ -151,10 +151,10 @@ export default function LearnPage() {
                   <TrendingUp size={14} />
                   Cơ bản (Bài 1-50)
                 </h2>
-                {beginnerLessons.slice(0, 15).map(a => <LessonCard key={a.slug} article={a} />)}
-                {beginnerLessons.length > 15 && (
+                {beginnerLessons.slice(0, 6).map(a => <LessonCard key={a.slug} article={a} />)}
+                {beginnerLessons.length > 6 && (
                   <p className="text-xs text-surface-500 text-center py-2">
-                    +{beginnerLessons.length - 15} bài khác
+                    +{beginnerLessons.length - 6} bài khác
                   </p>
                 )}
               </div>
@@ -167,7 +167,7 @@ export default function LearnPage() {
                   <TrendingUp size={14} />
                   Trung cấp (Bài 51-125)
                 </h2>
-                {intermediateLessons.slice(0, 20).map(a => <LessonCard key={a.slug} article={a} />)}
+                {intermediateLessons.slice(0, 8).map(a => <LessonCard key={a.slug} article={a} />)}
               </div>
             )}
             
@@ -178,7 +178,7 @@ export default function LearnPage() {
                   <TrendingUp size={14} />
                   Nâng cao (Bài 126-300)
                 </h2>
-                {advancedLessons.slice(0, 30).map(a => <LessonCard key={a.slug} article={a} />)}
+                {advancedLessons.slice(0, 10).map(a => <LessonCard key={a.slug} article={a} />)}
               </div>
             )}
           </>

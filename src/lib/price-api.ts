@@ -5,7 +5,7 @@ export interface PriceData {
   symbol: string
   price: number
   change24h?: number
-  source: 'binance-spot' | 'binance-futures' | 'forex'
+  source: 'binance-spot' | 'binance-futures' | 'forex' | 'stock'
   updatedAt: number
 }
 
@@ -13,14 +13,34 @@ export interface PriceData {
 const CACHE_TTL = 30_000
 const priceCache = new Map<string, { data: PriceData; timestamp: number }>()
 
-// Binance spot symbols
-const BINANCE_SPOT_SYMBOLS = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'XRPUSDT']
+// Mock stock prices for demo (in production, use Alpha Vantage, Finnhub, or similar)
+const STOCK_MOCK_PRICES: Record<string, number> = {
+  'AAPL': 178.35, 'MSFT': 425.50, 'GOOGL': 165.20, 'AMZN': 185.80,
+  'TSLA': 245.60, 'NVDA': 890.15, 'META': 505.75, 'NFLX': 485.30
+}
 
-// Binance futures symbols (XAUUSDT only available on futures)
-const BINANCE_FUTURES_SYMBOLS = ['XAUUSDT']
+// Binance spot symbols - Crypto
+const BINANCE_SPOT_SYMBOLS = [
+  'BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'XRPUSDT',
+  'ADAUSDT', 'DOGEUSDT', 'LINKUSDT', 'LTCUSDT', 'DOTUSDT',
+  'AVAXUSDT', 'MATICUSDT', 'ATOMUSDT', 'UNIUSDT', 'AAVEUSDT'
+]
 
-// Forex pairs
-const FOREX_PAIRS = ['EURUSD', 'USDJPY', 'GBPUSD', 'AUDUSD']
+// Binance futures symbols - Commodities (Gold & Silver)
+const BINANCE_FUTURES_SYMBOLS = ['XAUUSDT', 'XAGUSDT']
+
+// Forex pairs - Major pairs (12 pairs)
+const FOREX_PAIRS = [
+  'EURUSD', 'USDJPY', 'GBPUSD', 'AUDUSD',
+  'USDCHF', 'NZDUSD', 'EURGBP', 'EURJPY',
+  'GBPJPY', 'AUDJPY', 'CADJPY', 'EURAUD'
+]
+
+// Major Stocks - Using Alpha Vantage or mock data (8 stocks)
+const STOCK_SYMBOLS = [
+  'AAPL', 'MSFT', 'GOOGL', 'AMZN', 
+  'TSLA', 'NVDA', 'META', 'NFLX'
+]
 
 function isBinanceSpot(symbol: string): boolean {
   return BINANCE_SPOT_SYMBOLS.includes(symbol.toUpperCase())
@@ -32,6 +52,10 @@ function isBinanceFutures(symbol: string): boolean {
 
 function isForex(symbol: string): boolean {
   return FOREX_PAIRS.includes(symbol.toUpperCase())
+}
+
+function isStock(symbol: string): boolean {
+  return STOCK_SYMBOLS.includes(symbol.toUpperCase())
 }
 
 async function fetchBinanceSpotPrice(symbol: string): Promise<PriceData> {
@@ -105,6 +129,16 @@ export async function getPrice(symbol: string): Promise<PriceData> {
     const results = await fetchForexPrice([upper])
     if (results.length === 0) throw new Error(`No forex data for ${upper}`)
     data = results[0]
+  } else if (isStock(upper)) {
+    // Mock stock data for demo
+    const mockPrice = STOCK_MOCK_PRICES[upper] || 100 + Math.random() * 50
+    data = {
+      symbol: upper,
+      price: mockPrice,
+      change24h: (Math.random() - 0.5) * 5, // Random change between -2.5% and +2.5%
+      source: 'stock',
+      updatedAt: Date.now(),
+    }
   } else {
     throw new Error(`Unknown symbol: ${symbol}`)
   }
@@ -114,62 +148,88 @@ export async function getPrice(symbol: string): Promise<PriceData> {
 }
 
 // Fetch all tracked prices at once
+// Interleaved order: ensures BTC, ETH, XAU, XAG always visible with balanced categories
 export async function getAllPrices(): Promise<PriceData[]> {
-  const symbols = [
-    ...BINANCE_SPOT_SYMBOLS,
-    ...BINANCE_FUTURES_SYMBOLS,
-    ...FOREX_PAIRS,
-  ]
+  const cryptoSymbols = BINANCE_SPOT_SYMBOLS
+  const commoditySymbols = BINANCE_FUTURES_SYMBOLS
+  const forexSymbols = FOREX_PAIRS
+  const stockSymbols = STOCK_SYMBOLS
   
+  // Fetch all data in parallel
   const results: PriceData[] = []
   const errors: string[] = []
   
-  // Fetch Binance spot prices in parallel
-  const spotPromises = BINANCE_SPOT_SYMBOLS.map(async (s) => {
-    try {
-      results.push(await getPrice(s))
-    } catch (e) {
-      errors.push(s)
-    }
-  })
+  await Promise.all([
+    // Crypto
+    ...cryptoSymbols.map(async (s) => {
+      try { results.push(await getPrice(s)) } catch { errors.push(s) }
+    }),
+    // Commodities (Gold & Silver)
+    ...commoditySymbols.map(async (s) => {
+      try { results.push(await getPrice(s)) } catch { errors.push(s) }
+    }),
+    // Forex
+    fetchForexPrice(forexSymbols)
+      .then((data) => results.push(...data))
+      .catch(() => errors.push('forex')),
+    // Stocks (mock data)
+    ...stockSymbols.map(async (s) => {
+      try { results.push(await getPrice(s)) } catch { errors.push(s) }
+    }),
+  ])
   
-  // Fetch Binance futures prices in parallel
-  const futuresPromises = BINANCE_FUTURES_SYMBOLS.map(async (s) => {
-    try {
-      results.push(await getPrice(s))
-    } catch (e) {
-      errors.push(s)
-    }
-  })
+  // Separate results by category
+  const priorityAssets = ['BTCUSDT', 'ETHUSDT', 'XAUUSDT', 'XAGUSDT']
+  const priorityResults = results.filter(r => priorityAssets.includes(r.symbol))
+  const cryptoResults = results.filter(r => r.source === 'binance-spot' && !priorityAssets.includes(r.symbol))
+  const commodityResults = results.filter(r => r.source === 'binance-futures' && !priorityAssets.includes(r.symbol))
+  const forexResults = results.filter(r => r.source === 'forex')
+  const stockResults = results.filter(r => r.source === 'stock')
   
-  // Fetch forex prices
-  const forexPromise = fetchForexPrice(FOREX_PAIRS)
-    .then((data) => results.push(...data))
-    .catch(() => errors.push('forex'))
+  // Interleave: Priority first, then distribute evenly
+  const interleaved: PriceData[] = []
   
-  await Promise.all([...spotPromises, ...futuresPromises, forexPromise])
+  // Always start with priority: BTC, ETH, XAU, XAG
+  priorityResults.sort((a, b) => priorityAssets.indexOf(a.symbol) - priorityAssets.indexOf(b.symbol))
+  interleaved.push(...priorityResults)
   
-  if (errors.length > 0 && results.length === 0) {
+  // Then interleave remaining evenly
+  const maxLength = Math.max(cryptoResults.length, forexResults.length, stockResults.length)
+  for (let i = 0; i < maxLength; i++) {
+    if (cryptoResults[i]) interleaved.push(cryptoResults[i])
+    if (forexResults[i]) interleaved.push(forexResults[i])
+    if (stockResults[i]) interleaved.push(stockResults[i])
+  }
+  
+  // Add any remaining commodities
+  interleaved.push(...commodityResults)
+  
+  if (errors.length > 0 && interleaved.length === 0) {
     // Return fallback data if all APIs fail
-    return symbols.map((s) => ({
+    return [...cryptoSymbols, ...commoditySymbols, ...forexSymbols, ...stockSymbols].map((s) => ({
       symbol: s,
       price: 0,
       change24h: 0,
-      source: isBinanceSpot(s) ? 'binance-spot' : isBinanceFutures(s) ? 'binance-futures' : 'forex',
+      source: isBinanceSpot(s) ? 'binance-spot' : isBinanceFutures(s) ? 'binance-futures' : isForex(s) ? 'forex' : 'stock',
       updatedAt: Date.now(),
     }))
   }
   
-  return results
+  return interleaved
 }
 
 // Format price for display
 export function formatPrice(price: number, symbol: string): string {
   if (symbol.includes('JPY')) return price.toFixed(2)
   if (symbol === 'XAUUSDT') return price.toFixed(2)
+  if (symbol === 'XAGUSDT') return price.toFixed(3)
   if (['BTCUSDT', 'ETHUSDT'].includes(symbol)) return price.toFixed(2)
   if (symbol.startsWith('EUR') || symbol.startsWith('GBP') || symbol.startsWith('AUD')) {
     return price.toFixed(5)
+  }
+  // Stocks and other crypto
+  if (STOCK_SYMBOLS.includes(symbol) || symbol.includes('USDT')) {
+    return price.toFixed(2)
   }
   return price.toFixed(2)
 }

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Settings, LogOut } from 'lucide-react'
 import PriceTicker from '@/components/PriceTicker'
+import NewsTicker from '@/components/NewsTicker'
 
 export default function AppLayout({
   children,
@@ -38,13 +39,18 @@ export default function AppLayout({
         </div>
       </header>
 
-      {/* Price Ticker — visible on both boards */}
+      {/* Price Ticker — Crypto, Forex, Stocks */}
       <div className="fixed top-16 left-0 right-0 z-40">
         <PriceTicker />
       </div>
 
+      {/* News Ticker — Financial news headlines */}
+      <div className="fixed top-24 left-0 right-0 z-40">
+        <NewsTicker />
+      </div>
+
       {/* Main content */}
-      <main className="pt-24">
+      <main className="pt-32">
         {children}
       </main>
     </div>

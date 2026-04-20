@@ -1,6 +1,6 @@
 // ── Learning Articles — 50 Microlearning Lessons ─────────────────────────────
 
-export type ArticleCategory = 'Psychology' | 'Risk' | 'Charts' | 'Structure' | 'Discipline'
+export type ArticleCategory = 'Psychology' | 'Risk' | 'Charts' | 'Structure' | 'Discipline' | 'Journal' | 'Operations' | 'Systems'
 export type DifficultyLevel = 'Beginner' | 'Intermediate' | 'Advanced'
 
 export interface Article {
@@ -4534,7 +4534,7 @@ Nhiều người tăng trưởng bằng cách tự ôm thêm việc. Đó không
   },
 ]
 
-export const CATEGORIES: ArticleCategory[] = ['Psychology', 'Risk', 'Charts', 'Structure', 'Discipline']
+export const CATEGORIES: ArticleCategory[] = ['Psychology', 'Risk', 'Charts', 'Structure', 'Discipline', 'Journal', 'Operations', 'Systems']
 
 export const CATEGORY_LABELS: Record<ArticleCategory, string> = {
   Psychology: '🧠 Tâm lý',
@@ -4542,6 +4542,9 @@ export const CATEGORY_LABELS: Record<ArticleCategory, string> = {
   Charts: '📊 Charts',
   Structure: '🏗️ Cấu trúc',
   Discipline: '📏 Kỷ luật',
+  Journal: '📓 Nhật ký',
+  Operations: '⚙️ Vận hành',
+  Systems: '🔧 Hệ thống',
 }
 
 export const DIFFICULTY_COLORS: Record<DifficultyLevel, string> = {
