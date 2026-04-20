@@ -34,9 +34,9 @@ export default function ArticleDetailPage() {
   }
 
   const handleMarkRead = () => {
-    markLessonAsRead(article.slug)
+    const xpGranted = markLessonAsRead(article.slug)
     setIsRead(true)
-    setXpAwarded(true)
+    setXpAwarded(xpGranted)
   }
 
   // Difficulty color mapping

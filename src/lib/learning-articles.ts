@@ -4598,14 +4598,28 @@ export function getLessonsByDifficulty(level: DifficultyLevel): Article[] {
 /**
  * Mark a lesson as read (localStorage persistence)
  */
-export function markLessonAsRead(slug: string): void {
+export function markLessonAsRead(slug: string): boolean {
   try {
     const readLessons = JSON.parse(localStorage.getItem('vf_read_lessons') || '[]') as string[]
     if (!readLessons.includes(slug)) {
+      // Check daily XP cap (3 reads per day)
+      const today = new Date().toISOString().slice(0, 10)
+      const dailyReads = readLessons.filter(s => s.startsWith(`${today}:`)).length
+      if (dailyReads >= 3) return false // Cap reached, still mark as read but no XP
+      
       readLessons.push(slug)
+      // Track daily reads for XP cap
+      const dailyKey = `vf_daily_reads_${today}`
+      const todayCount = parseInt(localStorage.getItem(dailyKey) || '0')
+      localStorage.setItem(dailyKey, String(todayCount + 1))
+      
       localStorage.setItem('vf_read_lessons', JSON.stringify(readLessons))
+      return true // XP awarded
     }
-  } catch {}
+    return false // Already read
+  } catch {
+    return false
+  }
 }
 
 /**

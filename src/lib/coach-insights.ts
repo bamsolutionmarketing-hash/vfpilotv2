@@ -4,6 +4,17 @@
 export type InsightCategory = 'behavior' | 'discipline' | 'positive' | 'tips' | 'reminders'
 export type InsightPriority = 'critical' | 'warning' | 'info' | 'success'
 
+export interface SmartConfig {
+  // Show insight max X times total
+  maxShowCount?: number
+  // Don't show again for X days after dismissal
+  cooldownDays?: number
+  // Reset dismissal when condition becomes false (user fixed the issue)
+  resetOnConditionFalse?: boolean
+  // Auto-reset after X days regardless
+  autoResetDays?: number
+}
+
 export interface CoachInsight {
   id: string
   category: InsightCategory
@@ -12,6 +23,16 @@ export interface CoachInsight {
   condition: (data: UserInsightData) => boolean
   actionLabel?: string
   actionLink?: string
+  // Smart dismissal configuration
+  smartConfig?: SmartConfig
+}
+
+// Track dismissed insights with metadata
+export interface DismissedInsight {
+  id: string
+  dismissedAt: string // ISO date
+  showCount: number
+  lastShownAt?: string
 }
 
 export interface UserInsightData {
@@ -27,6 +48,8 @@ export interface UserInsightData {
   avgRR: number
   daysSinceLastEntry: number
   overtradingFlag: boolean
+  // For smart insight tracking
+  dismissedInsights?: DismissedInsight[]
 }
 
 const PRIORITY_CONFIG: Record<InsightPriority, { pill: string; color: string }> = {
@@ -41,10 +64,10 @@ export { PRIORITY_CONFIG }
 // 50 Rule-Based Insights
 const INSIGHTS: CoachInsight[] = [
   // === BEHAVIOR (15) ===
-  { id: 'beh_01', category: 'behavior', priority: 'critical', message: 'Bạn chưa viết nhật ký nào. Bắt đầu ghi lại để cải thiện.', condition: d => d.journals === 0, actionLabel: 'Viết nhật ký', actionLink: '/journal/write' },
-  { id: 'beh_02', category: 'behavior', priority: 'warning', message: 'Đã 3 ngày không ghi nhật ký. Kỷ luật là chìa khóa.', condition: d => d.daysSinceLastEntry >= 3, actionLabel: 'Viết ngay', actionLink: '/journal/write' },
+  { id: 'beh_01', category: 'behavior', priority: 'critical', message: 'Bạn chưa viết nhật ký nào. Bắt đầu ghi lại để cải thiện.', condition: d => d.journals === 0, actionLabel: 'Viết nhật ký', actionLink: '/journal/write', smartConfig: { maxShowCount: 3, cooldownDays: 7, resetOnConditionFalse: true } },
+  { id: 'beh_02', category: 'behavior', priority: 'warning', message: 'Đã 3 ngày không ghi nhật ký. Kỷ luật là chìa khóa.', condition: d => d.daysSinceLastEntry >= 3, actionLabel: 'Viết ngay', actionLink: '/journal/write', smartConfig: { cooldownDays: 3, resetOnConditionFalse: true } },
   { id: 'beh_03', category: 'behavior', priority: 'critical', message: 'Đã 7 ngày không hoạt động! Streak đã bị mất.', condition: d => d.daysSinceLastEntry >= 7 },
-  { id: 'beh_04', category: 'behavior', priority: 'warning', message: 'Bạn có vẻ overtrading — nhiều lệnh trong thời gian ngắn.', condition: d => d.overtradingFlag },
+  { id: 'beh_04', category: 'behavior', priority: 'warning', message: 'Bạn có vẻ overtrading — nhiều lệnh trong thời gian ngắn.', condition: d => d.overtradingFlag, smartConfig: { cooldownDays: 1, resetOnConditionFalse: true } },
   { id: 'beh_05', category: 'behavior', priority: 'warning', message: 'Cảm xúc 😤😰 xuất hiện thường xuyên trước lệnh thua. Chú ý quản lý cảm xúc.', condition: d => d.recentEmotions.filter(e => e === '😤' || e === '😰').length > d.recentEmotions.length * 0.4 },
   { id: 'beh_06', category: 'behavior', priority: 'info', message: 'Bạn đang giao dịch khi cảm xúc không tốt. Hãy nghỉ khi 😤😰.', condition: d => d.recentEmotions.length > 0 && d.recentEmotions[d.recentEmotions.length - 1] === '😤' || d.recentEmotions[d.recentEmotions.length - 1] === '😰' },
   { id: 'beh_07', category: 'behavior', priority: 'warning', message: 'Win rate đang giảm. Xem lại các lệnh thua gần đây.', condition: d => d.postTrades >= 5 && d.winRate < 40, actionLabel: 'Xem lịch sử', actionLink: '/journal/history' },
@@ -58,7 +81,7 @@ const INSIGHTS: CoachInsight[] = [
   { id: 'beh_15', category: 'behavior', priority: 'info', message: 'Ghi chú invalidation point cho mọi lệnh để bảo vệ vốn.', condition: d => d.journals > 0 && d.journals < 10, actionLabel: 'Viết pre-trade', actionLink: '/journal/write' },
 
   // === DISCIPLINE (10) ===
-  { id: 'dis_01', category: 'discipline', priority: 'critical', message: 'Plan adherence rất thấp! Bạn đang giao dịch theo cảm tính.', condition: d => d.postTrades >= 3 && d.planAdherence < 30 },
+  { id: 'dis_01', category: 'discipline', priority: 'critical', message: 'Plan adherence rất thấp! Bạn đang giao dịch theo cảm tính.', condition: d => d.postTrades >= 3 && d.planAdherence < 30, smartConfig: { maxShowCount: 5, cooldownDays: 7, resetOnConditionFalse: true } },
   { id: 'dis_02', category: 'discipline', priority: 'warning', message: 'Chỉ 50% lệnh theo kế hoạch. Cần cải thiện kỷ luật.', condition: d => d.postTrades >= 5 && d.planAdherence >= 30 && d.planAdherence < 60 },
   { id: 'dis_03', category: 'discipline', priority: 'success', message: 'Kỷ luật tốt! 80%+ lệnh theo kế hoạch.', condition: d => d.postTrades >= 5 && d.planAdherence >= 80 },
   { id: 'dis_04', category: 'discipline', priority: 'success', message: 'Kỷ luật xuất sắc! Gần như mọi lệnh đều theo kế hoạch.', condition: d => d.postTrades >= 5 && d.planAdherence >= 95 },
@@ -82,7 +105,7 @@ const INSIGHTS: CoachInsight[] = [
   { id: 'pos_10', category: 'positive', priority: 'success', message: 'Kỷ luật + Win rate tốt = Công thức thành công!', condition: d => d.postTrades >= 5 && d.winRate >= 55 && d.planAdherence >= 70 },
 
   // === TIPS (10) ===
-  { id: 'tip_01', category: 'tips', priority: 'info', message: 'Mẹo: Ghi pre-trade trước khi vào lệnh để tránh FOMO.', condition: d => d.journals < 5, actionLabel: 'Thử ngay', actionLink: '/journal/write' },
+  { id: 'tip_01', category: 'tips', priority: 'info', message: 'Mẹo: Ghi pre-trade trước khi vào lệnh để tránh FOMO.', condition: d => d.journals < 5, actionLabel: 'Thử ngay', actionLink: '/journal/write', smartConfig: { maxShowCount: 2, autoResetDays: 30 } },
   { id: 'tip_02', category: 'tips', priority: 'info', message: 'Mẹo: Đặt invalidation point rõ ràng cho mọi lệnh.', condition: d => d.journals >= 1 && d.journals < 10 },
   { id: 'tip_03', category: 'tips', priority: 'info', message: 'Mẹo: Ghi cảm xúc trước và sau giao dịch để phát hiện pattern.', condition: d => d.journals >= 3 },
   { id: 'tip_04', category: 'tips', priority: 'info', message: 'Mẹo: Chỉ giao dịch khi R:R >= 2 để tối ưu lợi nhuận dài hạn.', condition: d => d.avgRR > 0 && d.avgRR < 2 },
@@ -94,15 +117,77 @@ const INSIGHTS: CoachInsight[] = [
   { id: 'tip_10', category: 'tips', priority: 'info', message: 'Mẹo: Xem lại lịch sử journal hàng tuần để tìm pattern.', condition: d => d.journals >= 10, actionLabel: 'Xem lịch sử', actionLink: '/journal/history' },
 
   // === REMINDERS (5) ===
-  { id: 'rem_01', category: 'reminders', priority: 'info', message: 'Nhắc: Viết nhật ký hôm nay nếu chưa viết!', condition: d => d.daysSinceLastEntry >= 1, actionLabel: 'Viết ngay', actionLink: '/journal/write' },
+  { id: 'rem_01', category: 'reminders', priority: 'info', message: 'Nhắc: Viết nhật ký hôm nay nếu chưa viết!', condition: d => d.daysSinceLastEntry >= 1, actionLabel: 'Viết ngay', actionLink: '/journal/write', smartConfig: { cooldownDays: 1 } },
   { id: 'rem_02', category: 'reminders', priority: 'info', message: 'Nhắc: Check thói quen hàng ngày của bạn.', condition: d => d.habitScore < 100, actionLabel: 'Check habits', actionLink: '/journal/habits' },
   { id: 'rem_03', category: 'reminders', priority: 'info', message: 'Nhắc: Xem lại Weekly Review từ AI Coach.', condition: d => d.journals >= 5, actionLabel: 'Xem review', actionLink: '/journal/coach' },
   { id: 'rem_04', category: 'reminders', priority: 'info', message: 'Nhắc: Chưa có dự đoán giá hôm nay.', condition: d => d.level >= 2, actionLabel: 'Dự đoán', actionLink: '/arcade/predict' },
   { id: 'rem_05', category: 'reminders', priority: 'info', message: 'Nhắc: Cập nhật profile và cài đặt.', condition: d => d.level >= 1, actionLabel: 'Cài đặt', actionLink: '/settings' },
 ]
 
-// Evaluate all insights against user data, return sorted active ones
-export function evaluateInsights(data: UserInsightData): CoachInsight[] {
+// Helper: Check if insight should be shown based on smart config
+function shouldShowInsight(
+  insight: CoachInsight,
+  dismissed: DismissedInsight[] = [],
+  conditionNow: boolean
+): boolean {
+  const dismissedRecord = dismissed.find(d => d.id === insight.id)
+  
+  // Not dismissed → show it
+  if (!dismissedRecord) return true
+  
+  const config = insight.smartConfig
+  if (!config) {
+    // No smart config → respect permanent dismissal
+    return false
+  }
+  
+  const now = new Date()
+  const dismissedAt = new Date(dismissedRecord.dismissedAt)
+  const daysSinceDismissed = (now.getTime() - dismissedAt.getTime()) / (1000 * 60 * 60 * 24)
+  
+  // Check max show count
+  if (config.maxShowCount && dismissedRecord.showCount >= config.maxShowCount) {
+    return false
+  }
+  
+  // Check cooldown period
+  if (config.cooldownDays && daysSinceDismissed < config.cooldownDays) {
+    return false
+  }
+  
+  // Check auto reset
+  if (config.autoResetDays && daysSinceDismissed >= config.autoResetDays) {
+    return true // Auto-reset after X days
+  }
+  
+  // Check reset when condition fixed
+  if (config.resetOnConditionFalse && !conditionNow) {
+    return true // User fixed the issue, show again if it happens
+  }
+  
+  return false
+}
+
+// Helper: Get days to next show for an insight
+export function getCooldownRemaining(
+  insight: CoachInsight,
+  dismissed: DismissedInsight[] = []
+): number | null {
+  const record = dismissed.find(d => d.id === insight.id)
+  if (!record || !insight.smartConfig?.cooldownDays) return null
+  
+  const dismissedAt = new Date(record.dismissedAt)
+  const cooldownEnd = new Date(dismissedAt.getTime() + insight.smartConfig.cooldownDays * 24 * 60 * 60 * 1000)
+  const daysRemaining = Math.ceil((cooldownEnd.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+  
+  return daysRemaining > 0 ? daysRemaining : null
+}
+
+// Evaluate all insights with smart dismissal logic
+export function evaluateInsights(
+  data: UserInsightData,
+  useSmartFiltering: boolean = true
+): CoachInsight[] {
   const priorityOrder: Record<InsightPriority, number> = {
     critical: 0,
     warning: 1,
@@ -111,7 +196,15 @@ export function evaluateInsights(data: UserInsightData): CoachInsight[] {
   }
 
   return INSIGHTS
-    .filter(insight => insight.condition(data))
+    .filter(insight => {
+      const conditionMet = insight.condition(data)
+      if (!conditionMet) return false
+      
+      if (useSmartFiltering) {
+        return shouldShowInsight(insight, data.dismissedInsights, conditionMet)
+      }
+      return true
+    })
     .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
 }
 

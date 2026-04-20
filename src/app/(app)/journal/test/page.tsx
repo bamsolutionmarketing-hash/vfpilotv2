@@ -50,6 +50,7 @@ export default function TraderTestPage() {
       setResult(r)
       setPhase('result')
       try { localStorage.setItem('vf_personality', JSON.stringify(r)) } catch {}
+      try { localStorage.setItem('vf_personality_date', new Date().toISOString()) } catch {}
     }
   }
 
@@ -62,16 +63,27 @@ export default function TraderTestPage() {
 
   const retake = () => {
     try { localStorage.removeItem('vf_personality') } catch {}
+    try { localStorage.removeItem('vf_personality_date') } catch {}
     setSaved(false)
     startTest()
   }
+
+  // Check 90-day cooldown
+  const canRetake = (() => {
+    try {
+      const savedDate = localStorage.getItem('vf_personality_date')
+      if (!savedDate) return true
+      const diff = Date.now() - new Date(savedDate).getTime()
+      return diff > 90 * 24 * 60 * 60 * 1000 // 90 days
+    } catch { return true }
+  })()
 
   // ── Intro ──────────────────────────────────────────────────────────────────
   if (phase === 'intro') {
     return (
       <div className="max-w-2xl mx-auto text-center space-y-6 py-8">
         <div className="text-6xl">🧪</div>
-        <h1 className="text-3xl font-extrabold tracking-tight">Trader Personality Test</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Bài kiểm tra Tính cách Trader</h1>
         <p className="text-surface-400 text-sm leading-relaxed max-w-md mx-auto">
           40 câu hỏi giúp bạn hiểu rõ phong cách trading của mình.
           Kết quả sẽ phân loại bạn vào 1 trong 16 archetype —
@@ -204,6 +216,18 @@ export default function TraderTestPage() {
           </div>
         </div>
 
+        {/* Famous Trader */}
+        <div className="glass rounded-xl p-4">
+          <h3 className="text-xs font-extrabold tracking-widest text-cyan-400 mb-3">🏆 TRADER NỔI TIẾNG TƯƠNG ĐỒNG</h3>
+          <p className="text-sm text-surface-200">{result.famousTrader}</p>
+        </div>
+
+        {/* Coaching Emphasis */}
+        <div className="glass rounded-xl p-4">
+          <h3 className="text-xs font-extrabold tracking-widest text-purple-400 mb-3">🎯 TRỌNG TÂM HUẤN LUYỆN</h3>
+          <p className="text-sm text-surface-200">{result.coachingEmphasis}</p>
+        </div>
+
         {/* Tips */}
         <div className="glass rounded-xl p-4">
           <h3 className="text-xs font-extrabold tracking-widest text-amber-400 mb-3">💡 LỜI KHUYÊN</h3>
@@ -224,14 +248,16 @@ export default function TraderTestPage() {
         )}
 
         <div className="flex gap-3 justify-center">
-          <button onClick={retake}
-            className="px-6 py-2.5 border border-surface-600 text-surface-400 hover:text-white text-xs font-bold rounded-lg transition-colors">
-            LÀM LẠI
-          </button>
-          <button onClick={() => { try { localStorage.removeItem('vf_personality') } catch {}; retake() }}
-            className="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-lg transition-colors">
-            LÀM LẠI (XÓA KẾT QUẢ CŨ)
-          </button>
+          {canRetake ? (
+            <button onClick={retake}
+              className="px-6 py-2.5 border border-surface-600 text-surface-400 hover:text-white text-xs font-bold rounded-lg transition-colors">
+              LÀM LẠI
+            </button>
+          ) : (
+            <div className="text-xs text-surface-500 text-center">
+              Bạn có thể làm lại sau 90 ngày kể từ lần làm gần nhất.
+            </div>
+          )}
         </div>
       </div>
     )

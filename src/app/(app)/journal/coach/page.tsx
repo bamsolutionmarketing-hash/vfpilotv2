@@ -1,8 +1,10 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { Send, Sparkles, BarChart3, Brain, MessageCircle, Lock, ChevronRight } from 'lucide-react'
-import { evaluateInsights, PRIORITY_CONFIG, type UserInsightData, type CoachInsight } from '@/lib/coach-insights'
+import { Send, Sparkles, BarChart3, Brain, MessageCircle, Lock, ChevronRight, Unlock } from 'lucide-react'
+import { evaluateInsights, PRIORITY_CONFIG, getCooldownRemaining, type UserInsightData, type CoachInsight, type DismissedInsight } from '@/lib/coach-insights'
+import { useMockUser } from '@/components/dev-mode'
+import { calculateProgress } from '@/lib/mock-users'
 
 type CoachTab = 'insights' | 'chat' | 'review' | 'emotion' | 'quick'
 
@@ -11,12 +13,27 @@ interface ChatMessage {
   content: string
 }
 
-// Default user data for development
-const defaultUserData: UserInsightData = {
-  journals: 0, postTrades: 0, winRate: 0, planAdherence: 0,
-  emotionScore: 0, streak: 0, habitScore: 0, level: 1,
-  recentEmotions: [], avgRR: 0, daysSinceLastEntry: 99, overtradingFlag: false,
+// Build user data from mock user
+function buildUserData(user: any, dismissed: DismissedInsight[] = []): UserInsightData {
+  return {
+    journals: user.journalsWritten || 0,
+    postTrades: user.postTrades || 0,
+    winRate: user.winRate || 0,
+    planAdherence: user.planAdherence || 0,
+    emotionScore: user.personality?.emotional || 50,
+    streak: user.streak || 0,
+    habitScore: user.habitStreak ? Math.min(100, user.habitStreak * 5) : 0,
+    level: user.level || 1,
+    recentEmotions: ['confident', 'calm', 'focused'],
+    avgRR: user.avgRR || 1.5,
+    daysSinceLastEntry: 0,
+    overtradingFlag: false,
+    dismissedInsights: dismissed,
+  }
 }
+
+// Storage key for dismissed insights
+const DISMISSED_KEY = 'vfpilot_dismissed_insights'
 
 const QUICK_PROMPTS = [
   'Tôi có đang overtrading không?',
@@ -27,15 +44,34 @@ const QUICK_PROMPTS = [
 ]
 
 export default function CoachPage() {
+  const user = useMockUser()
+  const progress = calculateProgress(user)
+  
+  // Load dismissed insights from localStorage
+  const [dismissedInsights, setDismissedInsights] = useState<DismissedInsight[]>(() => {
+    if (typeof window === 'undefined') return []
+    const saved = localStorage.getItem(DISMISSED_KEY)
+    return saved ? JSON.parse(saved) : []
+  })
+  
+  // Build user data with dismissed insights
+  const userData = buildUserData(user, dismissedInsights)
+  
+  // Re-evaluate insights whenever dismissed insights change
+  const [insights, setInsights] = useState<CoachInsight[]>(() => evaluateInsights(userData))
+  
+  useEffect(() => {
+    setInsights(evaluateInsights(buildUserData(user, dismissedInsights)))
+  }, [dismissedInsights, user])
+  
   const [tab, setTab] = useState<CoachTab>('insights')
-  const [insights] = useState<CoachInsight[]>(() => evaluateInsights(defaultUserData))
-  const [dismissedInsights, setDismissedInsights] = useState<Set<string>>(new Set())
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([])
   const [chatInput, setChatInput] = useState('')
   const [streaming, setStreaming] = useState(false)
   const [streamContent, setStreamContent] = useState('')
   const chatEndRef = useRef<HTMLDivElement>(null)
-  const userLevel = 1
+  
+  const userLevel = user.level
   const requiresLevel2 = userLevel < 2
 
   // Scroll to bottom on new messages
@@ -43,8 +79,29 @@ export default function CoachPage() {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [chatMessages, streamContent])
 
+  // Save dismissed insights to localStorage
+  useEffect(() => {
+    localStorage.setItem(DISMISSED_KEY, JSON.stringify(dismissedInsights))
+  }, [dismissedInsights])
+
   const dismissInsight = (id: string) => {
-    setDismissedInsights(prev => new Set(prev).add(id))
+    setDismissedInsights(prev => {
+      const existing = prev.find(p => p.id === id)
+      if (existing) {
+        // Update existing record
+        return prev.map(p => p.id === id ? {
+          ...p,
+          dismissedAt: new Date().toISOString(),
+          showCount: p.showCount + 1
+        } : p)
+      }
+      // Add new record
+      return [...prev, {
+        id,
+        dismissedAt: new Date().toISOString(),
+        showCount: 1
+      }]
+    })
   }
 
   const sendChat = async (message?: string) => {
@@ -64,7 +121,7 @@ export default function CoachPage() {
           messages: [...chatMessages, { role: 'user', content: text }],
           mode: 'chat',
           stream: true,
-          userContext: defaultUserData,
+          userContext: userData,
         }),
       })
 
@@ -108,7 +165,7 @@ export default function CoachPage() {
           messages: [{ role: 'user', content: 'Tạo weekly review cho tôi' }],
           mode: 'weekly_review',
           stream: true,
-          userContext: defaultUserData,
+          userContext: userData,
         }),
       })
 
@@ -144,14 +201,15 @@ export default function CoachPage() {
             Viết thêm nhật ký để đạt Level 2 và mở khóa AI Coach.
           </p>
           <div className="text-sm text-surface-500">
-            Level hiện tại: <span className="text-emerald-400 font-medium">{userLevel}</span> — Cần thêm {100} XP
+            Level hiện tại: <span className="text-emerald-400 font-medium">{userLevel}</span> — Cần thêm {progress.toNextLevel} XP
           </div>
         </div>
       </div>
     )
   }
 
-  const activeInsights = insights.filter(i => !dismissedInsights.has(i.id))
+  // Insights are already filtered by evaluateInsights with smart logic
+  const activeInsights = insights
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -184,6 +242,10 @@ export default function CoachPage() {
         <div className="space-y-3">
           {activeInsights.length > 0 ? activeInsights.map(insight => {
             const config = PRIORITY_CONFIG[insight.priority]
+            const dismissedRecord = dismissedInsights.find(d => d.id === insight.id)
+            const cooldownDays = getCooldownRemaining(insight, dismissedInsights)
+            const smartConfig = insight.smartConfig
+            
             return (
               <div key={insight.id} className={`rounded-xl p-4 border ${config.color}`}>
                 <div className="flex items-start gap-3">
@@ -195,19 +257,36 @@ export default function CoachPage() {
                         {insight.actionLabel} →
                       </a>
                     )}
+                    {/* Smart config info */}
+                    {smartConfig && (
+                      <div className="flex items-center gap-2 mt-2 text-[10px] text-surface-500">
+                        {smartConfig.maxShowCount && dismissedRecord && (
+                          <span>Đã hiển thị: {dismissedRecord.showCount}/{smartConfig.maxShowCount}</span>
+                        )}
+                        {smartConfig.cooldownDays && (
+                          <span>• Cooldown: {smartConfig.cooldownDays} ngày</span>
+                        )}
+                        {smartConfig.resetOnConditionFalse && (
+                          <span>• Tự động reset khi đã fix</span>
+                        )}
+                      </div>
+                    )}
                   </div>
                   <button
                     onClick={() => dismissInsight(insight.id)}
-                    className="text-xs text-surface-500 hover:text-surface-300 shrink-0"
+                    className="text-xs text-surface-500 hover:text-surface-300 shrink-0 px-2 py-1 rounded hover:bg-surface-800"
+                    title={cooldownDays ? `Sẽ hiển thị lại sau ${cooldownDays} ngày` : 'Ẩn insight này'}
                   >
-                    Ẩn
+                    {cooldownDays ? `${cooldownDays}d` : 'Ẩn'}
                   </button>
                 </div>
               </div>
             )
           }) : (
             <div className="glass rounded-xl p-8 text-center text-surface-400 text-sm">
-              Không có insight mới. Tiếp tục ghi nhật ký để nhận coaching!
+              <p className="mb-2">Không có insight mới.</p>
+              <p className="text-xs">Tất cả insights đang trong thời gian cooldown hoặc đã đạt giới hạn hiển thị.</p>
+              <p className="text-xs mt-2">Tiếp tục ghi nhật ký để kích hoạt insights mới!</p>
             </div>
           )}
         </div>
@@ -310,7 +389,7 @@ export default function CoachPage() {
                     messages: [{ role: 'user', content: 'Phân tích cảm xúc trading của tôi' }],
                     mode: 'emotion_analysis',
                     stream: true,
-                    userContext: defaultUserData,
+                    userContext: userData,
                   }),
                 })
                 const reader = res.body?.getReader()

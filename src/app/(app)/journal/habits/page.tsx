@@ -485,10 +485,29 @@ function ChallengesView() {
 }
 
 // ── Main Page ──────────────────────────────────────────────────────────────────
+// Mock completions for demo - pre-fill last 7 days with sample data
+const MOCK_COMPS: Comps = {
+  // Recent completions (last 7 days)
+  '2024-04-20|h01': 'green', '2024-04-20|h02': 'green', '2024-04-20|h03': 'green', '2024-04-20|h04': 'green',
+  '2024-04-20|h05': 'green', '2024-04-20|h06': 'green', '2024-04-20|h07': 'green', '2024-04-20|h08': 'red',
+  '2024-04-19|h01': 'green', '2024-04-19|h02': 'green', '2024-04-19|h03': 'green', '2024-04-19|h04': 'green',
+  '2024-04-19|h05': 'green', '2024-04-19|h06': 'green', '2024-04-19|h07': 'green', '2024-04-19|h08': 'green',
+  '2024-04-18|h01': 'green', '2024-04-18|h02': 'green', '2024-04-18|h03': 'red',  '2024-04-18|h04': 'green',
+  '2024-04-18|h05': 'green', '2024-04-18|h06': 'green', '2024-04-18|h07': 'green', '2024-04-18|h08': 'green',
+  '2024-04-17|h01': 'green', '2024-04-17|h02': 'green', '2024-04-17|h03': 'green', '2024-04-17|h04': 'green',
+  '2024-04-17|h05': 'green', '2024-04-17|h06': 'skip', '2024-04-17|h07': 'green', '2024-04-17|h08': 'green',
+  '2024-04-16|h01': 'green', '2024-04-16|h02': 'green', '2024-04-16|h03': 'green', '2024-04-16|h04': 'green',
+  '2024-04-16|h05': 'green', '2024-04-16|h06': 'green', '2024-04-16|h07': 'green', '2024-04-16|h08': 'green',
+  '2024-04-15|h01': 'green', '2024-04-15|h02': 'green', '2024-04-15|h03': 'green', '2024-04-15|h04': 'green',
+  '2024-04-15|h05': 'green', '2024-04-15|h06': 'green', '2024-04-15|h07': 'green', '2024-04-15|h08': 'green',
+  '2024-04-14|h01': 'red',  '2024-04-14|h02': 'green', '2024-04-14|h03': 'green', '2024-04-14|h04': 'red',
+  '2024-04-14|h05': 'green', '2024-04-14|h06': 'green', '2024-04-14|h07': 'green', '2024-04-14|h08': 'green',
+}
+
 export default function HabitsPage() {
   const [tab, setTab] = useState<Tab>('today')
   const [habits, setHabits] = useState<Habit[]>(INIT_HABITS)
-  const [comps, setComps] = useState<Comps>({})
+  const [comps, setComps] = useState<Comps>(MOCK_COMPS)
   const [cal, setCal] = useState(() => {
     const t = new Date(); return { m: t.getMonth(), y: t.getFullYear() }
   })
