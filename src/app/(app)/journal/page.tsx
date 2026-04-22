@@ -23,7 +23,8 @@ import {
   Lightbulb,
   AlertTriangle,
   Zap,
-  Wallet
+  Wallet,
+  Upload
 } from 'lucide-react'
 import { computeAllMetrics, getEmotionTrend, getWinLossByWeek, getPlanAdherenceDistribution, type JournalEntry, type HabitLog } from '@/lib/trader-metrics'
 import { MOCK_JOURNALS, MOCK_HABITS } from '@/lib/mock-data'
@@ -77,9 +78,17 @@ export default function JournalDashboard() {
               Analytical Engine Online
             </span>
           </div>
-          <h1 className="text-4xl md:text-6xl j-heading">
-            Mission <span className="text-[#059669]">Logs</span>
-          </h1>
+          <div className="flex items-center gap-6">
+            <h1 className="text-4xl md:text-6xl j-heading">
+              Mission <span className="text-[#059669]">Logs</span>
+            </h1>
+            <Link 
+              href="/capital" 
+              className="mt-2 px-6 py-2 rounded-xl bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest hover:bg-[#059669] transition-all flex items-center gap-2 shadow-xl shadow-slate-900/10"
+            >
+              <Upload size={14} /> Import Capital
+            </Link>
+          </div>
           <p className="text-slate-700 text-lg font-medium max-w-xl">
             Behavioral analysis and performance metrics derived from active trading sessions.
           </p>

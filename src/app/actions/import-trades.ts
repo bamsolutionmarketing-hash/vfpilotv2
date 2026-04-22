@@ -52,22 +52,43 @@ export async function importTradesAction(
     // bulk inserts are better. For now, we follow the user's "normalize and import" request.
     
     for (const item of data) {
-      // Basic Deduplication check (simplified)
-      // Check if a transaction with same external_id or date/symbol/amount exists
-      const { data: existing } = await supabaseServer
-        .from('transactions')
-        .select('id')
-        .match({ 
-          user_id: userId,
-          symbol: item.symbol,
-          amount: 'amount' in item ? item.amount : item.quantity,
-          date: 'date' in item ? item.date.toISOString() : item.opened_at.toISOString()
-        })
-        .maybeSingle()
+      // Improved Deduplication: Check by external_id FIRST (most reliable)
+      if (item.external_id) {
+        const { data: existingPos } = await supabaseServer
+          .from('positions')
+          .select('id')
+          .eq('user_id', userId)
+          .eq('external_id', item.external_id)
+          .maybeSingle()
 
-      if (existing) {
-        skippedCount++
-        continue
+        const { data: existingTx } = await supabaseServer
+          .from('transactions')
+          .select('id')
+          .eq('user_id', userId)
+          .eq('external_id', item.external_id)
+          .maybeSingle()
+
+        if (existingPos || existingTx) {
+          skippedCount++
+          continue
+        }
+      } else {
+        // Fallback deduplication by matching characteristics
+        const { data: existing } = await supabaseServer
+          .from('transactions')
+          .select('id')
+          .match({ 
+            user_id: userId,
+            symbol: item.symbol,
+            amount: 'amount' in item ? item.amount : item.quantity,
+            date: 'date' in item ? item.date.toISOString() : item.opened_at.toISOString()
+          })
+          .maybeSingle()
+
+        if (existing) {
+          skippedCount++
+          continue
+        }
       }
 
       if ('opened_at' in item) {
@@ -86,7 +107,8 @@ export async function importTradesAction(
             opened_at: item.opened_at.toISOString(),
             closed_at: item.closed_at?.toISOString(),
             status: 'CLOSED',
-            import_batch_id: batch.id
+            import_batch_id: batch.id,
+            external_id: item.external_id
           })
 
         if (!posError) {
@@ -107,7 +129,8 @@ export async function importTradesAction(
             date: item.date.toISOString(),
             fee_amount: item.fee_amount || 0,
             note: item.note,
-            import_batch_id: batch.id
+            import_batch_id: batch.id,
+            external_id: item.external_id
           })
 
         if (!txError) {
@@ -118,30 +141,33 @@ export async function importTradesAction(
       }
     }
 
-    // 4. Update Business Capital
+    // 4. Update or Initialize Business Capital
     const { data: capital } = await supabaseServer
       .from('business_capital')
       .select('*')
       .eq('user_id', userId)
       .maybeSingle()
 
-    if (capital) {
-      const newRealizedPnl = (parseFloat(capital.realized_pnl) || 0) + totalPnl
-      const newBalance = (parseFloat(capital.balance) || 0) + totalPnl
-      const newEquity = (parseFloat(capital.equity) || 0) + totalPnl
-      const newHighWaterMark = Math.max(parseFloat(capital.high_water_mark) || 0, newEquity)
+    const currentRealizedPnl = parseFloat(capital?.realized_pnl || '0')
+    const currentBalance = parseFloat(capital?.balance || '0')
+    const currentEquity = parseFloat(capital?.equity || '0')
+    const currentHWM = parseFloat(capital?.high_water_mark || '0')
 
-      await supabaseServer
-        .from('business_capital')
-        .update({
-          realized_pnl: newRealizedPnl,
-          balance: newBalance,
-          equity: newEquity,
-          high_water_mark: newHighWaterMark,
-          updated_at: new Date().toISOString()
-        })
-        .eq('user_id', userId)
-    }
+    const newRealizedPnl = currentRealizedPnl + totalPnl
+    const newBalance = currentBalance + totalPnl
+    const newEquity = currentEquity + totalPnl
+    const newHighWaterMark = Math.max(currentHWM, newEquity)
+
+    await supabaseServer
+      .from('business_capital')
+      .upsert({
+        user_id: userId,
+        realized_pnl: newRealizedPnl,
+        balance: newBalance,
+        equity: newEquity,
+        high_water_mark: newHighWaterMark,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' })
 
     // 5. Finalize Batch
     await supabaseServer
