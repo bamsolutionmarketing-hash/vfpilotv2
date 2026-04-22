@@ -1,5 +1,11 @@
 import type { Metadata } from 'next'
+import { Outfit } from 'next/font/google'
 import './globals.css'
+
+const outfit = Outfit({ 
+  subsets: ['latin'],
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: 'VFPilot - Nhật Ký & Game Cho Trader',
@@ -13,7 +19,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="vi" className="dark">
-      <body className="font-sans antialiased">
+      <body className={`${outfit.className} antialiased selection:bg-emerald-500/30`}>
         {children}
       </body>
     </html>
