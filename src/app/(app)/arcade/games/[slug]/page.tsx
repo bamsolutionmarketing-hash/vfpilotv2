@@ -5,6 +5,10 @@ import Link from 'next/link'
 import { getGame } from '@/lib/arcade/registry'
 import GameShell from '@/components/arcade/GameShell'
 import DeadCatBounceGame from '@/components/arcade/games/DeadCatBounceGame'
+import ShortSqueezeJumperGame from '@/components/arcade/games/ShortSqueezeJumperGame'
+import TrendRiderGame from '@/components/arcade/games/TrendRiderGame'
+import CandleMatchGame from '@/components/arcade/games/CandleMatchGame'
+import MarginSweeperGame from '@/components/arcade/games/MarginSweeperGame'
 import { generateSimulatedCandles } from '@/lib/arcade/market-engine'
 import CandleChart from '@/components/arcade/CandleChart'
 import { useState, useMemo } from 'react'
@@ -73,6 +77,14 @@ export default function GameDetailPage() {
     switch (slug) {
       case 'dead-cat-bounce':
         return <DeadCatBounceGame {...props} />
+      case 'short-squeeze-jumper':
+        return <ShortSqueezeJumperGame {...props} />
+      case 'trend-rider':
+        return <TrendRiderGame {...props} />
+      case 'candle-match':
+        return <CandleMatchGame {...props} />
+      case 'margin-sweeper':
+        return <MarginSweeperGame {...props} />
       default:
         return <PlaceholderGameContent {...props} />
     }

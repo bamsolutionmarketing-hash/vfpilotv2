@@ -86,6 +86,20 @@ registerGame({
 })
 
 registerGame({
+  slug: 'trend-rider',
+  name: 'Trend Rider',
+  nameVi: 'Cưỡi Sóng Xu Hướng',
+  description: 'Chạy trên trend line, đổi trend khi có tín hiệu reversal.',
+  category: 'platformer',
+  icon: '📈',
+  emoji: '📈',
+  xpRange: [10, 18],
+  rounds: 1,
+  difficulty: 'medium',
+  requiresLevel: 2,
+})
+
+registerGame({
   slug: 'vix-coaster',
   name: 'VIX Coaster',
   nameVi: 'Tàu Lượn VIX',
@@ -111,6 +125,20 @@ registerGame({
   rounds: 10,
   difficulty: 'medium',
   requiresLevel: 1,
+})
+
+registerGame({
+  slug: 'candle-match',
+  name: 'Candle Match',
+  nameVi: 'Xếp Nến Nhật',
+  description: 'Xếp 3 nến cùng loại để phá vỡ chúng. Tạo combo siêu tăng trưởng!',
+  category: 'arcade',
+  icon: '🕯️',
+  emoji: '🕯️',
+  xpRange: [12, 22],
+  rounds: 1,
+  difficulty: 'medium',
+  requiresLevel: 2,
 })
 
 registerGame({
@@ -156,17 +184,17 @@ registerGame({
 })
 
 registerGame({
-  slug: 'margin-minesweeper',
+  slug: 'margin-sweeper',
   name: 'Margin Sweeper',
-  nameVi: 'Dò Mìn Margin',
-  description: 'Đánh dấu ô có đòn bẩy quá cao. Chạm vào = game over.',
+  nameVi: 'Dò Mìn Ký Quỹ',
+  description: 'Tránh các lệnh thanh lý và tìm kiếm lợi nhuận với đòn bẩy cực cao.',
   category: 'tycoon',
   icon: '💣',
   emoji: '💣',
-  xpRange: [8, 15],
+  xpRange: [15, 30],
   rounds: 1,
   difficulty: 'hard',
-  requiresLevel: 4,
+  requiresLevel: 1,
 })
 
 registerGame({

@@ -145,6 +145,18 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
 
   // ── Playing Screen ───────────────────────────────────────────────────────
   if (phase === 'playing') {
+    // Hide TradingHUD for games that have their own interface
+    const gamesWithoutHUD = ['dead-cat-bounce', 'short-squeeze-jumper', 'trend-rider', 'candle-match', 'margin-sweeper']
+    const hideHUD = gamesWithoutHUD.includes(gameConfig.slug)
+    
+    if (hideHUD) {
+      return (
+        <div className="h-[calc(100vh-8rem)] relative">
+          {children({ onScore: handleScore, onComplete: handleComplete, isPaused })}
+        </div>
+      )
+    }
+    
     return (
       <div className="h-[calc(100vh-8rem)]">
         <TradingHUD

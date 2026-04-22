@@ -1,14 +1,9 @@
 'use client'
 
-import DataFeedReview from '@/components/DataFeedReview'
-
 export default function SettingsPage() {
   return (
     <main className="p-8 max-w-2xl mx-auto space-y-6">
       <h1 className="text-2xl font-bold">Cài đặt</h1>
-      
-      {/* Data Feed Review */}
-      <DataFeedReview />
       
       <div className="glass rounded-2xl p-6 space-y-6">
         <div>

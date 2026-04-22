@@ -72,19 +72,46 @@ const PATTERN_INFO: Record<CandlePattern, { name: string; meaning: string; color
 }
 
 // Fixed pixel dimensions from reference table
-// Scale factor 3x to make visible in game
-const CANDLE_SCALE = 3
+// Scale factor 7x - 1.4x bigger than before. Doji body = 7px, Marubozu = 133px
+const CANDLE_SCALE = 7
 const CANDLE_DIMS: Record<CandlePattern, { body: number; upper: number; lower: number }> = {
-  normal:           { body: 13 * CANDLE_SCALE, upper: 2 * CANDLE_SCALE, lower: 2 * CANDLE_SCALE },  // 39,6,6 = 51
-  hammer:           { body: 4 * CANDLE_SCALE, upper: 1 * CANDLE_SCALE, lower: 15 * CANDLE_SCALE },  // 12,3,45 = 60
-  shooting_star:    { body: 4 * CANDLE_SCALE, upper: 15 * CANDLE_SCALE, lower: 1 * CANDLE_SCALE }, // 12,45,3 = 60
-  spinning_top:     { body: 7 * CANDLE_SCALE, upper: 6 * CANDLE_SCALE, lower: 6 * CANDLE_SCALE },  // 21,18,18 = 57
-  doji:             { body: 1 * CANDLE_SCALE, upper: 4 * CANDLE_SCALE, lower: 4 * CANDLE_SCALE },  // 3,12,12 = 27
-  long_legged_doji: { body: 1 * CANDLE_SCALE, upper: 8 * CANDLE_SCALE, lower: 8 * CANDLE_SCALE },  // 3,24,24 = 51
-  dragonfly_doji:   { body: 1 * CANDLE_SCALE, upper: 1 * CANDLE_SCALE, lower: 13 * CANDLE_SCALE },  // 3,3,39 = 45
-  gravestone_doji:  { body: 1 * CANDLE_SCALE, upper: 13 * CANDLE_SCALE, lower: 1 * CANDLE_SCALE },  // 3,39,3 = 45
-  marubozu:         { body: 19 * CANDLE_SCALE, upper: 1 * CANDLE_SCALE, lower: 1 * CANDLE_SCALE },  // 57,3,3 = 63
-  engulfing:        { body: 17 * CANDLE_SCALE, upper: 1 * CANDLE_SCALE, lower: 1 * CANDLE_SCALE },  // 51,3,3 = 57
+  normal:           { body: 13 * CANDLE_SCALE, upper: 2 * CANDLE_SCALE, lower: 2 * CANDLE_SCALE },  // 91,14,14 = 119
+  hammer:           { body: 4 * CANDLE_SCALE, upper: 1 * CANDLE_SCALE, lower: 15 * CANDLE_SCALE },  // 28,7,105 = 140
+  shooting_star:    { body: 4 * CANDLE_SCALE, upper: 15 * CANDLE_SCALE, lower: 1 * CANDLE_SCALE }, // 28,105,7 = 140
+  spinning_top:     { body: 7 * CANDLE_SCALE, upper: 6 * CANDLE_SCALE, lower: 6 * CANDLE_SCALE },  // 49,42,42 = 133
+  doji:             { body: 1 * CANDLE_SCALE, upper: 4 * CANDLE_SCALE, lower: 4 * CANDLE_SCALE },  // 7,28,28 = 63
+  long_legged_doji: { body: 1 * CANDLE_SCALE, upper: 8 * CANDLE_SCALE, lower: 8 * CANDLE_SCALE },  // 7,56,56 = 119
+  dragonfly_doji:   { body: 1 * CANDLE_SCALE, upper: 1 * CANDLE_SCALE, lower: 13 * CANDLE_SCALE },  // 7,7,91 = 105
+  gravestone_doji:  { body: 1 * CANDLE_SCALE, upper: 13 * CANDLE_SCALE, lower: 1 * CANDLE_SCALE },  // 7,91,7 = 105
+  marubozu:         { body: 19 * CANDLE_SCALE, upper: 1 * CANDLE_SCALE, lower: 1 * CANDLE_SCALE },  // 133,7,7 = 147
+  engulfing:        { body: 17 * CANDLE_SCALE, upper: 1 * CANDLE_SCALE, lower: 1 * CANDLE_SCALE },  // 119,7,7 = 133
+}
+
+// Pattern weights for intentional random - higher = more frequent
+// Targets: Marubozu 15%, Hammer 12%, Doji family 20%, Shooting Star 10%, Engulfing 10%, Spinning Top 8%, Normal 25%
+const PATTERN_WEIGHTS: { pattern: CandlePattern; weight: number }[] = [
+  { pattern: 'marubozu', weight: 15 },
+  { pattern: 'hammer', weight: 12 },
+  { pattern: 'doji', weight: 8 },
+  { pattern: 'dragonfly_doji', weight: 6 },
+  { pattern: 'gravestone_doji', weight: 6 },
+  { pattern: 'shooting_star', weight: 10 },
+  { pattern: 'engulfing', weight: 10 },
+  { pattern: 'spinning_top', weight: 8 },
+  { pattern: 'long_legged_doji', weight: 5 },
+  { pattern: 'normal', weight: 20 },
+]
+
+let patternCounter = 0
+
+function getWeightedRandomPattern(): CandlePattern {
+  const totalWeight = PATTERN_WEIGHTS.reduce((sum, p) => sum + p.weight, 0)
+  let random = Math.random() * totalWeight
+  for (const { pattern, weight } of PATTERN_WEIGHTS) {
+    random -= weight
+    if (random <= 0) return pattern
+  }
+  return 'normal'
 }
 
 function detectPattern(candle: Candle, prevCandle?: Candle): CandlePattern {
@@ -93,46 +120,101 @@ function detectPattern(candle: Candle, prevCandle?: Candle): CandlePattern {
   const upperWick = candle.high - Math.max(candle.open, candle.close)
   const lowerWick = Math.min(candle.open, candle.close) - candle.low
   const isGreen = candle.close > candle.open
+  const bodyRatio = bodySize / totalRange
+  const upperRatio = upperWick / totalRange
+  const lowerRatio = lowerWick / totalRange
 
-  // Doji family: body very small
-  if (bodySize < totalRange * 0.08) {
-    // Very small wicks = standard doji
-    if (upperWick < totalRange * 0.2 && lowerWick < totalRange * 0.2) return 'doji'
-    // Long wicks both sides
-    if (upperWick > totalRange * 0.35 && lowerWick > totalRange * 0.35) return 'long_legged_doji'
-    // Long lower wick only = dragonfly
-    if (lowerWick > upperWick * 4 && upperWick < totalRange * 0.1) return 'dragonfly_doji'
-    // Long upper wick only = gravestone
-    if (upperWick > lowerWick * 4 && lowerWick < totalRange * 0.1) return 'gravestone_doji'
-    return 'doji'
-  }
+  // STEP 1: Weighted random selection (60% chance) - promotes variety
+  if (Math.random() < 0.6) {
+    const targetPattern = getWeightedRandomPattern()
+    patternCounter++
 
-  // Marubozu: almost no wicks (full body)
-  if (bodySize > totalRange * 0.92) return 'marubozu'
-
-  // Hammer: small body, very long lower wick
-  if (lowerWick > bodySize * 3 && upperWick < bodySize * 0.3 && isGreen) {
-    return 'hammer'
-  }
-
-  // Shooting Star: small body, very long upper wick
-  if (upperWick > bodySize * 3 && lowerWick < bodySize * 0.3 && !isGreen) {
-    return 'shooting_star'
-  }
-
-  // Spinning Top: small body, balanced wicks
-  if (bodySize < totalRange * 0.3 && Math.abs(upperWick - lowerWick) < totalRange * 0.15) {
-    return 'spinning_top'
-  }
-
-  // Engulfing: body larger than previous (and opposite color)
-  if (prevCandle) {
-    const prevBody = Math.abs(prevCandle.close - prevCandle.open)
-    if (bodySize > prevBody * 1.5 && isGreen !== (prevCandle.close > prevCandle.open)) {
-      return 'engulfing'
+    // Check if candle shape matches the target pattern (loose matching)
+    switch (targetPattern) {
+      case 'marubozu':
+        if (bodyRatio > 0.65 && upperRatio < 0.15 && lowerRatio < 0.15) return 'marubozu'
+        break
+      case 'hammer':
+        if (lowerWick > upperWick * 1.5 && bodyRatio < 0.5) return 'hammer'
+        break
+      case 'shooting_star':
+        if (upperWick > lowerWick * 1.5 && bodyRatio < 0.5) return 'shooting_star'
+        break
+      case 'doji':
+        if (bodyRatio < 0.18 && Math.abs(upperRatio - lowerRatio) < 0.15) return 'doji'
+        break
+      case 'dragonfly_doji':
+        if (bodyRatio < 0.18 && lowerRatio > 0.35 && upperRatio < 0.12) return 'dragonfly_doji'
+        break
+      case 'gravestone_doji':
+        if (bodyRatio < 0.18 && upperRatio > 0.35 && lowerRatio < 0.12) return 'gravestone_doji'
+        break
+      case 'long_legged_doji':
+        if (bodyRatio < 0.15 && upperRatio > 0.3 && lowerRatio > 0.3) return 'long_legged_doji'
+        break
+      case 'engulfing':
+        if (prevCandle && bodyRatio > 0.55) {
+          const prevBody = Math.abs(prevCandle.close - prevCandle.open)
+          if (bodySize > prevBody) return 'engulfing'
+        }
+        break
+      case 'spinning_top':
+        if (bodyRatio > 0.25 && bodyRatio < 0.5 && Math.abs(upperRatio - lowerRatio) < 0.15) return 'spinning_top'
+        break
+      case 'normal':
+        return 'normal'
     }
   }
 
+  // STEP 2: Direct pattern detection (fallback, strict matching)
+
+  // Marubozu: big body (>65%), tiny wicks (<15% each)
+  if (bodyRatio > 0.65 && upperRatio < 0.15 && lowerRatio < 0.15) {
+    return 'marubozu'
+  }
+
+  // Dragonfly Doji: tiny body, long lower wick
+  if (bodyRatio < 0.15 && lowerRatio > 0.35 && upperRatio < 0.1) {
+    return 'dragonfly_doji'
+  }
+
+  // Gravestone Doji: tiny body, long upper wick
+  if (bodyRatio < 0.15 && upperRatio > 0.35 && lowerRatio < 0.1) {
+    return 'gravestone_doji'
+  }
+
+  // Hammer: long lower wick dominates
+  if (lowerWick > upperWick * 2 && bodyRatio < 0.45) {
+    return 'hammer'
+  }
+
+  // Shooting Star: long upper wick dominates
+  if (upperWick > lowerWick * 2 && bodyRatio < 0.45) {
+    return 'shooting_star'
+  }
+
+  // Doji: tiny body, balanced wicks
+  if (bodyRatio < 0.18 && Math.abs(upperRatio - lowerRatio) < 0.12) {
+    return 'doji'
+  }
+
+  // Long-legged Doji: tiny body, both wicks long
+  if (bodyRatio < 0.12 && upperRatio > 0.3 && lowerRatio > 0.3) {
+    return 'long_legged_doji'
+  }
+
+  // Engulfing: large body, bigger than previous
+  if (prevCandle && bodyRatio > 0.55) {
+    const prevBody = Math.abs(prevCandle.close - prevCandle.open)
+    if (bodySize > prevBody * 1.1) return 'engulfing'
+  }
+
+  // Spinning Top: narrow range (tighter criteria to reduce frequency)
+  if (bodyRatio > 0.3 && bodyRatio < 0.48 && Math.abs(upperRatio - lowerRatio) < 0.12) {
+    return 'spinning_top'
+  }
+
+  // Default
   return 'normal'
 }
 
@@ -300,17 +382,35 @@ export default function DeadCatBounceGame({
           const bodyHeight = dims.body
           const lowerWickHeight = dims.lower
 
+          // Calculate candle position (same as rendering - with push up offset)
           const totalHeight = upperWickHeight + bodyHeight + lowerWickHeight
-          const bodyY = plat.y + (plat.height - totalHeight) / 2 + upperWickHeight
-          const bodyWidth = plat.width * 0.7
+          const pushUpOffset = 10
+          const platformCenterY = plat.y + plat.height / 2 - pushUpOffset
+          const candleTopY = platformCenterY - upperWickHeight - bodyHeight/2
+          const bodyY = candleTopY + upperWickHeight
+          // Body width 52% of platform (1.3x wider than before) - scaled with width
+          const bodyWidth = plat.width * 0.52
           const bodyX = plat.x + (plat.width - bodyWidth) / 2
 
-          // Check collision with candle body only
+          // For small-body candles (Doji family), extend collision to include lower wick
+          // Doji body is only 7px - need larger hitbox or player falls through
+          let effectiveBodyHeight = bodyHeight
+          let effectiveBodyY = bodyY
+          if (bodyHeight < 20) {
+            // Doji family: extend 70% of lower wick into collision box
+            effectiveBodyHeight = bodyHeight + lowerWickHeight * 0.7
+          } else if (bodyHeight < 40) {
+            // Other small bodies: extend 50% of lower wick
+            effectiveBodyHeight = bodyHeight + lowerWickHeight * 0.5
+          }
+
+          // Check collision with effective body area (increased tolerance for small bodies)
+          const tolerance = bodyHeight < 20 ? 18 : 10
           if (
             catX + CAT_SIZE > bodyX &&
             catX < bodyX + bodyWidth &&
-            catY + CAT_SIZE > bodyY &&
-            catY + CAT_SIZE < bodyY + bodyHeight + 10 &&
+            catY + CAT_SIZE > effectiveBodyY &&
+            catY + CAT_SIZE < effectiveBodyY + effectiveBodyHeight + tolerance &&
             velY > 0
           ) {
             catY = bodyY - CAT_SIZE
@@ -460,11 +560,11 @@ export default function DeadCatBounceGame({
   }
 
   return (
-    <div className="relative w-full h-full bg-surface-900 overflow-hidden select-none">
-      {/* Game Canvas */}
+    <div className="relative w-full h-full bg-surface-900 overflow-hidden select-none pb-20">
+      {/* Game Canvas - with bottom padding for banner */}
       <svg
         width="100%"
-        height="100%"
+        height="calc(100% - 80px)"
         viewBox={`0 50 ${VIEW_BOX_WIDTH} ${VIEW_BOX_HEIGHT}`}
         preserveAspectRatio="xMidYMid meet"
         className="absolute inset-0"
@@ -484,16 +584,22 @@ export default function DeadCatBounceGame({
           const patternInfo = PATTERN_INFO[plat.pattern]
           const centerX = plat.x - state.cameraX + plat.width / 2
           const wickWidth = 3
-          const bodyWidth = plat.width * 0.7
+          // Body width 52% of platform (1.3x wider than before) - scaled with width
+          const bodyWidth = plat.width * 0.52
 
           // Get fixed candle dimensions from table (exact proportions from reference)
+          // Draw candle downward from platform center to show full proportions
           const dims = CANDLE_DIMS[plat.pattern]
           const upperWickHeight = dims.upper
           const bodyHeight = dims.body
           const lowerWickHeight = dims.lower
 
           const totalHeight = upperWickHeight + bodyHeight + lowerWickHeight
-          const topY = plat.y + (plat.height - totalHeight) / 2
+          // Anchor candles at platform center without pushing up too high
+          // Reduced offset to keep candles visible and cat landable
+          const pushUpOffset = 10 // Small 10px offset to show wicks
+          const platformCenterY = plat.y + plat.height / 2 - pushUpOffset
+          const topY = platformCenterY - upperWickHeight - bodyHeight/2
           const bodyY = topY + upperWickHeight
           const bottomWickY = bodyY + bodyHeight
 
@@ -639,81 +745,109 @@ export default function DeadCatBounceGame({
         </div>
       </div>
 
-      {/* Ready Screen with Candle Tutorial */}
+      {/* Ready Screen with Candle Tutorial - z-50 to be above banner */}
       {state.phase === 'ready' && (
-        <div className="absolute inset-0 flex items-center justify-center bg-surface-900/90 backdrop-blur-sm overflow-auto">
+        <div className="absolute inset-0 flex items-center justify-center bg-surface-900/90 backdrop-blur-sm overflow-auto z-50">
           <div className="text-center space-y-3 max-w-sm px-4 py-6">
             <div className="text-4xl">🐱</div>
             <h2 className="text-lg font-bold">Học Nến Qua Game</h2>
             
-            {/* Candlestick Anatomy Tutorial */}
-            <div className="glass rounded-xl p-3 space-y-3 text-left">
-              <p className="text-xs text-surface-400 text-center mb-2">🔍 Giải phẫu 1 cây nến:</p>
+            {/* Candlestick Patterns Reference - All 10 types with exact pixel ratios */}
+            <div className="glass rounded-xl p-3 space-y-3 text-left max-h-64 overflow-y-auto">
+              <p className="text-xs text-surface-400 text-center">� Bảng 10 mô hình nến (Doji:1px body + 4px wicks):</p>
               
-              {/* Visual candlestick examples - matching reference image proportions */}
-              <div className="flex items-center justify-center gap-3 py-2">
-                {/* Green candle - thick body, short wicks */}
+              {/* Pattern visual grid */}
+              <div className="grid grid-cols-5 gap-2 text-center">
+                {/* Row 1: Normal, Hammer, Shooting Star, Spinning Top, Doji */}
                 <div className="flex flex-col items-center">
-                  <svg width="28" height="56" viewBox="0 0 28 56">
-                    <rect x="12" y="2" width="4" height="8" fill="#059669" />
-                    <rect x="6" y="10" width="16" height="36" fill="#10b981" rx="1" />
-                    <rect x="12" y="46" width="4" height="8" fill="#059669" />
+                  <svg width="20" height="44" viewBox="0 0 20 44">
+                    <rect x="9" y="2" width="2" height="4" fill="#94a3b8" />
+                    <rect x="5" y="6" width="10" height="26" fill="#64748b" rx="1" />
+                    <rect x="9" y="32" width="2" height="4" fill="#94a3b8" />
                   </svg>
-                  <span className="text-[10px] text-emerald-400 mt-1">Xanh ▲</span>
+                  <span className="text-[9px] text-slate-400">Normal</span>
                 </div>
-                {/* Red candle */}
                 <div className="flex flex-col items-center">
-                  <svg width="28" height="56" viewBox="0 0 28 56">
-                    <rect x="12" y="2" width="4" height="8" fill="#dc2626" />
-                    <rect x="6" y="10" width="16" height="36" fill="#ef4444" rx="1" />
-                    <rect x="12" y="46" width="4" height="8" fill="#dc2626" />
+                  <svg width="20" height="44" viewBox="0 0 20 44">
+                    <rect x="9" y="2" width="2" height="2" fill="#f59e0b" />
+                    <rect x="5" y="4" width="10" height="8" fill="#fbbf24" rx="1" />
+                    <rect x="9" y="12" width="2" height="30" fill="#f59e0b" />
                   </svg>
-                  <span className="text-[10px] text-red-400 mt-1">Đỏ ▼</span>
+                  <span className="text-[9px] text-amber-400">Hammer</span>
                 </div>
-                {/* Doji - tiny body (1/3 of normal) */}
                 <div className="flex flex-col items-center">
-                  <svg width="28" height="56" viewBox="0 0 28 56">
-                    <rect x="12" y="2" width="4" height="26" fill="#8b5cf6" />
-                    <rect x="11" y="28" width="6" height="3" fill="#a78bfa" rx="0.5" />
-                    <rect x="12" y="31" width="4" height="23" fill="#8b5cf6" />
+                  <svg width="20" height="44" viewBox="0 0 20 44">
+                    <rect x="9" y="2" width="2" height="30" fill="#ef4444" />
+                    <rect x="5" y="32" width="10" height="8" fill="#f87171" rx="1" />
+                    <rect x="9" y="40" width="2" height="2" fill="#ef4444" />
                   </svg>
-                  <span className="text-[10px] text-purple-400 mt-1">Doji</span>
+                  <span className="text-[9px] text-red-400">Shooting</span>
                 </div>
-                {/* Hammer - small body top, long tail */}
                 <div className="flex flex-col items-center">
-                  <svg width="28" height="56" viewBox="0 0 28 56">
-                    <rect x="12" y="2" width="4" height="4" fill="#f59e0b" />
-                    <rect x="6" y="6" width="16" height="12" fill="#fbbf24" rx="1" />
-                    <rect x="12" y="18" width="4" height="36" fill="#f59e0b" />
+                  <svg width="20" height="44" viewBox="0 0 20 44">
+                    <rect x="9" y="2" width="2" height="12" fill="#f97316" />
+                    <rect x="5" y="14" width="10" height="14" fill="#fb923c" rx="1" />
+                    <rect x="9" y="28" width="2" height="12" fill="#f97316" />
                   </svg>
-                  <span className="text-[10px] text-amber-400 mt-1">Hammer</span>
+                  <span className="text-[9px] text-orange-400">Spinning</span>
                 </div>
-              </div>
-              
-              <div className="space-y-1.5 text-[10px]">
-                <div className="flex items-start gap-2">
-                  <span className="text-emerald-500">━</span>
-                  <span><b>Bóng trên:</b> Giá cao nhất trong phiên</span>
+                <div className="flex flex-col items-center">
+                  <svg width="20" height="44" viewBox="0 0 20 44">
+                    <rect x="9" y="4" width="2" height="16" fill="#8b5cf6" />
+                    <rect x="8" y="20" width="4" height="2" fill="#a78bfa" />
+                    <rect x="9" y="22" width="2" height="16" fill="#8b5cf6" />
+                  </svg>
+                  <span className="text-[9px] text-purple-400">Doji</span>
                 </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-emerald-500">▪</span>
-                  <span><b>Thân nến:</b> Giá mở cửa → đóng cửa</span>
+                {/* Row 2: Long-legged, Dragonfly, Gravestone, Marubozu, Engulfing */}
+                <div className="flex flex-col items-center">
+                  <svg width="20" height="44" viewBox="0 0 20 44">
+                    <rect x="9" y="2" width="2" height="20" fill="#a855f7" />
+                    <rect x="8" y="22" width="4" height="2" fill="#c4b5fd" />
+                    <rect x="9" y="24" width="2" height="18" fill="#a855f7" />
+                  </svg>
+                  <span className="text-[9px] text-violet-400">Long-Leg</span>
                 </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-emerald-500">━</span>
-                  <span><b>Bóng dưới:</b> Giá thấp nhất trong phiên</span>
+                <div className="flex flex-col items-center">
+                  <svg width="20" height="44" viewBox="0 0 20 44">
+                    <rect x="9" y="2" width="2" height="2" fill="#22c55e" />
+                    <rect x="8" y="4" width="4" height="2" fill="#4ade80" />
+                    <rect x="9" y="6" width="2" height="36" fill="#22c55e" />
+                  </svg>
+                  <span className="text-[9px] text-green-400">Dragon</span>
+                </div>
+                <div className="flex flex-col items-center">
+                  <svg width="20" height="44" viewBox="0 0 20 44">
+                    <rect x="9" y="2" width="2" height="36" fill="#dc2626" />
+                    <rect x="8" y="38" width="4" height="2" fill="#f87171" />
+                    <rect x="9" y="40" width="2" height="2" fill="#dc2626" />
+                  </svg>
+                  <span className="text-[9px] text-red-500">Grave</span>
+                </div>
+                <div className="flex flex-col items-center">
+                  <svg width="20" height="44" viewBox="0 0 20 44">
+                    <rect x="9" y="2" width="2" height="2" fill="#06b6d4" />
+                    <rect x="4" y="4" width="12" height="38" fill="#22d3ee" rx="1" />
+                    <rect x="9" y="42" width="2" height="2" fill="#06b6d4" />
+                  </svg>
+                  <span className="text-[9px] text-cyan-400">Marubozu</span>
+                </div>
+                <div className="flex flex-col items-center">
+                  <svg width="20" height="44" viewBox="0 0 20 44">
+                    <rect x="9" y="2" width="2" height="2" fill="#10b981" />
+                    <rect x="4" y="4" width="12" height="34" fill="#34d399" rx="1" />
+                    <rect x="9" y="38" width="2" height="4" fill="#10b981" />
+                  </svg>
+                  <span className="text-[9px] text-emerald-400">Engulfing</span>
                 </div>
               </div>
 
-              <div className="border-t border-surface-700 pt-2 space-y-1 text-[10px]">
-                <p className="text-amber-400 font-bold">🟡 Hammer</p>
-                <p className="text-surface-400">Thân nhỏ trên + Bóng dưới dài = Đáy có thể hình thành</p>
-                
-                <p className="text-purple-400 font-bold mt-2">� Doji</p>
-                <p className="text-surface-400">Thân rất nhỏ + 2 bóng dài = Lực lượng cân bằng</p>
-                
-                <p className="text-cyan-400 font-bold mt-2">🔵 Marubozu</p>
-                <p className="text-surface-400">Không có bóng = Xu hướng cực mạnh</p>
+              <div className="border-t border-surface-700 pt-2 text-[9px] space-y-1">
+                <p className="text-surface-400 text-center">� Nhảy đúng mô hình nến để ghi điểm cao!</p>
+                <p className="text-slate-400">▪ <b>Thân to</b> (Marubozu, Engulfing) = Nhảy cao + Điểm x2</p>
+                <p className="text-amber-400">▪ <b>Hammer/Dragonfly</b> = Đáy tiềm năng, nhảy boost</p>
+                <p className="text-red-400">▪ <b>Shooting/Gravestone</b> = Đỉnh nguy hiểm, cẩn thận!</p>
+                <p className="text-purple-400">▪ <b>Doji</b> = Cân bằng, có thể đổi hướng</p>
               </div>
             </div>
 
@@ -755,6 +889,13 @@ export default function DeadCatBounceGame({
           </button>
         </div>
       )}
+
+      {/* Broker Banner - Dead Cat Bounce only - z-10 below ready screen */}
+      <div className="absolute bottom-0 left-0 right-0 p-3 bg-surface-800 border-t border-surface-700 z-10">
+        <div className="h-14 bg-surface-700/50 rounded-xl flex items-center justify-center border-2 border-dashed border-surface-600">
+          <span className="text-surface-500 text-sm">🏦 Broker Banner</span>
+        </div>
+      </div>
     </div>
   )
 }

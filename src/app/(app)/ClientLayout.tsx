@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { Settings, LogOut } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { Settings } from 'lucide-react'
 import PriceTicker from '@/components/PriceTicker'
-import NewsTicker from '@/components/NewsTicker'
 import { useMockUser, DevModeToggle } from '@/components/dev-mode'
 
 export default function ClientLayout({
@@ -12,6 +12,10 @@ export default function ClientLayout({
   children: React.ReactNode
 }) {
   const user = useMockUser()
+  const pathname = usePathname()
+  
+  // Hide ticker in arcade paths
+  const isArcade = pathname?.startsWith('/arcade')
   
   // Get color based on role
   const getRoleColor = (role: string) => {
@@ -69,18 +73,15 @@ export default function ClientLayout({
         </div>
       </header>
 
-      {/* Price Ticker — Crypto, Forex, Stocks */}
-      <div className="fixed top-16 left-0 right-0 z-50">
-        <PriceTicker />
-      </div>
+      {/* Price Ticker — Hidden in arcade, shown elsewhere */}
+      {!isArcade && (
+        <div className="fixed top-16 left-0 right-0 z-50">
+          <PriceTicker />
+        </div>
+      )}
 
-      {/* News Ticker — Financial news (2 items, 2 columns) */}
-      <div className="fixed top-24 left-0 right-0 z-50">
-        <NewsTicker />
-      </div>
-
-      {/* Main content */}
-      <main className="pt-36">
+      {/* Main content - adjust padding based on ticker visibility */}
+      <main className={isArcade ? "pt-16" : "pt-20"}>
         {children}
       </main>
 
