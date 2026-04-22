@@ -22,7 +22,8 @@ import {
   LineChart,
   Lightbulb,
   AlertTriangle,
-  Zap
+  Zap,
+  Wallet
 } from 'lucide-react'
 import { computeAllMetrics, getEmotionTrend, getWinLossByWeek, getPlanAdherenceDistribution, type JournalEntry, type HabitLog } from '@/lib/trader-metrics'
 import { MOCK_JOURNALS, MOCK_HABITS } from '@/lib/mock-data'
@@ -315,6 +316,10 @@ export default function JournalDashboard() {
         <Link href="/journal/habits" className="j-btn-outline hover:border-emerald-500 hover:text-emerald-700 flex items-center gap-3">
           <CalendarCheck size={18} />
           <span>Discipline Protocols</span>
+        </Link>
+        <Link href="/capital" className="j-btn-outline hover:border-emerald-500 hover:text-emerald-700 flex items-center gap-3">
+          <Wallet size={18} />
+          <span>Quản lý Vốn (Capital)</span>
         </Link>
       </div>
     </main>
