@@ -1,77 +1,242 @@
+'use client'
+
+import React from 'react'
 import Link from 'next/link'
+import { motion } from 'framer-motion'
+import { 
+  Gamepad2, 
+  TrendingUp, 
+  Trophy, 
+  Flame, 
+  Zap, 
+  Target, 
+  Calendar, 
+  ChevronRight,
+  Sparkles,
+  Sword,
+  Dices,
+  Crown
+} from 'lucide-react'
 
 export default function ArcadePage() {
+  const missions = [
+    { id: 1, title: 'Viết nhật ký', xp: 20, icon: '📝', completed: true },
+    { id: 2, title: 'Check thói quen', xp: 5, icon: '✅', completed: false },
+    { id: 3, title: 'Chơi 1 game', xp: 10, icon: '🎮', completed: false },
+    { id: 4, title: 'Dự đoán giá', xp: 20, icon: '📊', completed: false },
+  ]
+
+  const categories = [
+    {
+      id: 'games',
+      title: '20+ Games',
+      subtitle: 'Platformers, Rhythm, Tycoon, RPG',
+      icon: Gamepad2,
+      href: '/arcade/games',
+      color: 'from-purple-500 to-indigo-600',
+      badge: 'HOT',
+      bgIcon: Sword
+    },
+    {
+      id: 'predict',
+      title: 'Price Oracle',
+      subtitle: 'BTC, ETH, XAU, Forex Daily',
+      icon: TrendingUp,
+      href: '/arcade/predict',
+      color: 'from-emerald-400 to-cyan-500',
+      badge: 'NEW',
+      bgIcon: Target
+    },
+    {
+      id: 'leaderboard',
+      title: 'Champions League',
+      subtitle: 'Top Predictors & Game Masters',
+      icon: Trophy,
+      href: '/arcade/board',
+      color: 'from-orange-400 to-red-500',
+      bgIcon: Crown
+    }
+  ]
+
   return (
-    <main className="p-8 max-w-6xl mx-auto">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold">Trade Arcade</h1>
-        <div className="flex items-center gap-4">
-          <div className="px-4 py-2 glass rounded-xl">
-            <span className="text-surface-400">Level:</span>
-            <span className="ml-2 font-bold text-purple-400">1</span>
+    <div className="min-h-screen bg-[#fafafa] relative overflow-hidden">
+      {/* Background Decor */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/5 blur-[120px] rounded-full -translate-y-1/2 translate-x-1/3" />
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-500/5 blur-[120px] rounded-full translate-y-1/2 -translate-x-1/3" />
+
+      <main className="max-w-7xl mx-auto px-6 py-12 lg:py-20 relative z-10 space-y-16">
+        
+        {/* Top HUD */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest">
+              <Zap size={12} className="text-yellow-400" /> Operational Status: Active
+            </div>
+            <h1 className="text-5xl lg:text-7xl font-black text-slate-900 tracking-tighter italic uppercase">
+              Trade <span className="text-emerald-500">Arcade</span>
+            </h1>
+            <p className="text-slate-500 font-medium text-lg max-w-xl">
+              Gamified trading psychology. Sharpen your focus, discipline, and prediction skills.
+            </p>
           </div>
-          <div className="px-4 py-2 glass rounded-xl">
-            <span className="text-surface-400">Streak:</span>
-            <span className="ml-2 font-bold text-orange-400">0 🔥</span>
+
+          <div className="flex flex-wrap gap-4">
+            <StatHUD label="Level" value="7" icon={Sparkles} color="text-purple-500" bg="bg-purple-50" />
+            <StatHUD label="Streak" value="12D" icon={Flame} color="text-orange-500" bg="bg-orange-50" />
+            <StatHUD label="XP Points" value="2,840" icon={Zap} color="text-yellow-500" bg="bg-yellow-50" />
           </div>
         </div>
-      </div>
 
-      {/* Category Cards */}
-      <div className="grid md:grid-cols-3 gap-6 mb-8">
-        <Link href="/arcade/games" className="glass rounded-2xl p-6 card-hover">
-          <div className="text-3xl mb-3">🎮</div>
-          <h3 className="text-lg font-semibold mb-2">20 Games</h3>
-          <p className="text-sm text-surface-400">Platformers, Rhythm, Tycoon, RPG</p>
-        </Link>
-        
-        <Link href="/arcade/predict" className="glass rounded-2xl p-6 card-hover">
-          <div className="text-3xl mb-3">📈</div>
-          <h3 className="text-lg font-semibold mb-2">Dự đoán giá</h3>
-          <p className="text-sm text-surface-400">BTC, ETH, XAU, Forex hàng ngày</p>
-        </Link>
-        
-        <Link href="/arcade/board" className="glass rounded-2xl p-6 card-hover">
-          <div className="text-3xl mb-3">🏆</div>
-          <h3 className="text-lg font-semibold mb-2">Bảng xếp hạng</h3>
-          <p className="text-sm text-surface-400">Top predictors & game masters</p>
-        </Link>
-      </div>
+        {/* Category Bento Grid */}
+        <div className="grid md:grid-cols-3 gap-8">
+          {categories.map((cat, idx) => (
+            <motion.div
+              key={cat.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.1 }}
+            >
+              <Link 
+                href={cat.href}
+                className="group relative block aspect-[4/5] md:aspect-auto md:h-[450px] overflow-hidden rounded-[3rem] bg-white border border-slate-100 shadow-sm hover:shadow-2xl hover:shadow-slate-200 transition-all duration-500"
+              >
+                {/* Gradient Background Effect */}
+                <div className={`absolute inset-0 bg-gradient-to-br ${cat.color} opacity-0 group-hover:opacity-10 transition-opacity duration-500`} />
+                
+                {/* Background Large Icon */}
+                <cat.bgIcon className="absolute -right-8 -bottom-8 w-64 h-64 text-slate-50 group-hover:text-slate-100/50 group-hover:scale-110 transition-all duration-700" />
 
-      {/* Daily Missions */}
-      <div className="glass rounded-2xl p-6">
-        <h2 className="text-lg font-semibold mb-4">Nhiệm vụ hôm nay</h2>
-        <div className="space-y-3">
-          <div className="flex items-center justify-between p-3 rounded-xl bg-surface-800/50">
-            <span className="flex items-center gap-3">
-              <span className="text-xl">📝</span>
-              Viết nhật ký
-            </span>
-            <span className="text-yellow-400">+20 XP</span>
-          </div>
-          <div className="flex items-center justify-between p-3 rounded-xl bg-surface-800/50">
-            <span className="flex items-center gap-3">
-              <span className="text-xl">✅</span>
-              Check thói quen
-            </span>
-            <span className="text-yellow-400">+5 XP</span>
-          </div>
-          <div className="flex items-center justify-between p-3 rounded-xl bg-surface-800/50">
-            <span className="flex items-center gap-3">
-              <span className="text-xl">🎮</span>
-              Chơi 1 game
-            </span>
-            <span className="text-yellow-400">+10 XP</span>
-          </div>
-          <div className="flex items-center justify-between p-3 rounded-xl bg-surface-800/50">
-            <span className="flex items-center gap-3">
-              <span className="text-xl">📊</span>
-              Dự đoán giá
-            </span>
-            <span className="text-yellow-400">+20 XP</span>
-          </div>
+                <div className="relative h-full p-10 flex flex-col justify-between z-10">
+                  <div className="flex items-start justify-between">
+                    <div className={`w-16 h-16 rounded-3xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-white shadow-lg`}>
+                      <cat.icon size={32} />
+                    </div>
+                    {cat.badge && (
+                      <span className="px-4 py-1.5 rounded-full bg-slate-900 text-white text-[10px] font-black tracking-widest uppercase">
+                        {cat.badge}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="space-y-4">
+                    <h3 className="text-3xl font-black text-slate-900 tracking-tight leading-none uppercase italic">
+                      {cat.title}
+                    </h3>
+                    <p className="text-slate-500 font-medium text-sm">
+                      {cat.subtitle}
+                    </p>
+                    <div className="pt-4 flex items-center gap-2 text-slate-900 font-black text-[10px] uppercase tracking-widest group-hover:gap-4 transition-all">
+                      Enter Zone <ChevronRight size={14} className="text-emerald-500" />
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            </motion.div>
+          ))}
         </div>
+
+        {/* Missions Section */}
+        <section className="bg-white rounded-[4rem] border border-slate-100 shadow-sm overflow-hidden lg:grid lg:grid-cols-12">
+          <div className="lg:col-span-4 bg-slate-900 p-12 lg:p-16 text-white space-y-8 relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-8 opacity-10">
+              <Dices size={120} />
+            </div>
+            <div className="relative z-10 space-y-6">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500 flex items-center justify-center">
+                <Target size={24} />
+              </div>
+              <h2 className="text-4xl font-black tracking-tight leading-none uppercase italic">
+                Daily <span className="text-emerald-500">Quests</span>
+              </h2>
+              <p className="text-slate-400 font-medium">
+                Complete daily operations to earn XP and maintain your psychological streak.
+              </p>
+              <div className="pt-8">
+                <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4">Total Progress</div>
+                <div className="h-3 w-full bg-slate-800 rounded-full overflow-hidden">
+                  <motion.div 
+                    initial={{ width: 0 }}
+                    animate={{ width: '25%' }}
+                    className="h-full bg-emerald-500"
+                  />
+                </div>
+                <div className="mt-3 text-xs font-bold text-slate-400">1 of 4 Objectives Cleared</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-8 p-12 lg:p-16 space-y-4">
+            {missions.map((mission) => (
+              <motion.div 
+                key={mission.id}
+                whileHover={{ x: 10 }}
+                className={`group flex items-center justify-between p-6 rounded-[2rem] border transition-all ${
+                  mission.completed 
+                  ? 'bg-emerald-50/50 border-emerald-100' 
+                  : 'bg-white border-slate-100 hover:border-slate-200 shadow-sm'
+                }`}
+              >
+                <div className="flex items-center gap-6">
+                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shadow-sm ${
+                    mission.completed ? 'bg-white text-emerald-500' : 'bg-slate-50 text-slate-400'
+                  }`}>
+                    {mission.icon}
+                  </div>
+                  <div>
+                    <h4 className={`font-black text-lg ${mission.completed ? 'text-emerald-900' : 'text-slate-900'}`}>
+                      {mission.title}
+                    </h4>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                      Reward: <span className="text-yellow-500">+{mission.xp} XP</span>
+                    </p>
+                  </div>
+                </div>
+                
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all ${
+                  mission.completed 
+                  ? 'bg-emerald-500 border-emerald-500 text-white' 
+                  : 'border-slate-100 text-transparent group-hover:border-slate-200'
+                }`}>
+                  <CheckCircle size={18} />
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+
+      </main>
+    </div>
+  )
+}
+
+function StatHUD({ label, value, icon: Icon, color, bg }: { label: string, value: string, icon: any, color: string, bg: string }) {
+  return (
+    <div className={`flex items-center gap-4 px-6 py-4 rounded-[2rem] ${bg} border border-white shadow-sm`}>
+      <div className={`w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm ${color}`}>
+        <Icon size={20} />
       </div>
-    </main>
+      <div>
+        <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">{label}</div>
+        <div className={`text-xl font-black ${color} tracking-tight`}>{value}</div>
+      </div>
+    </div>
+  )
+}
+
+function CheckCircle({ size, className }: { size?: number, className?: string }) {
+  return (
+    <svg 
+      width={size || 24} 
+      height={size || 24} 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="3" 
+      strokeLinecap="round" 
+      strokeLinejoin="round" 
+      className={className}
+    >
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
   )
 }
