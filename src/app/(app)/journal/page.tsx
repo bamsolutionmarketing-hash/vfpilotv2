@@ -19,7 +19,10 @@ import {
   Search,
   ChevronRight,
   PieChart,
-  LineChart
+  LineChart,
+  Lightbulb,
+  AlertTriangle,
+  Zap
 } from 'lucide-react'
 import { computeAllMetrics, getEmotionTrend, getWinLossByWeek, getPlanAdherenceDistribution, type JournalEntry, type HabitLog } from '@/lib/trader-metrics'
 import { MOCK_JOURNALS, MOCK_HABITS } from '@/lib/mock-data'
@@ -32,6 +35,7 @@ import JournalTimeline from '@/components/JournalTimeline'
 
 // Convert mock journals to JournalEntry format
 const sampleJournals: JournalEntry[] = MOCK_JOURNALS.map(j => ({
+  id: j.id,
   type: j.type as 'pre_trade' | 'post_trade' | 'daily',
   content: j.content as Record<string, any>,
   created_at: j.createdAt,
@@ -98,18 +102,68 @@ export default function JournalDashboard() {
 
       {/* KPI Matrix */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        <KPICard label="Precision" value={hasData ? metrics.winRate : '-'} unit="%" icon={Target} />
-        <KPICard label="Discipline" value={hasData ? metrics.planAdherence : '-'} unit="%" icon={CalendarCheck} />
-        <KPICard label="Psychology" value={hasData ? metrics.emotionScore : '-'} unit="%" icon={Brain} />
-        <KPICard label="Momentum" value={user.streak} unit="D" icon={Flame} />
-        <KPICard label="Habits" value={hasData ? metrics.habitScore : '-'} unit="%" icon={Activity} />
-        <div className="j-card p-6 flex flex-col justify-between bg-white">
+        <KPICard label="Precision" value={hasData ? metrics.winRate : '-'} unit="%" icon={Target} color="text-emerald-500" />
+        <KPICard label="Discipline" value={hasData ? metrics.planAdherence : '-'} unit="%" icon={CalendarCheck} color="text-blue-500" />
+        <KPICard label="Psychology" value={hasData ? metrics.emotionScore : '-'} unit="%" icon={Brain} color="text-purple-500" />
+        <KPICard label="Momentum" value={user.streak} unit="D" icon={Flame} color="text-orange-500" />
+        <KPICard label="Habits" value={hasData ? metrics.habitScore : '-'} unit="%" icon={Activity} color="text-cyan-500" />
+        <div className="j-card p-6 flex flex-col justify-between bg-white border-slate-100 hover:border-emerald-500/30 transition-all shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">Rating</span>
-            <Trophy size={16} className="text-[#059669]" />
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Global Rating</span>
+            <Trophy size={14} className="text-emerald-500" />
           </div>
-          <div className={`text-4xl j-heading ${hasData ? metrics.gradeColor : 'text-slate-300'}`}>
+          <div className={`text-4xl j-heading ${hasData ? metrics.gradeColor : 'text-slate-200'}`}>
             {hasData ? metrics.grade : '-'}
+          </div>
+        </div>
+      </div>
+
+      {/* Behavioral Insights */}
+      <div className="grid md:grid-cols-2 gap-6">
+        <div className="j-card p-8 bg-gradient-to-br from-white to-emerald-50/30 border-emerald-100 shadow-sm relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-4 opacity-10">
+            <Zap size={80} className="text-emerald-500" />
+          </div>
+          <div className="relative z-10 space-y-4">
+            <div className="flex items-center gap-3 text-emerald-600">
+              <Lightbulb size={20} />
+              <span className="text-[10px] font-black uppercase tracking-[0.2em]">Top Performance Vector</span>
+            </div>
+            <div>
+              <h3 className="text-2xl j-heading text-slate-900">Breakout Master</h3>
+              <p className="text-sm text-slate-600 mt-1">Your 'Breakout' setup has a <span className="font-bold text-emerald-600">68% win rate</span> over the last 30 days.</p>
+            </div>
+            <div className="pt-4 flex gap-4">
+              <div className="px-4 py-2 rounded-xl bg-white border border-emerald-100 shadow-sm">
+                <div className="text-[10px] font-bold text-slate-400 uppercase">Avg RR</div>
+                <div className="text-lg font-black text-slate-900">2.4R</div>
+              </div>
+              <div className="px-4 py-2 rounded-xl bg-white border border-emerald-100 shadow-sm">
+                <div className="text-[10px] font-bold text-slate-400 uppercase">Profitability</div>
+                <div className="text-lg font-black text-emerald-600">+12.4R</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="j-card p-8 bg-gradient-to-br from-white to-red-50/30 border-red-100 shadow-sm relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-4 opacity-10">
+            <AlertTriangle size={80} className="text-red-500" />
+          </div>
+          <div className="relative z-10 space-y-4">
+            <div className="flex items-center gap-3 text-red-600">
+              <Activity size={20} />
+              <span className="text-[10px] font-black uppercase tracking-[0.2em]">Efficiency Leak Detected</span>
+            </div>
+            <div>
+              <h3 className="text-2xl j-heading text-slate-900">FOMO Impact</h3>
+              <p className="text-sm text-slate-600 mt-1">Trading with 'FOMO' mistake tag has cost you <span className="font-bold text-red-600">-$2,400 (6.2R)</span> in unrealized losses.</p>
+            </div>
+            <div className="pt-4">
+              <Link href="/journal/coach" className="text-[10px] font-bold text-red-600 hover:underline uppercase tracking-widest flex items-center gap-2">
+                View Remediation Plan in AI Coach <ChevronRight size={14} />
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -217,13 +271,15 @@ export default function JournalDashboard() {
           </div>
         </div>
 
-        <div className="lg:col-span-8 j-card space-y-10 bg-white">
+        <div className="lg:col-span-8 j-card space-y-10 bg-white border-slate-100 shadow-sm">
           <div className="flex items-center justify-between">
             <h3 className="text-xs j-heading uppercase tracking-[0.2em] text-slate-600 flex items-center gap-3">
-              <History size={18} className="text-slate-400" />
+              <History size={18} className="text-emerald-500" />
               Mission Timeline
             </h3>
-            <Link href="/journal/history" className="text-[10px] font-bold text-[#059669] hover:underline uppercase tracking-widest">Full Archive</Link>
+            <Link href="/journal/history" className="text-[10px] font-bold text-emerald-600 hover:underline uppercase tracking-widest flex items-center gap-1">
+              Full Archive <ChevronRight size={12} />
+            </Link>
           </div>
           <JournalTimeline 
             entries={MOCK_JOURNALS.slice(0, 5).map(j => ({
@@ -236,6 +292,7 @@ export default function JournalDashboard() {
               createdAt: j.createdAt,
               planFollowed: j.planFollowed as 'yes' | 'partial' | 'no' | undefined,
               setup: (j as any).setup ?? undefined,
+              tags: j.type === 'pre_trade' ? ['Breakout', 'Bullish'] : j.type === 'post_trade' ? ['FOMO'] : [],
             }))}
           />
         </div>
@@ -264,16 +321,16 @@ export default function JournalDashboard() {
   )
 }
 
-function KPICard({ label, value, unit, icon: Icon }: { label: string; value: string | number; unit?: string; icon: any }) {
+function KPICard({ label, value, unit, icon: Icon, color }: { label: string; value: string | number; unit?: string; icon: any; color?: string }) {
   return (
-    <div className="j-card p-6 flex flex-col justify-between bg-white">
+    <div className="j-card p-6 flex flex-col justify-between bg-white border-slate-100 hover:border-emerald-500/30 transition-all shadow-sm">
       <div className="flex items-center justify-between mb-4">
-        <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">{label}</span>
-        <Icon size={16} className="text-slate-400" />
+        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{label}</span>
+        <Icon size={14} className={color || "text-slate-300"} />
       </div>
       <div className="flex items-end gap-2">
         <span className="text-3xl j-heading text-slate-900">{value}</span>
-        {unit && <span className="text-[10px] font-bold text-slate-600 mb-2 uppercase tracking-widest">{unit}</span>}
+        {unit && <span className="text-[10px] font-bold text-slate-400 mb-2 uppercase tracking-widest">{unit}</span>}
       </div>
     </div>
   )

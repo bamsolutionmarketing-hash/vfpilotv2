@@ -25,10 +25,10 @@ export default function ConfidenceSelector({ value, onChange }: ConfidenceSelect
   ]
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 w-full">
       <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest">Độ tự tin (Confidence)</label>
       
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {[1, 2, 3, 4, 5].map((num) => (
           <button
             key={num}

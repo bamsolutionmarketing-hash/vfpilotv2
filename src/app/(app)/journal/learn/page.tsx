@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { ARTICLES, CATEGORIES, CATEGORY_LABELS, DIFFICULTY_COLORS, ArticleCategory, DifficultyLevel, getLearningProgress } from '@/lib/learning-articles'
 import DailyLessonHeadline from '@/components/learning/DailyLessonHeadline'
-import { GraduationCap, TrendingUp } from 'lucide-react'
+import { GraduationCap, Search, Calendar, Brain, Target, BarChart3, Activity, Zap, PenLine } from 'lucide-react'
 
 export default function LearnPage() {
   const [cat, setCat] = useState<ArticleCategory | 'all'>('all')
@@ -42,31 +42,40 @@ export default function LearnPage() {
   const advancedLessons = filtered.filter(a => a.difficulty === 'Advanced')
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-10 py-10">
       {/* Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <GraduationCap className="text-purple-400" />
-            Thư viện Học tập
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="space-y-2">
+          <div className="flex items-center gap-3">
+            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest border border-emerald-100">
+              Tactical Education
+            </span>
+          </div>
+          <h1 className="text-5xl j-heading text-slate-900">
+            Lesson <span className="text-emerald-500">Library</span>
           </h1>
-          <p className="text-xs text-surface-400 mt-1">300 bài microlearning — tâm lý, risk, charts & kỷ luật</p>
+          <p className="text-slate-500 text-lg font-medium max-w-xl">
+            Master the psychological and strategic protocols of professional mission execution.
+          </p>
         </div>
-        <div className="text-right">
-          <div className="text-xs text-emerald-400 font-bold">+10 XP/bài</div>
-          <div className="text-[10px] text-surface-500 mt-0.5">{progress.read}/{progress.total} bài</div>
+        <div className="text-right shrink-0">
+          <div className="text-[10px] font-black text-emerald-500 uppercase tracking-widest mb-1">+10 XP per session</div>
+          <div className="text-2xl font-black text-slate-900">{progress.read} <span className="text-slate-300">/ {progress.total}</span></div>
         </div>
       </div>
 
-      {/* Progress bar */}
-      <div className="glass rounded-lg p-3">
-        <div className="flex items-center justify-between text-xs mb-2">
-          <span className="text-surface-400">Tiến độ học tập</span>
-          <span className="text-purple-400 font-bold">{progress.percentage}%</span>
+      {/* Progress Card */}
+      <div className="bg-white border border-slate-100 rounded-[2rem] p-8 shadow-sm">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <GraduationCap className="text-emerald-500" size={20} />
+            <span className="text-[10px] font-black text-slate-900 uppercase tracking-widest">Mastery Progress</span>
+          </div>
+          <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">{progress.percentage}% Synced</span>
         </div>
-        <div className="h-2 bg-surface-800 rounded-full overflow-hidden">
+        <div className="h-2.5 bg-slate-50 rounded-full overflow-hidden border border-slate-100">
           <div 
-            className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full transition-all"
+            className="h-full bg-emerald-500 rounded-full transition-all duration-1000"
             style={{ width: `${progress.percentage}%` }}
           />
         </div>
@@ -75,70 +84,104 @@ export default function LearnPage() {
       {/* Daily Lesson Headline */}
       <DailyLessonHeadline />
 
-      {/* Search */}
-      <input
-        value={search}
-        onChange={e => setSearch(e.target.value)}
-        placeholder="Tìm bài học (tên, nội dung, hoặc số bài...)"
-        className="w-full px-4 py-2.5 rounded-xl bg-surface-800 border border-surface-700 text-sm text-surface-200 placeholder-surface-500 outline-none focus:border-purple-500 transition-colors"
-      />
+      {/* Filters & Search */}
+      <div className="bg-white border border-slate-100 rounded-[2rem] p-6 shadow-sm space-y-6">
+        <div className="relative">
+          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
+          <input
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Search tactical protocols, psychology, or risk management..."
+            className="w-full pl-12 pr-6 py-4 rounded-2xl bg-slate-50 border-none text-slate-900 placeholder-slate-300 text-xs font-bold focus:ring-2 focus:ring-emerald-400 transition-all"
+          />
+        </div>
 
-      {/* Category tabs */}
-      <div className="flex gap-2 flex-wrap">
-        <button onClick={() => setCat('all')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${cat === 'all' ? 'bg-purple-500 text-white' : 'bg-surface-800 text-surface-400 hover:text-white'}`}>
-          Tất cả
-        </button>
-        {CATEGORIES.map(c => (
-          <button key={c} onClick={() => setCat(c)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${cat === c ? 'bg-purple-500 text-white' : 'bg-surface-800 text-surface-400 hover:text-white'}`}>
-            {CATEGORY_LABELS[c]}
-          </button>
-        ))}
+        <div className="flex flex-col gap-8">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between px-2">
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Intel Categories</span>
+              <div className="h-px flex-1 bg-slate-50 mx-4" />
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar px-1">
+              <button onClick={() => setCat('all')}
+                className={`flex items-center gap-2 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${cat === 'all' ? 'bg-slate-900 text-white shadow-lg' : 'bg-white text-slate-400 border border-slate-100 hover:border-emerald-200 hover:text-emerald-600'}`}>
+                <GraduationCap size={14} /> ALL
+              </button>
+              {[
+                { id: 'Psychology', label: 'Psychology', icon: Brain },
+                { id: 'Risk', label: 'Risk', icon: Target },
+                { id: 'Strategy', label: 'Strategy', icon: BarChart3 },
+                { id: 'Market', label: 'Market', icon: Activity },
+                { id: 'Habits', label: 'Discipline', icon: Zap },
+                { id: 'Journaling', label: 'Journal', icon: PenLine },
+              ].map(c => {
+                const Icon = c.icon
+                return (
+                  <button key={c.id} onClick={() => setCat(c.id as any)}
+                    className={`flex items-center gap-2 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${cat === c.id ? 'bg-slate-900 text-white shadow-lg' : 'bg-white text-slate-400 border border-slate-100 hover:border-emerald-200 hover:text-emerald-600'}`}>
+                    <Icon size={14} /> {c.label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pt-4 border-t border-slate-50">
+            <div className="space-y-3 flex-1">
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Complexity Level</span>
+              <div className="flex gap-2">
+                {(['all', 'Beginner', 'Intermediate', 'Advanced'] as const).map((d) => (
+                  <button 
+                    key={d} 
+                    onClick={() => setDifficulty(d)}
+                    className={`px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${
+                      difficulty === d 
+                        ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-200'
+                        : 'bg-white text-slate-400 border border-slate-100 hover:bg-slate-50'
+                    }`}
+                  >
+                    {d === 'all' ? 'ANY' : d.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="hidden lg:block shrink-0 text-right">
+              <p className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">Targeting</p>
+              <p className="text-xs font-black text-slate-900 italic">Operational Mastery</p>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Difficulty tabs */}
-      <div className="flex gap-2">
-        {(['all', 'Beginner', 'Intermediate', 'Advanced'] as const).map((d) => (
-          <button 
-            key={d} 
-            onClick={() => setDifficulty(d)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-              difficulty === d 
-                ? d === 'Beginner' ? 'bg-emerald-500 text-white' :
-                  d === 'Intermediate' ? 'bg-amber-500 text-white' :
-                  d === 'Advanced' ? 'bg-rose-500 text-white' :
-                  'bg-purple-500 text-white'
-                : 'bg-surface-800 text-surface-400 hover:text-white'
-            }`}
-          >
-            {d === 'all' ? 'Mọi cấp độ' : 
-             d === 'Beginner' ? 'Cơ bản' : 
-             d === 'Intermediate' ? 'Trung cấp' : 'Nâng cao'}
-          </button>
+      {/* Stats Matrix */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {[
+          { label: 'Beginner', count: beginnerLessons.length, color: 'text-emerald-500', bg: 'bg-emerald-50' },
+          { label: 'Intermediate', count: intermediateLessons.length, color: 'text-blue-500', bg: 'bg-blue-50' },
+          { label: 'Advanced', count: advancedLessons.length, color: 'text-purple-500', bg: 'bg-purple-50' },
+        ].map(stat => (
+          <div key={stat.label} className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm flex items-center justify-between md:flex-col md:justify-center md:text-center group hover:border-emerald-200 transition-all">
+            <div className="order-2 md:order-1">
+              <div className={`text-3xl font-black ${stat.color}`}>{stat.count}</div>
+              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">{stat.label}</div>
+            </div>
+            <div className={`w-10 h-10 rounded-xl ${stat.bg} ${stat.color} flex items-center justify-center order-1 md:order-2 md:mt-4 group-hover:scale-110 transition-transform`}>
+              <Target size={20} />
+            </div>
+          </div>
         ))}
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-3 gap-3">
-        <div className="glass rounded-lg p-3 text-center">
-          <div className="text-lg font-bold text-emerald-400">{beginnerLessons.length}</div>
-          <div className="text-[10px] text-surface-400">Cơ bản</div>
-        </div>
-        <div className="glass rounded-lg p-3 text-center">
-          <div className="text-lg font-bold text-amber-400">{intermediateLessons.length}</div>
-          <div className="text-[10px] text-surface-400">Trung cấp</div>
-        </div>
-        <div className="glass rounded-lg p-3 text-center">
-          <div className="text-lg font-bold text-rose-400">{advancedLessons.length}</div>
-          <div className="text-[10px] text-surface-400">Nâng cao</div>
-        </div>
       </div>
 
       {/* Article cards */}
-      <div className="space-y-3">
+      <div className="space-y-6">
         {filtered.length === 0 && (
-          <div className="text-center text-surface-500 text-sm py-8">Không tìm thấy bài học nào.</div>
+          <div className="bg-white border border-slate-100 rounded-[2.5rem] p-16 text-center shadow-sm">
+            <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <Search size={24} className="text-slate-200" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900 mb-1">No protocols found</h3>
+            <p className="text-slate-400 text-xs">Adjust your filters to discover other educational modules.</p>
+          </div>
         )}
         
         {/* Group by difficulty when showing all */}
@@ -146,45 +189,59 @@ export default function LearnPage() {
           <>
             {/* Beginner Section */}
             {beginnerLessons.length > 0 && (
-              <div className="space-y-2">
-                <h2 className="text-sm font-bold text-emerald-400 flex items-center gap-2">
-                  <TrendingUp size={14} />
-                  Cơ bản (Bài 1-50)
-                </h2>
-                {beginnerLessons.slice(0, 6).map(a => <LessonCard key={a.slug} article={a} />)}
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 ml-2">
+                  <div className="w-1.5 h-6 bg-emerald-500 rounded-full" />
+                  <h2 className="text-[10px] font-black text-slate-900 uppercase tracking-widest">
+                    Foundational Protocols (1-50)
+                  </h2>
+                </div>
+                <div className="grid gap-3">
+                  {beginnerLessons.slice(0, 6).map(a => <LessonCard key={a.slug} article={a} />)}
+                </div>
                 {beginnerLessons.length > 6 && (
-                  <p className="text-xs text-surface-500 text-center py-2">
-                    +{beginnerLessons.length - 6} bài khác
-                  </p>
+                  <button className="w-full py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest hover:text-slate-600 transition-all">
+                    + VIEW {beginnerLessons.length - 6} ADDITIONAL MODULES
+                  </button>
                 )}
               </div>
             )}
             
             {/* Intermediate Section */}
             {intermediateLessons.length > 0 && (
-              <div className="space-y-2 pt-4 border-t border-surface-800">
-                <h2 className="text-sm font-bold text-amber-400 flex items-center gap-2">
-                  <TrendingUp size={14} />
-                  Trung cấp (Bài 51-125)
-                </h2>
-                {intermediateLessons.slice(0, 8).map(a => <LessonCard key={a.slug} article={a} />)}
+              <div className="space-y-4 pt-10">
+                <div className="flex items-center gap-3 ml-2">
+                  <div className="w-1.5 h-6 bg-blue-500 rounded-full" />
+                  <h2 className="text-[10px] font-black text-slate-900 uppercase tracking-widest">
+                    Operational Intelligence (51-125)
+                  </h2>
+                </div>
+                <div className="grid gap-3">
+                  {intermediateLessons.slice(0, 8).map(a => <LessonCard key={a.slug} article={a} />)}
+                </div>
               </div>
             )}
             
             {/* Advanced Section */}
             {advancedLessons.length > 0 && (
-              <div className="space-y-2 pt-4 border-t border-surface-800">
-                <h2 className="text-sm font-bold text-rose-400 flex items-center gap-2">
-                  <TrendingUp size={14} />
-                  Nâng cao (Bài 126-300)
-                </h2>
-                {advancedLessons.slice(0, 10).map(a => <LessonCard key={a.slug} article={a} />)}
+              <div className="space-y-4 pt-10">
+                <div className="flex items-center gap-3 ml-2">
+                  <div className="w-1.5 h-6 bg-purple-500 rounded-full" />
+                  <h2 className="text-[10px] font-black text-slate-900 uppercase tracking-widest">
+                    Strategic Mastery (126-300)
+                  </h2>
+                </div>
+                <div className="grid gap-3">
+                  {advancedLessons.slice(0, 10).map(a => <LessonCard key={a.slug} article={a} />)}
+                </div>
               </div>
             )}
           </>
         ) : (
           /* Flat list when filtering */
-          filtered.map(a => <LessonCard key={a.slug} article={a} />)
+          <div className="grid gap-3 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            {filtered.map(a => <LessonCard key={a.slug} article={a} />)}
+          </div>
         )}
       </div>
     </div>
@@ -193,28 +250,36 @@ export default function LearnPage() {
 
 // Lesson Card Component
 function LessonCard({ article }: { article: typeof ARTICLES[0] }) {
+  const diffStyles = {
+    Beginner: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+    Intermediate: 'bg-blue-50 text-blue-600 border-blue-100',
+    Advanced: 'bg-purple-50 text-purple-600 border-purple-100',
+  }
+
   return (
     <Link href={`/journal/learn/${article.slug}`}
-      className="block glass rounded-xl p-4 hover:border-purple-500/30 transition-colors group">
-      <div className="flex items-start justify-between gap-3">
+      className="block bg-white border border-slate-100 rounded-2xl p-5 hover:border-emerald-200 hover:shadow-md transition-all group">
+      <div className="flex items-start justify-between gap-6">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] text-purple-400 font-bold">
-              Bài {article.lessonNumber}
+          <div className="flex items-center gap-3 mb-2">
+            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
+              Module {article.lessonNumber}
             </span>
-            <span className="text-[10px] text-surface-500">{CATEGORY_LABELS[article.category]}</span>
+            <span className="w-1 h-1 bg-slate-200 rounded-full" />
+            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{CATEGORY_LABELS[article.category]}</span>
           </div>
-          <h3 className="text-sm font-bold group-hover:text-purple-300 transition-colors truncate">
+          <h3 className="text-lg font-bold text-slate-900 group-hover:text-emerald-600 transition-colors truncate">
             {article.nameVi}
           </h3>
-          <p className="text-xs text-surface-400 mt-1 line-clamp-2">{article.excerpt}</p>
+          <p className="text-xs text-slate-500 mt-2 line-clamp-1 font-medium italic">{article.excerpt}</p>
         </div>
-        <div className="text-right shrink-0 space-y-1">
-          <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold border ${DIFFICULTY_COLORS[article.difficulty]}`}>
-            {article.difficulty === 'Beginner' ? 'Cơ bản' : 
-             article.difficulty === 'Intermediate' ? 'Trung cấp' : 'Nâng cao'}
+        <div className="text-right shrink-0 flex flex-col items-end gap-3">
+          <span className={`px-2 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest border whitespace-nowrap ${diffStyles[article.difficulty]}`}>
+            {article.difficulty}
           </span>
-          <div className="text-[10px] text-surface-500">{article.readingTime} phút</div>
+          <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-300">
+            <Calendar size={12} /> {article.readingTime} MINS
+          </div>
         </div>
       </div>
     </Link>

@@ -113,7 +113,7 @@ function RadialChart({ habits, comps, month, year, onToggle }: {
     return out
   }, [habits, comps, DIM, month, year, RW, cx, cy])
 
-  const F: Record<string, string> = { green: '#10b981', red: '#ef4444', skip: '#475569' }
+  const F: Record<string, string> = { green: '#10b981', red: '#ef4444', skip: '#94a3b8' }
 
   return (
     <svg viewBox={`0 0 ${SZ} ${SZ}`} style={{ width: '100%', maxWidth: 440 }}>
@@ -138,8 +138,8 @@ function RadialChart({ habits, comps, month, year, onToggle }: {
       {segs.map(s => (
         <path key={`${s.di}-${s.hi}`}
           d={s.path}
-          fill={s.st ? F[s.st] : s.app ? '#1e293b' : '#070e1a'}
-          stroke="rgba(0,0,0,0.12)" strokeWidth={0.5}
+          fill={s.st ? F[s.st] : s.app ? '#f1f5f9' : '#ffffff'}
+          stroke="rgba(0,0,0,0.05)" strokeWidth={0.5}
           style={{ cursor: s.app ? 'pointer' : 'default' }}
           onClick={() => s.app && onToggle(s.dn, s.hId)}>
           <title>Ngày {s.dn} — {s.hName}{!s.app ? ' (nghỉ)' : ''}</title>
@@ -157,10 +157,10 @@ function RadialChart({ habits, comps, month, year, onToggle }: {
             style={{ pointerEvents: 'none' }}>{di + 1}</text>
         )
       })}
-      <text x={cx} y={cy - 10} textAnchor="middle" fill="#64748b" fontSize="11">
+      <text x={cx} y={cy - 10} textAnchor="middle" fill="#94a3b8" fontSize="10" fontWeight="800" className="uppercase tracking-[0.2em]">
         {new Date(year, month).toLocaleDateString('vi-VN', { month: 'short' }).replace('.', '').toUpperCase()}
       </text>
-      <text x={cx} y={cy + 12} textAnchor="middle" fill="#f1f5f9" fontSize="22" fontWeight="700">{year}</text>
+      <text x={cx} y={cy + 15} textAnchor="middle" fill="#0f172a" fontSize="24" fontWeight="900">{year}</text>
     </svg>
   )
 }
@@ -182,78 +182,86 @@ function TodayView({ habits, comps, onToggle }: {
   const clearAll = () => todayH.forEach(h => onToggle(t.d, h.id, null, t.y, t.m))
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <div className="flex items-start justify-between">
-        <div>
-          <h2 className="text-lg font-extrabold tracking-widest">HÔM NAY</h2>
-          <p className="text-3xl font-extrabold tracking-wide">CHECK-IN</p>
-          <p className="text-xs text-surface-400 mt-1">
-            {new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+        <div className="space-y-1">
+          <div className="text-[10px] font-black text-emerald-500 uppercase tracking-[0.2em]">Daily Check-in</div>
+          <h2 className="text-4xl j-heading text-slate-900 tracking-tight">Today's Protocol</h2>
+          <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">
+            {new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
         </div>
-        <div className={`w-16 h-16 rounded-full border-2 flex flex-col items-center justify-center shrink-0 ${allDone ? 'border-emerald-500' : 'border-red-500'}`}>
-          <span className={`text-lg font-extrabold ${allDone ? 'text-emerald-400' : 'text-red-400'}`}>{done}/{todayH.length}</span>
+        <div className={`w-20 h-20 rounded-3xl border flex flex-col items-center justify-center shrink-0 shadow-sm ${allDone ? 'bg-emerald-50 border-emerald-100' : 'bg-white border-slate-100'}`}>
+          <span className={`text-2xl font-black ${allDone ? 'text-emerald-600' : 'text-slate-900'}`}>{done}/{todayH.length}</span>
+          <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Tasks</span>
         </div>
       </div>
 
-      <div className="flex gap-2">
-        <button onClick={markAll} className="flex-1 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold rounded-lg tracking-widest transition-colors">
-          ✓ ĐÁNH DẤU TẤT CẢ
+      <div className="flex gap-3">
+        <button onClick={markAll} className="flex-1 py-3 bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black rounded-2xl tracking-widest transition-all shadow-lg shadow-slate-100">
+          ✓ MARK ALL COMPLETED
         </button>
-        <button onClick={clearAll} className="flex-1 py-2.5 border border-surface-600 text-surface-400 hover:text-white text-xs font-extrabold rounded-lg tracking-widest transition-colors">
-          XÓA HÔM NAY
+        <button onClick={clearAll} className="px-6 py-3 border border-slate-200 text-slate-400 hover:text-red-500 hover:border-red-100 text-[10px] font-black rounded-2xl tracking-widest transition-all">
+          RESET
         </button>
       </div>
 
-      <div className="border border-surface-700 rounded-xl overflow-hidden">
-        <div className="bg-surface-800 px-4 py-2.5 text-xs font-extrabold tracking-widest text-center text-surface-200">
-          THÓI QUEN HÔM NAY
+      <div className="bg-white border border-slate-100 rounded-[2rem] overflow-hidden shadow-sm">
+        <div className="bg-slate-50/50 px-6 py-4 text-[10px] font-black tracking-[0.2em] text-slate-400 border-b border-slate-100 uppercase">
+          Mission Checklist
         </div>
-        {todayH.length === 0
-          ? <div className="p-8 text-center text-surface-400 text-sm">Không có thói quen hôm nay 🎉</div>
-          : todayH.map((h, i) => {
-            const st = comps[ck(t.y, t.m, t.d, h.id)]
-            const sr = calcStreak(comps, h, t.y, t.m, t.d)
-            return (
-              <div key={h.id} className={`flex items-center gap-3 px-4 py-3 ${i < todayH.length - 1 ? 'border-b border-surface-800' : ''}`}>
-                <div className="flex gap-1.5 shrink-0">
-                  {([
-                    { s: 'green' as CS, l: '✓', active: 'bg-emerald-500 border-emerald-500 text-white', idle: 'border-surface-600 text-surface-500 hover:border-emerald-500' },
-                    { s: 'red' as CS, l: '✗', active: 'bg-red-500 border-red-500 text-white', idle: 'border-surface-600 text-surface-500 hover:border-red-400' },
-                    { s: 'skip' as CS, l: '—', active: 'bg-surface-500 border-surface-500 text-white', idle: 'border-surface-600 text-surface-500 hover:border-surface-400' },
-                  ] as const).map(btn => (
-                    <button key={btn.s}
-                      onClick={() => onToggle(t.d, h.id, st === btn.s ? null : btn.s, t.y, t.m)}
-                      className={`w-7 h-7 rounded-md border-2 flex items-center justify-center text-xs font-bold transition-all ${st === btn.s ? btn.active : btn.idle}`}>
-                      {btn.l}
-                    </button>
-                  ))}
+        <div className="divide-y divide-slate-50">
+          {todayH.length === 0
+            ? <div className="p-12 text-center text-slate-400 text-sm font-medium italic">No habits scheduled for today 🎉</div>
+            : todayH.map((h) => {
+              const st = comps[ck(t.y, t.m, t.d, h.id)]
+              const sr = calcStreak(comps, h, t.y, t.m, t.d)
+              return (
+                <div key={h.id} className="flex items-center gap-4 px-6 py-5 hover:bg-slate-50/30 transition-colors group">
+                  <div className="flex gap-1.5 shrink-0">
+                    {([
+                      { s: 'green' as CS, l: '✓', active: 'bg-emerald-500 border-emerald-500 text-white', idle: 'border-slate-200 text-slate-300 hover:border-emerald-400 hover:text-emerald-500' },
+                      { s: 'red' as CS, l: '✗', active: 'bg-red-500 border-red-500 text-white', idle: 'border-slate-200 text-slate-300 hover:border-red-400 hover:text-red-500' },
+                    ] as const).map(btn => (
+                      <button key={btn.s}
+                        onClick={() => onToggle(t.d, h.id, st === btn.s ? null : btn.s, t.y, t.m)}
+                        className={`w-8 h-8 rounded-xl border-2 flex items-center justify-center text-xs font-black transition-all ${st === btn.s ? btn.active : btn.idle}`}>
+                        {btn.l}
+                      </button>
+                    ))}
+                  </div>
+                  <span className={`text-sm font-bold flex-1 transition-all ${st === 'green' ? 'text-slate-300 line-through italic' : st === 'red' ? 'text-red-400' : 'text-slate-700'}`}>
+                    <span className="text-lg mr-2 opacity-100 group-hover:scale-110 transition-transform inline-block">{h.icon}</span> {h.name}
+                  </span>
+                  {sr > 0 && (
+                    <div className="flex flex-col items-end">
+                      <span className="text-[10px] font-black text-amber-500 bg-amber-50 px-2 py-1 rounded-lg shrink-0">🔥 {sr}D STREAK</span>
+                    </div>
+                  )}
                 </div>
-                <span className={`text-sm flex-1 ${st === 'green' ? 'text-emerald-400 line-through' : st === 'red' ? 'text-red-400' : 'text-surface-200'}`}>
-                  {h.icon} {h.name}
-                </span>
-                {sr > 0 && <span className="text-[10px] font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full shrink-0">🔥 {sr}d</span>}
-              </div>
-            )
-          })}
+              )
+            })}
+        </div>
       </div>
 
-      <div className="border border-surface-700 rounded-xl overflow-hidden">
-        <div className="bg-surface-800 px-4 py-2.5 text-xs font-extrabold tracking-widest text-center text-surface-200">
-          SUY NGẪM 1 PHÚT
+      <div className="bg-white border border-slate-100 rounded-[2rem] overflow-hidden shadow-sm">
+        <div className="bg-slate-50/50 px-6 py-4 text-[10px] font-black tracking-[0.2em] text-slate-400 border-b border-slate-100 uppercase">
+          Daily Reflection
         </div>
-        {([
-          { k: 'best' as const, label: '🌟 Điều tốt nhất hôm nay?', ph: 'Điều gì tốt đẹp...' },
-          { k: 'stuck' as const, label: '🧱 Bạn mắc kẹt ở đâu?', ph: 'Điều gì khó khăn...' },
-          { k: 'tomorrow' as const, label: '🎯 Một điều nhỏ cho ngày mai?', ph: 'Ngày mai tôi sẽ...' },
-        ]).map((f, i) => (
-          <div key={f.k} className={i < 2 ? 'border-b border-surface-800' : ''}>
-            <div className="px-4 pt-2 text-[10px] font-bold text-surface-500">{f.label}</div>
-            <input value={refl[f.k]} onChange={e => setRefl(p => ({ ...p, [f.k]: e.target.value }))}
-              placeholder={f.ph}
-              className="w-full px-4 pb-2.5 pt-1 bg-transparent text-xs text-surface-200 placeholder-surface-700 outline-none" />
-          </div>
-        ))}
+        <div className="divide-y divide-slate-50">
+          {([
+            { k: 'best' as const, label: 'What went well today?', ph: 'Identify a positive behavioral pattern...' },
+            { k: 'stuck' as const, label: 'Where did you hesitate?', ph: 'Analyze a friction point...' },
+            { k: 'tomorrow' as const, label: 'One tactical improvement for tomorrow?', ph: 'Next step forward...' },
+          ]).map((f) => (
+            <div key={f.k} className="px-6 py-4">
+              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{f.label}</div>
+              <input value={refl[f.k]} onChange={e => setRefl(p => ({ ...p, [f.k]: e.target.value }))}
+                placeholder={f.ph}
+                className="w-full bg-transparent text-sm font-bold text-slate-900 placeholder-slate-200 outline-none border-none p-0 focus:ring-0" />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -274,97 +282,100 @@ function MonthlyView({ habits, comps, month, year, onToggle, onAdd, onRemove, on
   const rate = (stats.green + stats.red) > 0 ? Math.round(stats.green / (stats.green + stats.red) * 100) : null
 
   return (
-    <div className="grid lg:grid-cols-[1fr_240px] gap-6">
+    <div className="grid lg:grid-cols-[1fr_300px] gap-8">
       {/* Left: habit list + chart */}
-      <div>
-        <div className="mb-1">
-          <div className="text-[10px] font-extrabold text-surface-500 tracking-widest mb-2">THÓI QUEN:</div>
-          {habits.map((h, i) => (
-            <div key={h.id}>
-              <div className="flex items-center gap-2 py-1 group">
-                <span className="text-[10px] text-surface-500 w-5 font-mono">{i + 1}.</span>
-                {editing === h.id
-                  ? <input autoFocus defaultValue={h.name}
-                      onBlur={e => { onRename(h.id, e.target.value); setEditing(null) }}
-                      onKeyDown={e => { if (e.key === 'Enter') { onRename(h.id, (e.target as HTMLInputElement).value); setEditing(null) } }}
-                      className="flex-1 bg-surface-800 text-xs px-2 py-0.5 rounded outline-none border border-emerald-500" />
-                  : <span onClick={() => setEditing(h.id)} className="flex-1 text-xs cursor-pointer hover:text-emerald-400 transition-colors text-surface-200">
-                      {h.icon} {h.name}
-                    </span>
-                }
-                <button
-                  onClick={() => setSchedOpen(schedOpen === h.id ? null : h.id)}
-                  className={`text-[9px] font-bold border rounded px-1.5 py-0.5 transition-colors ${schedOpen === h.id ? 'border-emerald-500 text-emerald-400' : 'border-surface-700 text-surface-500 hover:text-emerald-400'}`}>
-                  {h.daysOfWeek.length === 7 ? 'daily' : `${h.daysOfWeek.length}d`}
-                </button>
-                <button onClick={() => onRemove(h.id)} className="opacity-0 group-hover:opacity-100 text-surface-600 hover:text-red-400 transition-all ml-0.5">
-                  <X size={11} />
-                </button>
-              </div>
-              {schedOpen === h.id && (
-                <div className="flex gap-1 pb-2 pl-6 ml-1">
-                  {VN_DAYS.map((d, idx) => (
-                    <button key={idx} onClick={() => onToggleDow(h.id, idx)}
-                      className={`w-7 h-7 rounded text-[9px] font-bold transition-colors ${h.daysOfWeek.includes(idx) ? 'bg-emerald-500 text-white' : 'bg-surface-800 text-surface-400 hover:bg-surface-700'}`}>
-                      {d}
-                    </button>
-                  ))}
+      <div className="space-y-8">
+        <div className="space-y-3">
+          <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Tactical Protocols</div>
+          <div className="space-y-1">
+            {habits.map((h, i) => (
+              <div key={h.id}>
+                <div className="flex items-center gap-3 py-2 group">
+                  <span className="text-[10px] text-slate-300 w-5 font-black">{pad2(i + 1)}</span>
+                  {editing === h.id
+                    ? <input autoFocus defaultValue={h.name}
+                        onBlur={e => { onRename(h.id, e.target.value); setEditing(null) }}
+                        onKeyDown={e => { if (e.key === 'Enter') { onRename(h.id, (e.target as HTMLInputElement).value); setEditing(null) } }}
+                        className="flex-1 bg-white text-xs font-bold px-3 py-1.5 rounded-xl outline-none border border-emerald-500 shadow-sm" />
+                    : <span onClick={() => setEditing(h.id)} className="flex-1 text-sm font-bold cursor-pointer hover:text-emerald-500 transition-colors text-slate-700">
+                        <span className="text-lg mr-2 inline-block transition-transform group-hover:scale-110">{h.icon}</span> {h.name}
+                      </span>
+                  }
+                  <button
+                    onClick={() => setSchedOpen(schedOpen === h.id ? null : h.id)}
+                    className={`text-[9px] font-black border rounded-lg px-2 py-1 transition-all uppercase tracking-widest ${schedOpen === h.id ? 'bg-emerald-500 border-emerald-500 text-white shadow-md shadow-emerald-100' : 'border-slate-200 text-slate-400 hover:text-slate-600 hover:border-slate-300'}`}>
+                    {h.daysOfWeek.length === 7 ? 'Daily' : `${h.daysOfWeek.length}D/WK`}
+                  </button>
+                  <button onClick={() => onRemove(h.id)} className="opacity-0 group-hover:opacity-100 text-slate-300 hover:text-red-500 transition-all ml-1 p-1">
+                    <X size={14} />
+                  </button>
                 </div>
-              )}
-            </div>
-          ))}
-          <button onClick={onAdd} className="flex items-center gap-1 text-xs text-emerald-400 hover:text-emerald-300 mt-2 transition-colors">
-            <Plus size={12} /> Thêm thói quen
+                {schedOpen === h.id && (
+                  <div className="flex gap-1.5 pb-4 pl-8 pt-1 animate-in slide-in-from-top-2 duration-300">
+                    {VN_DAYS.map((d, idx) => (
+                      <button key={idx} onClick={() => onToggleDow(h.id, idx)}
+                        className={`w-8 h-8 rounded-xl text-[10px] font-black transition-all border ${h.daysOfWeek.includes(idx) ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-100 text-slate-400 hover:bg-slate-50'}`}>
+                        {d}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          <button onClick={onAdd} className="flex items-center gap-2 text-[10px] font-black text-emerald-500 hover:text-emerald-600 mt-4 transition-all uppercase tracking-widest bg-emerald-50 px-4 py-2 rounded-xl">
+            <Plus size={14} /> Create Protocol
           </button>
         </div>
 
-        <div className="flex flex-col items-center mt-2">
+        <div className="flex flex-col items-center pt-8 border-t border-slate-100">
           <RadialChart habits={habits} comps={comps} month={month} year={year} onToggle={onToggle} />
-          <div className="flex items-center gap-4 text-[10px] text-surface-400 mt-0">
-            {[['#10b981','Done'],['#ef4444','Missed'],['#475569','Skip'],['#1e293b','Empty']].map(([c,l]) => (
-              <span key={l} className="flex items-center gap-1">
-                <span className="w-3 h-3 rounded-sm inline-block" style={{ background: c }} />{l}
+          <div className="flex items-center gap-6 text-[10px] font-black text-slate-400 mt-8 uppercase tracking-widest">
+            {[['#10b981','Done'],['#ef4444','Missed'],['#94a3b8','Skip']].map(([c,l]) => (
+              <span key={l} className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full inline-block" style={{ background: c }} />{l}
               </span>
             ))}
           </div>
-          <div className="flex items-center gap-5 mt-3">
-            <button onClick={onPrev} className="p-1.5 rounded hover:bg-surface-800 text-surface-400 transition-colors text-sm">◀</button>
-            <span className="text-sm font-medium text-surface-300">
+          <div className="flex items-center gap-8 mt-10">
+            <button onClick={onPrev} className="w-10 h-10 flex items-center justify-center rounded-2xl bg-white border border-slate-100 hover:border-slate-200 text-slate-400 hover:text-slate-900 transition-all shadow-sm">◀</button>
+            <span className="text-xs font-black text-slate-900 uppercase tracking-[0.2em]">
               {new Date(year, month).toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' })}
             </span>
-            <button onClick={onNext} className="p-1.5 rounded hover:bg-surface-800 text-surface-400 transition-colors text-sm">▶</button>
+            <button onClick={onNext} className="w-10 h-10 flex items-center justify-center rounded-2xl bg-white border border-slate-100 hover:border-slate-200 text-slate-400 hover:text-slate-900 transition-all shadow-sm">▶</button>
           </div>
         </div>
       </div>
 
       {/* Right: stats */}
-      <div className="space-y-4">
-        <div className="border border-surface-700 rounded-xl overflow-hidden">
-          <div className="bg-surface-800 px-3 py-2 text-[10px] font-extrabold tracking-widest text-center text-surface-200">THỐNG KÊ</div>
-          <div className="p-3 space-y-2 font-mono text-xs">
+      <div className="space-y-6">
+        <div className="bg-white border border-slate-100 rounded-[2rem] overflow-hidden shadow-sm">
+          <div className="bg-slate-50/50 px-5 py-4 text-[10px] font-black tracking-[0.2em] text-center text-slate-400 uppercase">Executive Summary</div>
+          <div className="p-6 space-y-3 font-bold text-xs">
             {[
-              { label: '✓ Hoàn thành', val: stats.green, c: 'text-emerald-400' },
-              { label: '✗ Bỏ lỡ', val: stats.red, c: 'text-red-400' },
-              { label: '— Bỏ qua', val: stats.skip, c: 'text-surface-400' },
-              { label: '○ Còn lại', val: stats.remaining, c: 'text-surface-500' },
+              { label: 'Completed', val: stats.green, c: 'text-emerald-500', bg: 'bg-emerald-50' },
+              { label: 'Missed', val: stats.red, c: 'text-red-500', bg: 'bg-red-50' },
+              { label: 'Skipped', val: stats.skip, c: 'text-slate-400', bg: 'bg-slate-50' },
             ].map(r => (
-              <div key={r.label} className="flex justify-between">
+              <div key={r.label} className={`flex justify-between px-4 py-3 rounded-2xl ${r.bg}`}>
                 <span className={r.c}>{r.label}</span>
-                <span className={`font-bold ${r.c}`}>{r.val}</span>
+                <span className={`font-black ${r.c}`}>{r.val}</span>
               </div>
             ))}
-            <div className="border-t border-surface-700 pt-2 flex justify-between">
-              <span className="text-surface-400">Tỉ lệ</span>
-              <span className={`font-bold ${rate !== null && rate >= 70 ? 'text-emerald-400' : rate !== null && rate >= 40 ? 'text-amber-400' : 'text-red-400'}`}>
-                {rate !== null ? `${rate}%` : 'N/A'}
-              </span>
+            <div className="pt-4 border-t border-slate-50 flex justify-between items-end px-2">
+              <div className="space-y-1">
+                <span className="text-[10px] text-slate-400 uppercase block tracking-widest">Efficiency</span>
+                <span className={`text-4xl j-heading ${rate !== null && rate >= 70 ? 'text-emerald-500' : rate !== null && rate >= 40 ? 'text-amber-500' : 'text-red-500'}`}>
+                  {rate !== null ? `${rate}%` : 'N/A'}
+                </span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="border border-surface-700 rounded-xl overflow-hidden">
-          <div className="bg-surface-800 px-3 py-2 text-[10px] font-extrabold tracking-widest text-center text-surface-200">HIỆU SUẤT</div>
-          <div className="p-3 space-y-3">
+        <div className="bg-white border border-slate-100 rounded-[2rem] overflow-hidden shadow-sm">
+          <div className="bg-slate-50/50 px-5 py-4 text-[10px] font-black tracking-[0.2em] text-center text-slate-400 uppercase">Protocol Efficiency</div>
+          <div className="p-6 space-y-6">
             {habits.map(h => {
               const days = dim(month, year); let d = 0, tot = 0
               for (let day = 1; day <= days; day++) {
@@ -375,13 +386,13 @@ function MonthlyView({ habits, comps, month, year, onToggle, onAdd, onRemove, on
               }
               const pct = tot > 0 ? Math.round(d / tot * 100) : 0
               return (
-                <div key={h.id}>
-                  <div className="flex justify-between text-[10px] mb-1">
-                    <span className="text-surface-400 truncate pr-2">{h.icon} {h.name}</span>
-                    <span className="font-bold text-surface-300 shrink-0">{pct}%</span>
+                <div key={h.id} className="group">
+                  <div className="flex justify-between text-[10px] font-black mb-2 uppercase tracking-widest">
+                    <span className="text-slate-400 group-hover:text-slate-700 transition-colors truncate pr-2">{h.icon} {h.name}</span>
+                    <span className="text-slate-900 shrink-0">{pct}%</span>
                   </div>
-                  <div className="h-1.5 bg-surface-800 rounded-full overflow-hidden">
-                    <div className="h-full rounded-full transition-all duration-300"
+                  <div className="h-2 bg-slate-50 rounded-full overflow-hidden border border-slate-100">
+                    <div className="h-full rounded-full transition-all duration-700"
                       style={{ width: `${pct}%`, background: pct === 100 ? '#10b981' : pct >= 50 ? '#f59e0b' : '#ef4444' }} />
                   </div>
                 </div>
@@ -415,39 +426,47 @@ function WeeklyView({ habits, comps, month, year }: { habits: Habit[]; comps: Co
   }
 
   return (
-    <div className="space-y-1">
-      <div className="mb-4">
-        <h2 className="text-lg font-extrabold tracking-widest">KẾ HOẠCH</h2>
-        <p className="text-3xl font-extrabold tracking-wide">TUẦN</p>
-        <p className="text-xs text-surface-500 mt-1">
-          {new Date(year, month).toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' })}
-        </p>
-      </div>
-      {habits.map(h => (
-        <div key={h.id} className="glass rounded-xl p-4">
-          <div className="text-xs font-semibold mb-3 text-surface-200">{h.icon} {h.name}</div>
-          <div className="flex gap-3 flex-wrap">
-            {weeks.map((w, wi) => {
-              const st = status(h, w)
-              const cls = {
-                green: 'border-emerald-500 bg-emerald-500/15 text-emerald-400',
-                partial: 'border-amber-500 bg-amber-500/15 text-amber-400',
-                empty: 'border-surface-600 text-surface-600',
-                na: 'border-surface-700 bg-surface-800/50 text-surface-600',
-              }[st]
-              return (
-                <div key={wi} className="text-center">
-                  <div className={`w-11 h-11 rounded-full border-2 flex items-center justify-center mx-auto mb-1 ${cls}`}>
-                    {st === 'green' && <span className="text-base">✓</span>}
-                    {st === 'partial' && <span className="text-sm">~</span>}
-                  </div>
-                  <div className="text-[8px] font-bold text-surface-500">{w.label}</div>
-                </div>
-              )
-            })}
-          </div>
+    <div className="space-y-8">
+      <div className="flex items-start justify-between">
+        <div className="space-y-1">
+          <div className="text-[10px] font-black text-emerald-500 uppercase tracking-[0.2em]">Efficiency Analysis</div>
+          <h2 className="text-4xl j-heading text-slate-900 tracking-tight">Weekly Audit</h2>
+          <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">
+            {new Date(year, month).toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' })}
+          </p>
         </div>
-      ))}
+      </div>
+
+      <div className="grid gap-4">
+        {habits.map(h => (
+          <div key={h.id} className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col md:flex-row md:items-center gap-6">
+            <div className="md:w-64">
+              <div className="text-[10px] font-black text-slate-300 uppercase tracking-widest mb-1">Protocol</div>
+              <div className="text-sm font-black text-slate-700">{h.icon} {h.name}</div>
+            </div>
+            <div className="flex-1 flex gap-3 flex-wrap">
+              {weeks.map((w, wi) => {
+                const st = status(h, w)
+                const cls = {
+                  green: 'bg-emerald-500 text-white shadow-lg shadow-emerald-100',
+                  partial: 'bg-amber-400 text-white shadow-lg shadow-amber-100',
+                  empty: 'bg-slate-50 text-slate-200 border-slate-100',
+                  na: 'bg-slate-50/50 text-slate-100 border-slate-50',
+                }[st]
+                return (
+                  <div key={wi} className="text-center group">
+                    <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center mx-auto mb-2 transition-all group-hover:scale-110 ${cls}`}>
+                      {st === 'green' && <span className="text-lg font-black">✓</span>}
+                      {st === 'partial' && <span className="text-lg font-black">~</span>}
+                    </div>
+                    <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{w.label}</div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
@@ -456,24 +475,29 @@ function WeeklyView({ habits, comps, month, year }: { habits: Habit[]; comps: Co
 function ChallengesView() {
   const cats = Array.from(new Set(CHALLENGES.map(c => c.cat)))
   return (
-    <div className="space-y-4">
+    <div className="space-y-12">
       {cats.map(cat => (
-        <div key={cat}>
-          <h3 className="text-[10px] font-extrabold text-surface-500 mb-2 tracking-widest">{cat.toUpperCase()}</h3>
-          <div className="space-y-2">
+        <div key={cat} className="space-y-6">
+          <div className="flex items-center gap-4">
+            <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] whitespace-nowrap">{cat} PROTOCOLS</h3>
+            <div className="h-px bg-slate-100 w-full" />
+          </div>
+          <div className="grid md:grid-cols-2 gap-4">
             {CHALLENGES.filter(c => c.cat === cat).map(ch => (
-              <div key={ch.id} className="glass rounded-xl p-4 flex items-center gap-3">
-                <span className="text-2xl">{ch.icon}</span>
-                <div className="flex-1">
-                  <div className="text-sm font-medium">{ch.name}</div>
-                  <div className="text-xs text-surface-400">{ch.desc}</div>
+              <div key={ch.id} className="bg-white border border-slate-100 rounded-3xl p-6 flex items-center gap-5 shadow-sm hover:shadow-md transition-all group">
+                <div className="w-16 h-16 rounded-2xl bg-slate-50 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
+                  {ch.icon}
                 </div>
-                <div className="text-right shrink-0">
-                  <div className="text-xs text-emerald-400 font-bold">+{ch.xp} XP</div>
-                  <div className="text-[10px] text-surface-500">{ch.days} ngày</div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-black text-slate-900 truncate">{ch.name}</div>
+                  <div className="text-xs text-slate-400 line-clamp-1">{ch.desc}</div>
+                  <div className="flex items-center gap-3 mt-2">
+                    <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">+{ch.xp} XP</span>
+                    <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">• {ch.days} Days</span>
+                  </div>
                 </div>
-                <button className="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 text-xs font-medium hover:bg-emerald-500/30 transition-colors shrink-0">
-                  Tham gia
+                <button className="px-4 py-2 rounded-xl bg-slate-900 text-white text-[10px] font-black hover:bg-slate-800 transition-all shadow-lg shadow-slate-100 uppercase tracking-widest">
+                  Deploy
                 </button>
               </div>
             ))}
@@ -554,22 +578,38 @@ export default function HabitsPage() {
   ]
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold">Thói quen</h1>
+    <div className="max-w-6xl mx-auto space-y-10 py-10">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="space-y-2">
+          <div className="flex items-center gap-3">
+            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest border border-emerald-100">
+              Protocol Manager
+            </span>
+          </div>
+          <h1 className="text-5xl j-heading text-slate-900">
+            Discipline <span className="text-emerald-500">Protocols</span>
+          </h1>
+          <p className="text-slate-500 text-lg font-medium max-w-xl">
+            Track adherence to trading systems and behavioral habits.
+          </p>
+        </div>
 
-      <div className="flex gap-1 bg-surface-800 rounded-xl p-1">
-        {TABS.map(([key, label]) => (
-          <button key={key} onClick={() => setTab(key)}
-            className={`flex-1 px-3 py-2 rounded-lg text-xs font-bold tracking-wide transition-colors ${tab === key ? 'bg-emerald-500 text-white' : 'text-surface-400 hover:text-white'}`}>
-            {label}
-          </button>
-        ))}
+        <div className="flex p-1.5 bg-white rounded-2xl border border-slate-100 shadow-sm gap-1">
+          {TABS.map(([key, label]) => (
+            <button key={key} onClick={() => setTab(key)}
+              className={`px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                tab === key 
+                  ? 'bg-slate-900 text-white shadow-xl shadow-slate-200' 
+                  : 'text-slate-400 hover:text-slate-600 hover:bg-slate-50'
+              }`}>
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="glass rounded-2xl p-5">
-        {tab === 'today' && (
-          <TodayView habits={habits} comps={comps} onToggle={toggle} />
-        )}
+      <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
+        {tab === 'today' && <TodayView habits={habits} comps={comps} onToggle={toggle} />}
         {tab === 'monthly' && (
           <MonthlyView
             habits={habits} comps={comps} month={cal.m} year={cal.y}

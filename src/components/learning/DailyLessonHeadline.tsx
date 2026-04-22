@@ -41,55 +41,61 @@ export default function DailyLessonHeadline() {
   return (
     <Link
       href={`/journal/learn/${article.slug}`}
-      className="block glass rounded-xl p-4 hover:border-purple-500/30 transition-all group"
+      className="block bg-white border border-slate-100 rounded-[2.5rem] p-8 hover:border-emerald-200 hover:shadow-xl transition-all group relative overflow-hidden"
     >
-      <div className="flex items-start gap-3">
+      <div className="absolute top-0 right-0 p-6 opacity-[0.03] group-hover:opacity-[0.08] transition-opacity">
+        <Lightbulb size={120} />
+      </div>
+      
+      <div className="flex items-start gap-6 relative z-10">
         {/* Icon */}
-        <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-          isRead ? 'bg-surface-700' : 'bg-gradient-to-br from-purple-500 to-pink-500'
+        <div className={`w-16 h-16 rounded-3xl flex items-center justify-center shrink-0 transition-all ${
+          isRead ? 'bg-slate-50 text-slate-300' : 'bg-slate-900 text-emerald-400 shadow-xl shadow-slate-200 group-hover:scale-105'
         }`}>
           {isRead ? (
-            <BookOpen size={18} className="text-surface-400" />
+            <BookOpen size={24} />
           ) : (
-            <Lightbulb size={18} className="text-white" />
+            <Lightbulb size={24} />
           )}
         </div>
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs text-surface-400 uppercase tracking-wider font-semibold">
-              Bài học hôm nay
+          <div className="flex items-center gap-3 mb-2">
+            <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
+              Active Intel
             </span>
-            <span className="text-xs text-surface-500">•</span>
-            <span className="text-xs text-purple-400 font-medium">
-              #{dayNumber}/300
+            <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">
+              Session #{dayNumber}
             </span>
             {isRead && (
-              <span className="text-xs text-emerald-400 ml-auto">
-                ✓ Đã đọc
+              <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest ml-auto flex items-center gap-1">
+                <div className="w-1 h-1 bg-emerald-500 rounded-full animate-pulse" /> Analyzed
               </span>
             )}
           </div>
           
-          <h3 className="font-bold text-surface-100 truncate group-hover:text-purple-300 transition-colors">
+          <h3 className="text-2xl j-heading text-slate-900 truncate group-hover:text-emerald-600 transition-colors">
             {article.nameVi}
           </h3>
           
-          <p className="text-sm text-surface-400 line-clamp-1 mt-0.5">
+          <p className="text-slate-500 text-sm font-medium italic mt-2 line-clamp-1">
             {article.excerpt}
           </p>
 
-          <div className="flex items-center gap-3 mt-2">
-            <span className={`text-[10px] px-2 py-0.5 rounded border ${difficultyColors[article.difficulty]}`}>
-              {article.difficulty === 'Beginner' ? 'Cơ bản' : 
-               article.difficulty === 'Intermediate' ? 'Trung cấp' : 'Nâng cao'}
+          <div className="flex items-center gap-4 mt-6">
+            <span className={`px-2 py-1 rounded text-[9px] font-black uppercase tracking-widest border whitespace-nowrap ${
+              article.difficulty === 'Beginner' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 
+              article.difficulty === 'Intermediate' ? 'bg-blue-50 text-blue-600 border-blue-100' : 
+              'bg-purple-50 text-purple-600 border-purple-100'
+            }`}>
+              {article.difficulty}
             </span>
-            <span className="text-[10px] text-surface-500">
-              {article.readingTime} phút đọc
+            <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">
+              {article.readingTime} MINS Read
             </span>
-            <span className="text-[10px] text-purple-400 ml-auto flex items-center gap-0.5 group-hover:gap-1 transition-all">
-              Đọc ngay <ChevronRight size={12} />
+            <span className="text-[10px] font-black text-emerald-600 ml-auto flex items-center gap-2 group-hover:translate-x-1 transition-all">
+              ENGAGE <ChevronRight size={14} />
             </span>
           </div>
         </div>

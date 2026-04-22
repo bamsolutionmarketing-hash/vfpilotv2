@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
-import { ARTICLES, CATEGORY_LABELS, DIFFICULTY_COLORS, markLessonAsRead, isLessonRead } from '@/lib/learning-articles'
-import { CheckCircle, ChevronLeft, BookOpen, Clock, TrendingUp } from 'lucide-react'
+import { ARTICLES, CATEGORY_LABELS, markLessonAsRead, isLessonRead } from '@/lib/learning-articles'
+import { CheckCircle, ChevronLeft, BookOpen, Clock, TrendingUp, Sparkles, Target, ChevronRight } from 'lucide-react'
 
 export default function ArticleDetailPage() {
   const params = useParams()
@@ -23,11 +23,14 @@ export default function ArticleDetailPage() {
 
   if (!article) {
     return (
-      <div className="max-w-2xl mx-auto text-center py-12">
-        <div className="text-4xl mb-4">📄</div>
-        <h1 className="text-xl font-bold mb-2">Không tìm thấy bài học</h1>
-        <Link href="/journal/learn" className="text-sm text-purple-400 hover:text-purple-300">
-          ← Quay lại thư viện
+      <div className="max-w-2xl mx-auto text-center py-24">
+        <div className="w-20 h-20 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
+          <BookOpen size={40} className="text-slate-200" />
+        </div>
+        <h1 className="text-2xl j-heading text-slate-900 mb-2">Protocol Not Found</h1>
+        <p className="text-slate-400 text-sm mb-8">The requested intelligence module is unavailable.</p>
+        <Link href="/journal/learn" className="j-btn-outline inline-flex items-center gap-2">
+          <ChevronLeft size={16} /> Return to Library
         </Link>
       </div>
     )
@@ -39,156 +42,171 @@ export default function ArticleDetailPage() {
     setXpAwarded(xpGranted)
   }
 
-  // Difficulty color mapping
-  const difficultyColors = {
-    Beginner: { bg: 'bg-emerald-500/10', text: 'text-emerald-400', border: 'border-emerald-500/20', label: 'Cơ bản' },
-    Intermediate: { bg: 'bg-amber-500/10', text: 'text-amber-400', border: 'border-amber-500/20', label: 'Trung cấp' },
-    Advanced: { bg: 'bg-rose-500/10', text: 'text-rose-400', border: 'border-rose-500/20', label: 'Nâng cao' },
+  const diffStyles = {
+    Beginner: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+    Intermediate: 'bg-blue-50 text-blue-600 border-blue-100',
+    Advanced: 'bg-purple-50 text-purple-600 border-purple-100',
   }
-  const diffStyle = difficultyColors[article.difficulty]
 
-  // Simple markdown-like rendering
+  // Content rendering logic updated for high contrast
   const renderContent = (md: string) => {
     return md.split('\n').map((line, i) => {
-      if (line.startsWith('## ')) return <h2 key={i} className="text-lg font-bold mt-6 mb-3 text-surface-100">{line.slice(3)}</h2>
-      if (line.startsWith('### ')) return <h3 key={i} className="text-sm font-bold mt-4 mb-2 text-surface-200">{line.slice(4)}</h3>
-      if (line.startsWith('- ')) return <li key={i} className="text-sm text-surface-300 ml-4 list-disc">{renderInline(line.slice(2))}</li>
+      if (line.startsWith('## ')) return <h2 key={i} className="text-2xl j-heading text-slate-900 mt-12 mb-6">{line.slice(3)}</h2>
+      if (line.startsWith('### ')) return <h3 key={i} className="text-lg font-black text-slate-800 mt-8 mb-4 uppercase tracking-tight">{line.slice(4)}</h3>
+      if (line.startsWith('- ')) return (
+        <li key={i} className="flex items-start gap-3 text-sm text-slate-600 mb-3 ml-4 leading-relaxed font-medium">
+          <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-2 shrink-0" />
+          {renderInline(line.slice(2))}
+        </li>
+      )
       if (line.startsWith('1. ') || line.startsWith('2. ') || line.startsWith('3. ') || line.startsWith('4. ') || line.startsWith('5. ')) {
-        return <li key={i} className="text-sm text-surface-300 ml-4 list-decimal">{renderInline(line.slice(3))}</li>
+        return (
+          <li key={i} className="flex items-start gap-3 text-sm text-slate-600 mb-3 ml-4 leading-relaxed font-medium">
+            <span className="font-black text-emerald-500">{line.split('.')[0]}.</span>
+            {renderInline(line.slice(3))}
+          </li>
+        )
       }
       if (line.startsWith('```')) return null
-      if (line.startsWith('|')) return <div key={i} className="text-xs font-mono text-surface-400 overflow-x-auto">{line}</div>
-      if (line.trim() === '') return <div key={i} className="h-2" />
-      return <p key={i} className="text-sm text-surface-300 leading-relaxed">{renderInline(line)}</p>
+      if (line.startsWith('|')) return <div key={i} className="p-4 bg-slate-50 rounded-xl font-mono text-[11px] text-slate-500 border border-slate-100 overflow-x-auto mb-4">{line}</div>
+      if (line.trim() === '') return <div key={i} className="h-4" />
+      return <p key={i} className="text-sm text-slate-600 leading-relaxed font-medium mb-4">{renderInline(line)}</p>
     })
   }
 
   const renderInline = (text: string) => {
-    // Bold
     const parts = text.split(/\*\*(.*?)\*\*/g)
     return parts.map((part, i) =>
-      i % 2 === 1 ? <strong key={i} className="text-surface-100 font-bold">{part}</strong> : part
+      i % 2 === 1 ? <strong key={i} className="text-slate-900 font-black">{part}</strong> : part
     )
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 py-4">
-      {/* Breadcrumb */}
-      <Link href="/journal/learn" className="inline-flex items-center gap-1 text-xs text-surface-500 hover:text-purple-400 transition-colors">
-        <ChevronLeft size={14} />
-        Thư viện
-      </Link>
-
-      {/* Header */}
-      <div className="glass rounded-xl p-6">
-        {/* Lesson number badge */}
-        <div className="flex items-center gap-3 mb-4">
-          <span className="px-3 py-1 bg-purple-500/10 text-purple-400 text-sm font-bold rounded-full border border-purple-500/20">
-            Bài {article.lessonNumber}/300
-          </span>
-          <span className={`px-2 py-1 rounded text-[10px] font-bold border ${diffStyle.bg} ${diffStyle.text} ${diffStyle.border}`}>
-            {diffStyle.label}
-          </span>
-        </div>
-        
-        {/* Category & Meta */}
-        <div className="flex items-center gap-4 text-xs text-surface-400 mb-3">
-          <span className="flex items-center gap-1">
-            <BookOpen size={12} />
-            {CATEGORY_LABELS[article.category]}
-          </span>
-          <span className="flex items-center gap-1">
-            <Clock size={12} />
-            {article.readingTime} phút đọc
-          </span>
-        </div>
-        
-        <h1 className="text-xl font-bold text-surface-100">{article.nameVi}</h1>
-        <p className="text-sm text-surface-400 mt-3 leading-relaxed">{article.excerpt}</p>
-      </div>
-
-      {/* Content */}
-      <div className="glass rounded-xl p-6">
-        <article className="prose prose-invert prose-sm max-w-none">
-          {renderContent(article.content)}
-        </article>
-      </div>
-
-      {/* Mark as Read */}
-      <div className={`flex items-center justify-between glass rounded-xl p-4 border ${
-        isRead ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-surface-700'
-      }`}>
-        <div className="flex items-center gap-3">
-          {isRead ? (
-            <CheckCircle size={20} className="text-emerald-400" />
-          ) : (
-            <BookOpen size={20} className="text-surface-400" />
+    <div className="max-w-3xl mx-auto space-y-10 py-10 px-6">
+      {/* Navigation & Breadcrumb */}
+      <div className="flex items-center justify-between">
+        <Link href="/journal/learn" className="inline-flex items-center gap-2 text-[10px] font-black text-slate-400 hover:text-slate-900 uppercase tracking-widest transition-all">
+          <ChevronLeft size={16} />
+          Protocol Library
+        </Link>
+        <div className="flex items-center gap-4">
+          {article.lessonNumber > 1 && (
+            <Link 
+              href={`/journal/learn/${ARTICLES[article.lessonNumber - 2]?.slug}`}
+              className="text-[9px] font-black text-slate-300 hover:text-slate-900 uppercase tracking-widest transition-all"
+            >
+              PREV
+            </Link>
           )}
-          <div>
-            {isRead ? (
-              <span className="text-sm text-emerald-400 font-bold">Đã đọc</span>
-            ) : (
-              <span className="text-sm text-surface-300">Đánh dấu đã đọc để nhận XP</span>
-            )}
-            {xpAwarded && (
-              <div className="text-xs text-emerald-400 font-bold mt-0.5 animate-pulse">
-                +10 XP đã thêm!
-              </div>
+          {article.lessonNumber < ARTICLES.length && (
+            <Link 
+              href={`/journal/learn/${ARTICLES[article.lessonNumber]?.slug}`}
+              className="text-[9px] font-black text-slate-300 hover:text-slate-900 uppercase tracking-widest transition-all"
+            >
+              NEXT
+            </Link>
+          )}
+        </div>
+      </div>
+
+      {/* Header Module */}
+      <div className="bg-white border border-slate-100 rounded-[2.5rem] p-10 shadow-sm relative overflow-hidden">
+        <div className="absolute top-0 right-0 p-10 opacity-[0.03]">
+          <BookOpen size={150} />
+        </div>
+        
+        <div className="relative z-10 space-y-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="px-3 py-1 bg-slate-900 text-white text-[9px] font-black uppercase tracking-widest rounded-full">
+              Module {article.lessonNumber} / {ARTICLES.length}
+            </span>
+            <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border whitespace-nowrap ${diffStyles[article.difficulty]}`}>
+              {article.difficulty}
+            </span>
+            {isRead && (
+              <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-[9px] font-black uppercase tracking-widest rounded-full border border-emerald-100 flex items-center gap-1">
+                <CheckCircle size={10} /> Analyzed
+              </span>
             )}
           </div>
+          
+          <div className="space-y-4">
+            <div className="flex items-center gap-4 text-[10px] font-black text-slate-300 uppercase tracking-widest">
+              <span className="flex items-center gap-1.5">
+                <Target size={12} className="text-emerald-500" />
+                {CATEGORY_LABELS[article.category]}
+              </span>
+              <span className="w-1 h-1 bg-slate-100 rounded-full" />
+              <span className="flex items-center gap-1.5">
+                <Clock size={12} />
+                {article.readingTime} MINS Read
+              </span>
+            </div>
+            
+            <h1 className="text-4xl j-heading text-slate-900 leading-tight">{article.nameVi}</h1>
+            <p className="text-slate-500 text-lg font-medium leading-relaxed italic">{article.excerpt}</p>
+          </div>
         </div>
-        {!isRead && mounted && (
-          <button onClick={handleMarkRead}
-            className="px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5">
-            <CheckCircle size={14} />
-            Đánh dấu đã đọc
-          </button>
-        )}
       </div>
 
-      {/* Navigation */}
-      <div className="flex items-center justify-between">
-        {/* Previous */}
-        {article.lessonNumber > 1 && (
-          <Link 
-            href={`/journal/learn/${ARTICLES[article.lessonNumber - 2]?.slug}`}
-            className="flex items-center gap-1 text-xs text-surface-400 hover:text-purple-400 transition-colors"
-          >
-            <ChevronLeft size={14} />
-            Bài trước
-          </Link>
-        )}
-        {!article.lessonNumber || article.lessonNumber <= 1 && <div />}
-        
-        {/* Next */}
-        {article.lessonNumber < 300 && (
-          <Link 
-            href={`/journal/learn/${ARTICLES[article.lessonNumber]?.slug}`}
-            className="flex items-center gap-1 text-xs text-surface-400 hover:text-purple-400 transition-colors ml-auto"
-          >
-            Bài tiếp
-            <ChevronLeft size={14} className="rotate-180" />
-          </Link>
-        )}
+      {/* Primary Intelligence Content */}
+      <div className="bg-white border border-slate-100 rounded-[2.5rem] p-12 shadow-sm">
+        <article className="max-w-none">
+          {renderContent(article.content)}
+        </article>
+
+        {/* Tactical Completion CTA */}
+        <div className="mt-16 pt-10 border-t border-slate-50 flex flex-col items-center text-center">
+          <div className={`w-16 h-16 rounded-full mb-6 flex items-center justify-center transition-all ${
+            isRead ? 'bg-emerald-50 text-emerald-500' : 'bg-slate-50 text-slate-200'
+          }`}>
+            {isRead ? <CheckCircle size={32} /> : <Sparkles size={32} />}
+          </div>
+          
+          <h4 className="text-xl j-heading text-slate-900 mb-2">
+            {isRead ? 'Protocol Synchronized' : 'Analyze Intelligence'}
+          </h4>
+          <p className="text-slate-400 text-sm mb-8 max-w-xs mx-auto italic font-medium">
+            {isRead 
+              ? 'You have successfully integrated this intelligence module into your operational protocol.' 
+              : 'Confirm completion of this session to award tactical experience points.'}
+          </p>
+
+          {!isRead && mounted ? (
+            <button 
+              onClick={handleMarkRead}
+              className="j-btn-primary px-10 py-4 flex items-center gap-3 group"
+            >
+              <span>Engage Completion</span>
+              <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
+            </button>
+          ) : isRead && (
+            <div className="px-6 py-2 bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest rounded-xl border border-emerald-100">
+              +10 XP Operational Bonus Credited
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Related */}
-      <div>
-        <h3 className="text-xs font-extrabold tracking-widest text-surface-500 mb-3 flex items-center gap-2">
-          <TrendingUp size={12} />
-          BÀI LIÊN QUAN
+      {/* Related Operations */}
+      <div className="space-y-6 pt-10">
+        <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-3 ml-2">
+          <TrendingUp size={14} className="text-emerald-500" />
+          Related Intelligence
         </h3>
-        <div className="space-y-2">
+        <div className="grid gap-3">
           {ARTICLES.filter(a => a.slug !== article.slug && a.category === article.category)
             .slice(0, 3)
             .map(a => (
               <Link key={a.slug} href={`/journal/learn/${a.slug}`}
-                className="block glass rounded-lg p-3 hover:border-purple-500/30 transition-colors group">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-purple-400 font-bold">#{a.lessonNumber}</span>
-                  <span className="text-sm font-medium group-hover:text-purple-300 transition-colors">{a.nameVi}</span>
+                className="bg-white border border-slate-100 rounded-2xl p-6 hover:border-emerald-200 hover:shadow-md transition-all group">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <span className="text-[10px] font-black text-emerald-500 bg-emerald-50 px-2 py-1 rounded-lg">#{a.lessonNumber}</span>
+                    <span className="text-sm font-bold text-slate-700 group-hover:text-emerald-600 transition-colors">{a.nameVi}</span>
+                  </div>
+                  <ChevronRight size={16} className="text-slate-200 group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
                 </div>
-                <div className="text-xs text-surface-400 mt-0.5 line-clamp-1 ml-6">{a.excerpt}</div>
               </Link>
             ))}
         </div>

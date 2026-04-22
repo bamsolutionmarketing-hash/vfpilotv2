@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Search, ChevronDown, ChevronUp, BookOpen, PenLine, Calendar } from 'lucide-react'
+import { Search, ChevronDown, ChevronUp, BookOpen, PenLine, Calendar, Tag, Activity, Brain, Target, ChevronRight } from 'lucide-react'
+import { MOCK_JOURNALS } from '@/lib/mock-data'
 
 type JournalType = 'all' | 'pre_trade' | 'post_trade' | 'daily'
 
@@ -12,13 +13,31 @@ interface HistoryEntry {
   created_at: string
 }
 
-// Sample data — will be replaced with real DB fetch
-const sampleEntries: HistoryEntry[] = []
+// Map mock journals to history entries
+const sampleEntries: HistoryEntry[] = MOCK_JOURNALS.map(j => ({
+  id: j.id,
+  type: j.type === 'daily_review' ? 'daily' : j.type as any,
+  content: {
+    symbol: j.symbol,
+    direction: j.direction,
+    entry_price: j.entry,
+    sl_price: j.sl,
+    tp_price: j.tp,
+    rr: (j as any).actualRR || '0',
+    result: (j as any).result,
+    emotion: j.emotion,
+    thesis: (j as any).content?.thesis,
+    lesson: (j as any).content?.lesson,
+    plan_followed: (j as any).planFollowed,
+    tags: j.type === 'pre_trade' ? ['Breakout', 'Bullish'] : j.type === 'post_trade' ? ['FOMO'] : [],
+  },
+  created_at: j.createdAt,
+}))
 
 const TYPE_BADGE: Record<string, { label: string; color: string }> = {
-  pre_trade: { label: 'Pre-Trade', color: 'bg-emerald-500/20 text-emerald-400' },
-  post_trade: { label: 'Post-Trade', color: 'bg-cyan-500/20 text-cyan-400' },
-  daily: { label: 'Daily', color: 'bg-purple-500/20 text-purple-400' },
+  pre_trade: { label: 'PRE-MISSION', color: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
+  post_trade: { label: 'POST-ANALYSIS', color: 'bg-blue-50 text-blue-600 border-blue-100' },
+  daily: { label: 'DAILY INTEL', color: 'bg-purple-50 text-purple-600 border-purple-100' },
 }
 
 function getPreviewText(entry: HistoryEntry): string {
@@ -36,46 +55,124 @@ function EntryCard({ entry }: { entry: HistoryEntry }) {
   const time = new Date(entry.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
 
   return (
-    <div className="glass rounded-xl overflow-hidden">
+    <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all group">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full px-4 py-3 flex items-center gap-3 hover:bg-surface-800/50 transition-colors text-left"
+        className="w-full px-6 py-4 flex items-center gap-4 hover:bg-slate-50/50 transition-all text-left"
       >
-        <span className={`px-2 py-0.5 rounded-lg text-[10px] font-medium ${badge.color}`}>
+        <span className={`px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border ${badge.color}`}>
           {badge.label}
         </span>
-        <span className="text-lg">{entry.content.emotion || ''}</span>
-        <span className="flex-1 text-sm text-surface-300 truncate">{preview}</span>
-        <span className="text-xs text-surface-500 shrink-0">{date} {time}</span>
-        {expanded ? <ChevronUp size={16} className="text-surface-500" /> : <ChevronDown size={16} className="text-surface-500" />}
+        <div className="flex items-center gap-2 flex-1 min-w-0">
+          <span className="text-xl group-hover:scale-110 transition-transform">{entry.content.emotion || '😐'}</span>
+          <span className="text-sm font-bold text-slate-700 truncate">{preview}</span>
+        </div>
+        <div className="flex flex-col items-end shrink-0">
+          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{date}</span>
+          <span className="text-[9px] font-bold text-slate-300 uppercase tracking-tighter">{time}</span>
+        </div>
+        <div className={`p-1 rounded-full transition-all ${expanded ? 'bg-slate-900 text-white' : 'text-slate-300'}`}>
+          {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+        </div>
       </button>
 
       {expanded && (
-        <div className="px-4 pb-4 space-y-2 border-t border-surface-800">
+        <div className="px-6 pb-6 pt-2 space-y-6 border-t border-slate-50 animate-in slide-in-from-top-2 duration-300">
           {entry.type === 'pre_trade' && (
-            <>
-              {entry.content.symbol && <div className="pt-3 text-sm"><span className="text-surface-400">Symbol:</span> <span className="text-white font-medium">{entry.content.symbol} {entry.content.direction}</span></div>}
-              {entry.content.thesis && <div className="text-sm"><span className="text-surface-400">Luận điểm:</span> <span className="text-surface-200">{entry.content.thesis}</span></div>}
-              {entry.content.invalidation && <div className="text-sm"><span className="text-surface-400">Vô hiệu:</span> <span className="text-surface-200">{entry.content.invalidation}</span></div>}
-              {entry.content.entry_price && <div className="text-sm"><span className="text-surface-400">Entry:</span> {entry.content.entry_price} | <span className="text-surface-400">SL:</span> {entry.content.sl_price} | <span className="text-surface-400">TP:</span> {entry.content.tp_price}</div>}
-              {entry.content.rr && <div className="text-sm"><span className="text-surface-400">R:R:</span> <span className="text-emerald-400 font-medium">{entry.content.rr}R</span></div>}
-            </>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                {entry.content.symbol && (
+                  <div>
+                    <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Asset Protocol</div>
+                    <div className="text-sm font-black text-slate-900 flex items-center gap-2">
+                      {entry.content.symbol} 
+                      <span className={`text-[10px] px-2 py-0.5 rounded ${entry.content.direction === 'LONG' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
+                        {entry.content.direction}
+                      </span>
+                    </div>
+                  </div>
+                )}
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div className="text-[8px] font-bold text-slate-400 uppercase">Entry</div>
+                    <div className="text-[11px] font-black text-slate-900">{entry.content.entry_price}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div className="text-[8px] font-bold text-slate-400 uppercase">SL</div>
+                    <div className="text-[11px] font-black text-red-500">{entry.content.sl_price}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div className="text-[8px] font-bold text-slate-400 uppercase">TP</div>
+                    <div className="text-[11px] font-black text-emerald-500">{entry.content.tp_price}</div>
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-4">
+                {entry.content.thesis && (
+                  <div>
+                    <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Intelligence Thesis</div>
+                    <div className="text-xs text-slate-600 font-medium leading-relaxed italic border-l-2 border-slate-100 pl-3">{entry.content.thesis}</div>
+                  </div>
+                )}
+                {entry.content.tags && entry.content.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {entry.content.tags.map((t: string) => (
+                      <span key={t} className="text-[9px] font-black text-slate-400 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100 uppercase tracking-widest">{t}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           )}
           {entry.type === 'post_trade' && (
-            <>
-              {entry.content.symbol && <div className="pt-3 text-sm"><span className="text-surface-400">Symbol:</span> <span className="text-white font-medium">{entry.content.symbol} {entry.content.direction}</span></div>}
-              {entry.content.result && <div className="text-sm"><span className="text-surface-400">Kết quả:</span> <span className={entry.content.result === 'win' ? 'text-emerald-400' : entry.content.result === 'loss' ? 'text-red-400' : 'text-surface-400'}>{entry.content.result.toUpperCase()}</span></div>}
-              {entry.content.plan_followed && <div className="text-sm"><span className="text-surface-400">Theo kế hoạch:</span> {entry.content.plan_followed}</div>}
-              {entry.content.lesson && <div className="text-sm"><span className="text-surface-400">Bài học:</span> <span className="text-surface-200">{entry.content.lesson}</span></div>}
-              {entry.content.would_change && <div className="text-sm"><span className="text-surface-400">Thay đổi:</span> <span className="text-surface-200">{entry.content.would_change}</span></div>}
-            </>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <div className="flex items-center gap-6">
+                  <div>
+                    <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Mission Result</div>
+                    <div className={`text-xl font-black ${entry.content.result === 'win' ? 'text-emerald-500' : 'text-red-500'}`}>
+                      {entry.content.result?.toUpperCase() || 'N/A'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Efficiency</div>
+                    <div className="text-xl font-black text-slate-900">{entry.content.rr}R</div>
+                  </div>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1 flex items-center gap-2">
+                    <Activity size={10} /> Protocol Adherence
+                  </div>
+                  <div className="text-xs font-bold text-slate-700 capitalize">{entry.content.plan_followed || 'Partial'}</div>
+                </div>
+              </div>
+              <div className="space-y-4">
+                {entry.content.lesson && (
+                  <div>
+                    <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Post-Mortem Lesson</div>
+                    <div className="text-xs text-slate-600 font-medium leading-relaxed italic border-l-2 border-slate-100 pl-3">{entry.content.lesson}</div>
+                  </div>
+                )}
+              </div>
+            </div>
           )}
           {entry.type === 'daily' && (
-            <>
-              {entry.content.markets && <div className="pt-3 text-sm"><span className="text-surface-400">Thị trường:</span> <span className="text-surface-200">{entry.content.markets}</span></div>}
-              {entry.content.setups && <div className="text-sm"><span className="text-surface-400">Setups:</span> <span className="text-surface-200">{entry.content.setups}</span></div>}
-              {entry.content.tomorrow_focus && <div className="text-sm"><span className="text-surface-400">Ngày mai:</span> <span className="text-surface-200">{entry.content.tomorrow_focus}</span></div>}
-            </>
+            <div className="space-y-6">
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                  <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2">
+                    <Brain size={12} /> Market Intelligence
+                  </div>
+                  <div className="text-xs text-slate-600 font-medium italic">{entry.content.markets || 'No market observations logged.'}</div>
+                </div>
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                  <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2">
+                    <Target size={12} /> Strategic Focus
+                  </div>
+                  <div className="text-xs text-slate-600 font-medium italic">{entry.content.tomorrow_focus || 'No strategic focus defined.'}</div>
+                </div>
+              </div>
+            </div>
           )}
         </div>
       )}
@@ -97,65 +194,104 @@ export default function HistoryPage() {
   })
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold">Lịch sử nhật ký</h1>
+    <div className="max-w-4xl mx-auto space-y-10 py-10">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="space-y-2">
+          <div className="flex items-center gap-3">
+            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest border border-emerald-100">
+              Mission Archives
+            </span>
+          </div>
+          <h1 className="text-5xl j-heading text-slate-900">
+            Log <span className="text-emerald-500">History</span>
+          </h1>
+          <p className="text-slate-500 text-lg font-medium max-w-xl">
+            A comprehensive record of your trading operations and strategic analysis.
+          </p>
+        </div>
 
-      {/* Filter tabs */}
-      <div className="flex gap-1 bg-surface-800 rounded-xl p-1">
-        {([
-          ['all', 'Tất cả'],
-          ['pre_trade', 'Pre'],
-          ['post_trade', 'Post'],
-          ['daily', 'Daily'],
-        ] as [JournalType, string][]).map(([type, label]) => (
-          <button
-            key={type}
-            onClick={() => setFilter(type)}
-            className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              filter === type ? 'bg-emerald-500 text-white' : 'text-surface-400 hover:text-white'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+        {/* Action buttons */}
+        <div className="flex items-center gap-3">
+          <a href="/journal/write" className="bg-slate-900 text-white px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg shadow-slate-100 flex items-center gap-2">
+            <PenLine size={14} /> New Log
+          </a>
+        </div>
       </div>
 
-      {/* Search */}
-      <div className="relative">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-surface-500" />
-        <input
-          type="text"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          placeholder="Tìm kiếm nhật ký..."
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-800 border border-surface-700 text-white placeholder-surface-500 text-sm focus:ring-2 focus:ring-emerald-400"
-        />
+      {/* Filter & Search Bar */}
+      <div className="bg-white border border-slate-100 rounded-[2rem] p-4 shadow-sm flex flex-col md:flex-row gap-4">
+        <div className="flex p-1 bg-slate-50 rounded-2xl gap-1 shrink-0">
+          {([
+            ['all', 'ALL'],
+            ['pre_trade', 'PRE'],
+            ['post_trade', 'POST'],
+            ['daily', 'DAILY'],
+          ] as [JournalType, string][]).map(([type, label]) => (
+            <button
+              key={type}
+              onClick={() => setFilter(type)}
+              className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                filter === type ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative flex-1">
+          <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
+          <input
+            type="text"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Search logs by asset, setup, or keywords..."
+            className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-50 border-none text-slate-900 placeholder-slate-300 text-xs font-bold focus:ring-2 focus:ring-emerald-400 transition-all"
+          />
+        </div>
       </div>
 
       {/* Emotion distribution chart placeholder */}
       {filtered.length > 0 && (
-        <div className="glass rounded-2xl p-5">
-          <h3 className="text-sm font-semibold mb-3">Phân bố cảm xúc (30 ngày)</h3>
-          <div className="h-24 flex items-center justify-center text-surface-500 text-sm">
-            Chart placeholder — Recharts BarChart
+        <div className="bg-white border border-slate-100 rounded-[2rem] p-8 shadow-sm">
+          <div className="flex items-center justify-between mb-8">
+            <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] flex items-center gap-2">
+              <Activity size={14} className="text-emerald-500" /> Psychological Distribution
+            </h3>
+            <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest">Rolling 30 Days</span>
+          </div>
+          <div className="h-24 flex items-center justify-around">
+            {['🔥','😊','😐','😤','😨','😭'].map((emoji, i) => (
+              <div key={emoji} className="flex flex-col items-center gap-2">
+                <div className="w-1.5 bg-slate-50 rounded-full h-16 relative overflow-hidden">
+                  <div 
+                    className="absolute bottom-0 w-full bg-emerald-400 transition-all duration-1000" 
+                    style={{ height: `${[65, 80, 45, 30, 15, 10][i]}%`, opacity: (i+1)/6 }}
+                  />
+                </div>
+                <span className="text-sm">{emoji}</span>
+              </div>
+            ))}
           </div>
         </div>
       )}
 
       {/* Entry list */}
       {filtered.length > 0 ? (
-        <div className="space-y-2">
+        <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-1000">
           {filtered.map(entry => (
             <EntryCard key={entry.id} entry={entry} />
           ))}
         </div>
       ) : (
-        <div className="glass rounded-2xl p-12 text-center">
-          <BookOpen size={48} className="mx-auto text-surface-600 mb-4" />
-          <h3 className="text-lg font-semibold mb-2">Chưa có nhật ký</h3>
-          <p className="text-surface-400 text-sm mb-6">Bắt đầu viết nhật ký đầu tiên của bạn</p>
-          <a href="/journal/write" className="inline-block px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-medium text-sm transition-colors">
-            + Viết nhật ký
+        <div className="bg-white border border-slate-100 rounded-[2.5rem] p-20 text-center shadow-sm">
+          <div className="w-20 h-20 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
+            <BookOpen size={40} className="text-slate-200" />
+          </div>
+          <h3 className="text-2xl j-heading text-slate-900 mb-2">No logs detected</h3>
+          <p className="text-slate-400 text-sm mb-10 max-w-xs mx-auto">Your tactical mission history is empty. Start your first session log to begin analytical tracking.</p>
+          <a href="/journal/write" className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-[10px] uppercase tracking-widest transition-all shadow-xl shadow-slate-100">
+            <PenLine size={16} /> New Session Log
           </a>
         </div>
       )}
