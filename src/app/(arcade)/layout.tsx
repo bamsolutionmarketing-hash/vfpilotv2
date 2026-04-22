@@ -18,7 +18,7 @@ export default function ArcadeLayout({
   const pathname = usePathname()
 
   return (
-    <div className="flex h-[calc(100vh-6rem)]">
+    <div className="dark flex h-[calc(100vh-6rem)] bg-surface-900">
       {/* Sidebar */}
       <aside className="hidden md:flex w-56 flex-col glass border-r border-surface-800 p-3 shrink-0">
         <div className="mb-4 px-3 py-2">

@@ -23,6 +23,14 @@ export interface GameRound {
 }
 
 // ── GAME REGISTRY ─────────────────────────────────────────────────────────────
+export const IMPLEMENTED_GAMES = [
+  'dead-cat-bounce',
+  'short-squeeze-jumper',
+  'trend-rider',
+  'candle-match',
+  'margin-sweeper'
+]
+
 export const GAME_REGISTRY: Map<string, GameConfig> = new Map()
 
 export function registerGame(config: GameConfig): void {

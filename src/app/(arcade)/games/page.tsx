@@ -8,7 +8,8 @@ import {
   getGamesByCategory, 
   ALL_CATEGORIES, 
   getCategoryLabel,
-  GameCategory 
+  GameCategory,
+  IMPLEMENTED_GAMES 
 } from '@/lib/arcade/registry'
 import { getHighScore } from '@/lib/arcade/registry'
 import { Lock } from 'lucide-react'
@@ -29,8 +30,8 @@ export default function GamesListPage() {
   const [userLevel, setUserLevel] = useState(1) // Mock - would come from auth/gamification
 
   const games = useMemo(() => {
-    if (activeCat === 'all') return getAllGames()
-    return getGamesByCategory(activeCat)
+    const allGames = activeCat === 'all' ? getAllGames() : getGamesByCategory(activeCat)
+    return allGames.filter(g => IMPLEMENTED_GAMES.includes(g.slug))
   }, [activeCat])
 
   // Mock user ID
@@ -40,7 +41,7 @@ export default function GamesListPage() {
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">🎯 Tất cả game</h1>
-        <span className="text-sm text-surface-400">
+        <span className="text-sm text-surface-300">
           {games.length} game
         </span>
       </div>
@@ -64,7 +65,7 @@ export default function GamesListPage() {
             className={`px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
               activeCat === cat 
                 ? 'bg-purple-500 text-white' 
-                : 'bg-surface-800 text-surface-400 hover:text-white'
+                : 'bg-surface-800 text-surface-300 hover:text-white'
             }`}
           >
             {CATEGORY_EMOJI[cat]} {getCategoryLabel(cat).split(' ')[1]}
@@ -93,12 +94,12 @@ export default function GamesListPage() {
                 <div className="flex items-center gap-3">
                   <span className="text-4xl">{game.emoji}</span>
                   <div>
-                    <h3 className="font-bold text-surface-100 flex items-center gap-2">
+                    <h3 className="font-bold text-white flex items-center gap-2">
                       {game.nameVi}
-                      {isLocked && <Lock size={14} className="text-surface-500" />}
+                      {isLocked && <Lock size={14} className="text-surface-400" />}
                     </h3>
-                    <p className="text-xs text-surface-400">{game.name}</p>
-                    <p className="text-xs text-surface-500 mt-1 line-clamp-1">
+                    <p className="text-xs text-surface-200">{game.name}</p>
+                    <p className="text-xs text-surface-300 mt-1 line-clamp-1">
                       {game.description}
                     </p>
                   </div>
@@ -118,18 +119,18 @@ export default function GamesListPage() {
                   <span className="text-emerald-400 font-bold">
                     +{game.xpRange[0]}-{game.xpRange[1]} XP
                   </span>
-                  <span className="text-surface-500">{game.rounds} vòng</span>
+                  <span className="text-surface-400">{game.rounds} vòng</span>
                 </div>
 
                 {highScore && (
-                  <div className="text-xs text-amber-400">
+                  <div className="text-xs text-amber-400 font-bold">
                     🏆 {highScore.score}/{highScore.total}
                   </div>
                 )}
               </div>
 
               {isLocked && (
-                <div className="mt-3 text-xs text-surface-500">
+                <div className="mt-3 text-xs text-surface-400">
                   Yêu cầu Level {game.requiresLevel}
                 </div>
               )}

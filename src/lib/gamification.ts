@@ -35,8 +35,8 @@ export const LEVELS: Level[] = [
 // XP rewards for actions
 export const XP_REWARDS = {
   JOURNAL_PRE: 15,
-  JOURNAL_POST: 20,
-  JOURNAL_DAILY: 10,
+  JOURNAL_POST: 25,
+  JOURNAL_DAILY: 20,
   HABIT_CHECK: 5,
   GAME_PLAY: 10,
   GAME_WIN: 25,

@@ -2,7 +2,16 @@
 // Computes win rate, plan adherence, emotion score, habit score, and trader grade
 
 export interface JournalEntry {
+  id: string
   type: 'pre_trade' | 'post_trade' | 'daily'
+  symbol?: string
+  direction?: 'LONG' | 'SHORT'
+  result?: 'win' | 'loss' | 'be'
+  emotion?: string
+  confidence?: number // 1-5
+  setup_tags?: string[]
+  mistake_tags?: string[]
+  plan_followed?: 'yes' | 'partial' | 'no'
   content: Record<string, any>
   created_at: string
 }

@@ -2,7 +2,25 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { TrendingUp, TrendingDown, Minus, PenLine, History, Bot, CalendarCheck, Target, Brain, Trophy, Flame, Activity, BarChart3 } from 'lucide-react'
+import { 
+  TrendingUp, 
+  TrendingDown, 
+  Minus, 
+  PenLine, 
+  History, 
+  Bot, 
+  CalendarCheck, 
+  Target, 
+  Brain, 
+  Trophy, 
+  Flame, 
+  Activity, 
+  BarChart3,
+  Search,
+  ChevronRight,
+  PieChart,
+  LineChart
+} from 'lucide-react'
 import { computeAllMetrics, getEmotionTrend, getWinLossByWeek, getPlanAdherenceDistribution, type JournalEntry, type HabitLog } from '@/lib/trader-metrics'
 import { MOCK_JOURNALS, MOCK_HABITS } from '@/lib/mock-data'
 import { useMockUser } from '@/components/dev-mode'
@@ -19,7 +37,7 @@ const sampleJournals: JournalEntry[] = MOCK_JOURNALS.map(j => ({
   created_at: j.createdAt,
 }))
 
-// Convert mock habits to HabitLog format - group by date
+// Convert mock habits to HabitLog format
 const sampleHabits: HabitLog[] = [
   { date: '2024-04-20', completed: 5, total: 6 },
   { date: '2024-04-19', completed: 6, total: 6 },
@@ -32,36 +50,12 @@ const sampleHabits: HabitLog[] = [
 
 type TimePeriod = '7d' | '30d' | '90d' | 'all'
 
-function KPICard({ label, value, unit, trend, icon: Icon }: {
-  label: string; value: string | number; unit?: string; trend?: 'up' | 'down' | 'neutral'; icon: React.ElementType
-}) {
-  return (
-    <div className="glass rounded-2xl p-4 md:p-5">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-xs text-surface-400 uppercase tracking-wider">{label}</span>
-        <Icon size={16} className="text-surface-500" />
-      </div>
-      <div className="flex items-end gap-2">
-        <span className="text-2xl md:text-3xl font-bold">{value}</span>
-        {unit && <span className="text-sm text-surface-400 mb-1">{unit}</span>}
-        {trend === 'up' && <TrendingUp size={16} className="text-emerald-400 mb-1" />}
-        {trend === 'down' && <TrendingDown size={16} className="text-red-400 mb-1" />}
-        {trend === 'neutral' && <Minus size={16} className="text-surface-500 mb-1" />}
-      </div>
-    </div>
-  )
-}
-
 export default function JournalDashboard() {
   const [period, setPeriod] = useState<TimePeriod>('30d')
   const user = useMockUser()
   const metrics = computeAllMetrics(sampleJournals, sampleHabits)
-  const emotionTrend = getEmotionTrend(sampleJournals)
-  const winLoss = getWinLossByWeek(sampleJournals)
-  const planDist = getPlanAdherenceDistribution(sampleJournals)
   const hasData = sampleJournals.length > 0
 
-  // Plan adherence data for pie chart
   const planAdherenceData: PlanData[] = [
     { status: 'yes' as const, count: MOCK_JOURNALS.filter(j => j.planFollowed === 'yes').length, label: 'Theo kế hoạch' },
     { status: 'partial' as const, count: MOCK_JOURNALS.filter(j => j.planFollowed === 'partial').length, label: 'Một phần' },
@@ -69,91 +63,109 @@ export default function JournalDashboard() {
   ].filter(d => d.count > 0)
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Bảng điều khiển Trader</h1>
-          <p className="text-surface-400 text-sm">Tổng quan hiệu suất giao dịch của bạn</p>
+    <main className="max-w-7xl mx-auto px-6 py-12 space-y-12">
+      {/* Header Summary */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <span className="px-3 py-1 rounded-full bg-emerald-50 text-[#059669] text-[10px] font-bold uppercase tracking-widest border border-emerald-100">
+              Analytical Engine Online
+            </span>
+          </div>
+          <h1 className="text-4xl md:text-6xl j-heading">
+            Mission <span className="text-[#059669]">Logs</span>
+          </h1>
+          <p className="text-slate-700 text-lg font-medium max-w-xl">
+            Behavioral analysis and performance metrics derived from active trading sessions.
+          </p>
         </div>
+
         {/* Time period selector */}
-        <div className="flex gap-1 bg-surface-800 rounded-xl p-1">
+        <div className="flex p-1 bg-white rounded-full border border-slate-200 shadow-sm">
           {(['7d', '30d', '90d', 'all'] as TimePeriod[]).map(p => (
             <button
               key={p}
               onClick={() => setPeriod(p)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                period === p ? 'bg-emerald-500 text-white' : 'text-surface-400 hover:text-white'
+              className={`px-6 py-2 rounded-full text-[10px] font-bold tracking-widest transition-all uppercase ${
+                period === p ? 'bg-[#059669] text-white shadow-md' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {p === 'all' ? 'Tất cả' : p}
+              {p === 'all' ? 'All-Time' : p.toUpperCase()}
             </button>
           ))}
         </div>
       </div>
 
-      {/* 6 KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        <KPICard label="Tỷ lệ thắng" value={hasData ? metrics.winRate : '-'} unit="%" trend="neutral" icon={TrendingUp} />
-        <KPICard label="Kế hoạch" value={hasData ? metrics.planAdherence : '-'} unit="%" trend="neutral" icon={Target} />
-        <KPICard label="Cảm xúc" value={hasData ? metrics.emotionScore : '-'} unit="%" trend="neutral" icon={Brain} />
-        <KPICard label="Chuỗi" value={user.streak} unit="ngày" trend="up" icon={Flame} />
-        <KPICard label="Thói quen" value={hasData ? metrics.habitScore : '-'} unit="%" trend="neutral" icon={CalendarCheck} />
-        <div className="glass rounded-2xl p-4 md:p-5">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs text-surface-400 uppercase tracking-wider">Xếp hạng</span>
-            <Trophy size={16} className="text-surface-500" />
+      {/* KPI Matrix */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <KPICard label="Precision" value={hasData ? metrics.winRate : '-'} unit="%" icon={Target} />
+        <KPICard label="Discipline" value={hasData ? metrics.planAdherence : '-'} unit="%" icon={CalendarCheck} />
+        <KPICard label="Psychology" value={hasData ? metrics.emotionScore : '-'} unit="%" icon={Brain} />
+        <KPICard label="Momentum" value={user.streak} unit="D" icon={Flame} />
+        <KPICard label="Habits" value={hasData ? metrics.habitScore : '-'} unit="%" icon={Activity} />
+        <div className="j-card p-6 flex flex-col justify-between bg-white">
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">Rating</span>
+            <Trophy size={16} className="text-[#059669]" />
           </div>
-          <div className={`text-3xl font-bold ${hasData ? metrics.gradeColor : 'text-surface-500'}`}>
+          <div className={`text-4xl j-heading ${hasData ? metrics.gradeColor : 'text-slate-300'}`}>
             {hasData ? metrics.grade : '-'}
           </div>
         </div>
       </div>
 
-      {/* Radar Chart Section - Pilot Score */}
-      <div className="glass rounded-2xl p-6">
-        <div className="flex flex-col md:flex-row items-center gap-6">
+      {/* Pilot Score Radar Terminal */}
+      <section className="j-card p-10 bg-white">
+        <div className="flex flex-col lg:flex-row items-center gap-12">
           {/* Radar Chart */}
-          <div className="flex-shrink-0">
+          <div className="flex-shrink-0 bg-slate-50 p-8 rounded-[2.5rem] border border-slate-100 shadow-inner">
             <RadarChart 
               data={calculateRadarScores(user, MOCK_JOURNALS)} 
-              size={280}
+              size={300}
             />
           </div>
           
-          {/* Score Details */}
-          <div className="flex-1 w-full">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Activity size={20} className="text-emerald-400" />
-                <h3 className="text-lg font-semibold">Điểm Pilot</h3>
+          {/* Score Insights */}
+          <div className="flex-1 w-full space-y-10">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center text-[#059669] border border-emerald-100 shadow-sm">
+                  <Activity size={28} />
+                </div>
+                <div>
+                  <h3 className="text-2xl j-heading">Pilot Score</h3>
+                  <div className="text-[10px] font-bold text-[#059669] uppercase tracking-[0.2em]">Operational Readiness Assessment</div>
+                </div>
               </div>
               <PilotScoreGuide />
             </div>
-            <p className="text-sm text-surface-400 mb-4">
-              Đánh giá hiệu suất giao dịch của bạn qua 5 chiều: Kinh nghiệm, Quản lý rủi ro, Kỷ luật, 
-              Kiên nhẫn và Lợi nhuận. Pilot Score tổng hợp từ dữ liệu nhật ký và thói quen của bạn trên VFPilot.
+            
+            <p className="text-sm text-slate-700 font-medium leading-relaxed max-w-2xl">
+              A multi-dimensional algorithmic rating derived from session data, behavioral logging, and protocol adherence.
             </p>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               {calculateRadarScores(user, MOCK_JOURNALS).map((item) => (
-                <div key={item.label} className="text-center p-3 rounded-xl bg-surface-800/50">
-                  <div className="text-lg font-bold text-emerald-400">{item.value}</div>
-                  <div className="text-[10px] text-surface-400">{item.label}</div>
+                <div key={item.label} className="text-center p-6 rounded-2xl bg-slate-50 border border-slate-100 hover:border-[#059669]/30 hover:bg-white transition-all group shadow-sm">
+                  <div className="text-2xl j-heading text-[#059669] mb-2 group-hover:scale-110 transition-transform">{item.value}</div>
+                  <div className="text-[9px] font-bold text-slate-600 uppercase tracking-widest">{item.label}</div>
                 </div>
               ))}
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Charts Row */}
-      <div className="grid md:grid-cols-2 gap-4">
-        {/* Emotion Trend Chart */}
-        <div className="glass rounded-2xl p-5">
-          <h3 className="text-sm font-semibold mb-4 flex items-center gap-2">
-            <Brain size={16} className="text-blue-400" />
-            Xu hướng cảm xúc
-          </h3>
+      {/* Analytical Charts */}
+      <div className="grid md:grid-cols-2 gap-10">
+        <div className="j-card space-y-8 bg-white">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs j-heading uppercase tracking-[0.2em] text-slate-600 flex items-center gap-3">
+              <Brain size={18} className="text-[#059669]" />
+              Psychological Trend
+            </h3>
+            <LineChart size={16} className="text-slate-400" />
+          </div>
           <EmotionChart 
             data={MOCK_JOURNALS.slice(0, 12).map(j => ({
               date: j.createdAt,
@@ -161,16 +173,18 @@ export default function JournalDashboard() {
               result: j.result as 'win' | 'loss' | undefined,
               symbol: j.symbol,
             }))}
-            height={200}
+            height={240}
           />
         </div>
 
-        {/* Win/Loss Chart */}
-        <div className="glass rounded-2xl p-5">
-          <h3 className="text-sm font-semibold mb-4 flex items-center gap-2">
-            <BarChart3 size={16} className="text-emerald-400" />
-            Thống kê Thắng/Thua
-          </h3>
+        <div className="j-card space-y-8 bg-white">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs j-heading uppercase tracking-[0.2em] text-slate-400 flex items-center gap-3">
+              <BarChart3 size={18} className="text-[#059669]" />
+              Tactical Performance
+            </h3>
+            <PieChart size={16} className="text-slate-400" />
+          </div>
           <WinLossChart 
             data={MOCK_JOURNALS.filter(j => j.result).map(j => ({
               symbol: j.symbol || '',
@@ -178,28 +192,39 @@ export default function JournalDashboard() {
               actualRR: parseFloat(String(j.actualRR || '0')),
               date: j.createdAt,
             }))}
-            height={200}
+            height={240}
           />
         </div>
       </div>
 
-      {/* Plan Adherence + Recent Journals */}
-      <div className="grid md:grid-cols-3 gap-4">
-        {/* Plan Adherence - Pie Chart */}
-        <div className="glass rounded-2xl p-5">
-          <h3 className="text-sm font-semibold mb-4 text-center">Kỷ luật theo kế hoạch</h3>
-          <PlanAdherenceChart 
-            data={planAdherenceData}
-            size={160}
-          />
+      {/* History & Compliance */}
+      <div className="grid lg:grid-cols-12 gap-10">
+        <div className="lg:col-span-4 j-card space-y-10 bg-white">
+          <h3 className="text-xs j-heading uppercase tracking-[0.2em] text-slate-600 text-center">Protocol Compliance</h3>
+          <div className="flex justify-center">
+            <PlanAdherenceChart 
+              data={planAdherenceData}
+              size={200}
+            />
+          </div>
+          <div className="space-y-4">
+            {planAdherenceData.map((d, i) => (
+              <div key={i} className="flex items-center justify-between px-6 py-4 rounded-xl bg-slate-50 border border-slate-100 shadow-sm">
+                <span className="text-[10px] font-bold text-slate-700 uppercase tracking-widest">{d.label}</span>
+                <span className="text-xs font-bold text-slate-900">{d.count} Sessions</span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Recent Journals - Timeline View */}
-        <div className="md:col-span-2 glass rounded-2xl p-5">
-          <h3 className="text-sm font-semibold mb-4 flex items-center gap-2">
-            <History size={16} className="text-surface-400" />
-            Nhật ký gần đây
-          </h3>
+        <div className="lg:col-span-8 j-card space-y-10 bg-white">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs j-heading uppercase tracking-[0.2em] text-slate-600 flex items-center gap-3">
+              <History size={18} className="text-slate-400" />
+              Mission Timeline
+            </h3>
+            <Link href="/journal/history" className="text-[10px] font-bold text-[#059669] hover:underline uppercase tracking-widest">Full Archive</Link>
+          </div>
           <JournalTimeline 
             entries={MOCK_JOURNALS.slice(0, 5).map(j => ({
               id: j.id,
@@ -216,30 +241,44 @@ export default function JournalDashboard() {
         </div>
       </div>
 
-      {/* Quick Actions */}
-      <div className="flex flex-wrap gap-3">
-        <Link href="/journal/write" className="flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-medium transition-colors">
+      {/* Primary Actions Footer */}
+      <div className="flex flex-wrap items-center justify-center gap-6 py-12 border-t border-slate-200">
+        <Link href="/journal/write" className="j-btn-primary flex items-center gap-3">
           <PenLine size={18} />
-          Viết nhật ký
+          <span>New Journal Log</span>
         </Link>
-        <Link href="/journal/history" className="flex items-center gap-2 px-5 py-3 rounded-xl glass hover:bg-surface-800 text-white font-medium transition-colors">
+        <Link href="/journal/history" className="j-btn-outline hover:border-emerald-500 hover:text-emerald-700 flex items-center gap-3">
           <History size={18} />
-          Lịch sử
+          <span>History Archive</span>
         </Link>
-        <Link href="/journal/coach" className="flex items-center gap-2 px-5 py-3 rounded-xl glass hover:bg-surface-800 text-white font-medium transition-colors">
+        <Link href="/journal/coach" className="j-btn-outline hover:border-emerald-500 hover:text-emerald-700 flex items-center gap-3">
           <Bot size={18} />
-          AI Coach
+          <span>AI Coach Advisor</span>
         </Link>
-        <Link href="/journal/habits" className="flex items-center gap-2 px-5 py-3 rounded-xl glass hover:bg-surface-800 text-white font-medium transition-colors">
+        <Link href="/journal/habits" className="j-btn-outline hover:border-emerald-500 hover:text-emerald-700 flex items-center gap-3">
           <CalendarCheck size={18} />
-          Thói quen
+          <span>Discipline Protocols</span>
         </Link>
+      </div>
+    </main>
+  )
+}
+
+function KPICard({ label, value, unit, icon: Icon }: { label: string; value: string | number; unit?: string; icon: any }) {
+  return (
+    <div className="j-card p-6 flex flex-col justify-between bg-white">
+      <div className="flex items-center justify-between mb-4">
+        <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">{label}</span>
+        <Icon size={16} className="text-slate-400" />
+      </div>
+      <div className="flex items-end gap-2">
+        <span className="text-3xl j-heading text-slate-900">{value}</span>
+        {unit && <span className="text-[10px] font-bold text-slate-600 mb-2 uppercase tracking-widest">{unit}</span>}
       </div>
     </div>
   )
 }
 
-// Help guide component for Pilot Score calculation
 function PilotScoreGuide() {
   const [isOpen, setIsOpen] = useState(false)
 
@@ -247,65 +286,64 @@ function PilotScoreGuide() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="w-6 h-6 rounded-full bg-surface-700 hover:bg-surface-600 flex items-center justify-center text-xs text-surface-400 hover:text-white transition-colors"
-        title="Cách tính Pilot Score"
+        className="w-10 h-10 rounded-full bg-white border border-slate-200 hover:border-[#059669]/50 flex items-center justify-center text-slate-400 hover:text-[#059669] transition-all shadow-sm"
       >
-        ?
+        <Search size={16} />
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setIsOpen(false)}>
-          <div className="glass rounded-2xl p-6 max-w-md w-full max-h-[80vh] overflow-auto" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-4">
-              <h4 className="text-lg font-semibold text-emerald-400">Cách tính Pilot Score</h4>
-              <button onClick={() => setIsOpen(false)} className="text-surface-400 hover:text-white">✕</button>
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[200] flex items-center justify-center p-6 animate-in fade-in duration-300" onClick={() => setIsOpen(false)}>
+          <div className="j-card rounded-[2rem] p-10 max-w-2xl w-full max-h-[85vh] overflow-auto border-slate-100 shadow-2xl bg-white" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-10">
+              <h4 className="text-2xl j-heading text-[#059669]">Intelligence Manual</h4>
+              <button onClick={() => setIsOpen(false)} className="text-slate-400 hover:text-slate-900 text-xl">✕</button>
             </div>
             
-            <p className="text-sm text-surface-400 mb-4">
-              Pilot Score đánh giá hiệu suất trading qua 5 chiều. Điểm số được tính từ dữ liệu nhật ký và thói quen của bạn.
+            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mb-10 leading-relaxed italic opacity-80">
+              The Pilot Score is a multi-dimensional algorithmic rating derived from session data, behavioral logging, and protocol adherence.
             </p>
 
-            <div className="space-y-4">
+            <div className="grid md:grid-cols-2 gap-6">
               <ScoreDimension
                 name="Experience"
                 viName="Kinh nghiệm"
-                formula="journals × 2 + level × 5"
-                example="47 journals + Level 7 = 94 điểm"
-                source="Số nhật ký đã viết và cấp độ hiện tại"
+                formula="logs × 2 + level × 5"
+                example="47 entries + Rank 7 = 94 pts"
+                source="Cumulative mission logs and operational rank progress."
               />
               <ScoreDimension
-                name="Manage Risk"
+                name="Risk Mgmt"
                 viName="Quản lý rủi ro"
                 formula="(avg RR / 3) × 100"
-                example="RR 1.6 → (1.6/3) × 100 = 53 điểm"
-                source="Risk:Reward trung bình từ các lệnh"
+                example="RR 1.6 → (1.6/3) × 100 = 53 pts"
+                source="Average Risk-to-Reward ratio across active sessions."
               />
               <ScoreDimension
                 name="Discipline"
                 viName="Kỷ luật"
-                formula="plan adherence + streak × 2"
-                example="78% + 12 ngày × 2 = 102 → 100 điểm"
-                source="Tỷ lệ tuân thủ kế hoạch và streak"
+                formula="adherence % + streak × 2"
+                example="78% + 12 days × 2 = 100 pts"
+                source="Protocol compliance rating and streak momentum tracking."
               />
               <ScoreDimension
                 name="Patience"
                 viName="Kiên nhẫn"
                 formula="streak × 5"
-                example="12 ngày × 5 = 60 điểm"
-                source="Số ngày streak liên tiếp"
+                example="12 days × 5 = 60 pts"
+                source="Consecutive operational streak days in active journaling."
               />
               <ScoreDimension
-                name="Profit"
-                viName="Lợi nhuận"
-                formula="win rate + PnL × 2"
-                example="54% + 12.5R × 2 = 79 điểm"
-                source="Tỷ lệ thắng và tổng lợi nhuận (R)"
+                name="Efficiency"
+                viName="Hiệu suất"
+                formula="win % + PnL × 2"
+                example="54% + 12.5R × 2 = 79 pts"
+                source="Precision rating and net capital yield (R) across journals."
               />
             </div>
 
-            <div className="mt-4 pt-4 border-t border-surface-700 text-xs text-surface-500">
-              <p>• Tất cả điểm được giới hạn tối đa 100</p>
-              <p>• Pilot Score = Trung bình 5 chiều</p>
+            <div className="mt-10 pt-8 border-t border-slate-100 text-[9px] font-bold text-slate-400 uppercase tracking-widest space-y-2">
+              <p>• ALL DIMENSIONS ARE CAPPED AT 100 TACTICAL POINTS</p>
+              <p>• PILOT SCORE = ARITHMETIC MEAN OF ALL 5 VECTORS</p>
             </div>
           </div>
         </div>
@@ -322,14 +360,14 @@ function ScoreDimension({ name, viName, formula, example, source }: {
   source: string
 }) {
   return (
-    <div className="p-3 rounded-xl bg-surface-800/50">
-      <div className="flex items-center gap-2 mb-1">
-        <span className="font-semibold text-emerald-400">{name}</span>
-        <span className="text-xs text-surface-500">({viName})</span>
+    <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100">
+      <div className="flex items-center gap-3 mb-3">
+        <span className="font-bold text-[#059669] uppercase tracking-tighter text-lg italic">{name}</span>
+        <span className="text-[9px] text-slate-400 font-bold uppercase tracking-widest">({viName})</span>
       </div>
-      <div className="text-xs font-mono text-cyan-400 mb-1">{formula}</div>
-      <div className="text-xs text-surface-400 mb-1">Ví dụ: {example}</div>
-      <div className="text-[10px] text-surface-500">Nguồn: {source}</div>
+      <div className="text-[11px] font-bold text-blue-600 mb-2 font-mono tracking-wider">{formula}</div>
+      <div className="text-[10px] text-slate-400 mb-4 opacity-80">Ex: {example}</div>
+      <div className="text-[9px] text-slate-500 font-bold uppercase tracking-widest pt-3 border-t border-white/5">Source: {source}</div>
     </div>
   )
 }

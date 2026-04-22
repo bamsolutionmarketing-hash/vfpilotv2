@@ -694,11 +694,11 @@ export default function TrendRiderGame({
     : null
 
   return (
-    <div className="relative w-full h-full bg-surface-900 overflow-hidden select-none pb-20">
+    <div className="relative w-full h-full bg-surface-900 overflow-hidden select-none">
       {/* Game Canvas */}
       <svg
         width="100%"
-        height="calc(100% - 80px)"
+        height="100%"
         viewBox={`${state.cameraX} ${state.cameraY} ${VIEW_BOX_WIDTH} ${VIEW_BOX_HEIGHT}`}
         preserveAspectRatio="xMidYMid slice"
         className="absolute inset-0"
@@ -887,11 +887,11 @@ export default function TrendRiderGame({
       <div className="absolute top-2 left-2 right-2 flex justify-between items-start z-10">
         <div className="flex flex-col gap-1">
           <div className="glass px-3 py-1 rounded-lg">
-            <span className="text-xs text-surface-400">Điểm:</span>
+            <span className="text-xs text-surface-300">Điểm:</span>
             <span className="ml-1 font-bold text-amber-400">{state.score}</span>
           </div>
           <div className="glass px-3 py-1 rounded-lg border border-surface-700">
-            <span className="text-xs text-surface-400">Mô hình:</span>
+            <span className="text-xs text-surface-300">Mô hình:</span>
             <span className="ml-1 font-bold text-white">{state.passedChartCount}</span>
           </div>
         </div>
@@ -903,7 +903,7 @@ export default function TrendRiderGame({
             </div>
           )}
           <div className="glass px-3 py-1 rounded-lg border border-surface-700">
-            <span className="text-xs text-surface-400">Tốc độ: </span>
+            <span className="text-xs text-surface-300">Tốc độ: </span>
             <span className={`text-xs font-bold ${state.currentSpeed > BASE_SPEED ? 'text-red-400' : 'text-cyan-400'}`}>
               {Math.round(state.currentSpeed)}
             </span>
@@ -922,7 +922,7 @@ export default function TrendRiderGame({
               <p className="text-sm font-bold tracking-wide text-white">
                 Mô hình: {currentPatternInfo.nameVi}
               </p>
-              <p className="text-xs text-surface-400 mt-0.5">
+              <p className="text-xs text-surface-300 mt-0.5">
                 Hãy quan sát hình dáng biểu đồ để quyết định!
               </p>
             </div>
@@ -933,7 +933,7 @@ export default function TrendRiderGame({
       {/* Persistent On-screen Controls (replaces the junction popup) */}
       {state.phase === 'playing' && (
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 glass p-3 rounded-xl z-20 text-center border border-surface-700 hidden md:flex items-center gap-4">
-          <p className="text-surface-300 text-xs whitespace-nowrap">Bấm để nhảy <br/>(Tránh rớt vực ở cuối biểu đồ màu):</p>
+          <p className="text-surface-200 text-xs whitespace-nowrap">Bấm để nhảy <br/>(Tránh rớt vực ở cuối biểu đồ màu):</p>
           <div className="flex gap-2">
             <button
               onClick={handleChoiceUp}
@@ -958,7 +958,7 @@ export default function TrendRiderGame({
           <h2 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 mb-2">
             Trend Rider
           </h2>
-          <p className="text-surface-300 text-center max-w-md mb-6 text-sm leading-relaxed px-4">
+          <p className="text-surface-200 text-center max-w-md mb-6 text-sm leading-relaxed px-4">
             Trượt trên các đường nối màu trắng. <strong className="text-emerald-400">Nhảy LÊN/XUỐNG</strong> ở cuối các biểu đồ mô hình giá thực tế!
           </p>
           <div className="glass p-5 rounded-xl mb-8 text-sm text-surface-300 max-w-sm border border-surface-700 shadow-xl space-y-2">

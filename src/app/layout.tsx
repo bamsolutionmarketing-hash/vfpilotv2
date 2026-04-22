@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
-import { Outfit } from 'next/font/google'
+import { Poppins } from 'next/font/google'
 import './globals.css'
 
-const outfit = Outfit({ 
+const poppins = Poppins({ 
   subsets: ['latin'],
+  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
   display: 'swap',
 })
 
@@ -18,8 +19,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="vi" className="dark">
-      <body className={`${outfit.className} antialiased selection:bg-emerald-500/30`}>
+    <html lang="vi">
+      <body className={`${poppins.className} antialiased selection:bg-emerald-500/30`}>
         {children}
       </body>
     </html>

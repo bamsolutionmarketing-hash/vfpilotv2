@@ -625,16 +625,9 @@ export default function ShortSqueezeJumperGame({
   const handleMoveRight = () => setState(prev => ({ ...prev, velX: MOVE_SPEED }))
 
   return (
-    <div className="flex w-full h-full bg-surface-900 overflow-hidden select-none">
-      {/* Left Banner */}
-      <div className="w-28 flex-shrink-0 bg-surface-800 border-r border-surface-700 p-3 flex flex-col items-center justify-center z-20">
-        <div className="h-full w-full bg-surface-700/50 rounded-xl border-2 border-dashed border-surface-600 flex items-center justify-center">
-          <span className="text-surface-500 text-xs -rotate-90 whitespace-nowrap">🏦 Broker A</span>
-        </div>
-      </div>
-      
-      {/* Center Game Area */}
-      <div className="flex-1 relative">
+    <div className="relative w-full h-full bg-surface-900 overflow-hidden select-none">
+      {/* Game Area */}
+      <div className="w-full h-full relative">
         <svg
           width="100%"
           height="100%"
@@ -860,7 +853,7 @@ export default function ShortSqueezeJumperGame({
       {/* HUD */}
       <div className="absolute top-2 left-2 right-2 flex justify-between items-start">
         <div className="glass px-2 py-1 rounded-lg">
-          <span className="text-xs text-surface-400">Độ cao:</span>
+          <span className="text-xs text-surface-300">Độ cao:</span>
           <span className="ml-1 font-bold text-amber-400">{state.height}m</span>
           {state.squeezeStreak > 1 && (
             <span className="ml-1 text-xs text-orange-400">⚡x{state.squeezeStreak}</span>
@@ -870,7 +863,7 @@ export default function ShortSqueezeJumperGame({
         <div className="flex gap-2">
           {/* Gravity indicator */}
           <div className="glass px-2 py-1 rounded-lg">
-            <span className="text-xs text-surface-400">Trọng lực:</span>
+            <span className="text-xs text-surface-300">Trọng lực:</span>
             <span className={`ml-1 text-xs font-bold ${state.gravityMultiplier > 1.3 ? 'text-red-400' : state.gravityMultiplier > 1.1 ? 'text-amber-400' : 'text-emerald-400'}`}>
               {state.gravityMultiplier.toFixed(1)}x
             </span>
@@ -888,7 +881,7 @@ export default function ShortSqueezeJumperGame({
         </div>
         
         <div className="glass px-2 py-1 rounded-lg">
-          <span className="text-xs text-surface-400">Nhiên liệu:</span>
+          <span className="text-xs text-surface-300">Nhiên liệu:</span>
           <div className="w-16 h-2 bg-surface-700 rounded-full mt-0.5">
             <div 
               className={`h-full rounded-full transition-all ${state.fuel < 20 ? 'bg-red-500' : 'bg-emerald-500'}`}
@@ -928,18 +921,18 @@ export default function ShortSqueezeJumperGame({
           <div className="text-center space-y-3 max-w-sm px-4 py-4">
             <div className="text-4xl">🚀</div>
             <h2 className="text-lg font-bold">Short Squeeze Jumper</h2>
-            <p className="text-xs text-surface-400">
+            <p className="text-xs text-surface-200">
               Nhảy lên theo đà short covering. Tránh vùng quỹ lớn đang hấp thụ/phân phối.
             </p>
             
             <div className="glass rounded-xl p-3 space-y-2 text-left text-xs">
-              <p className="text-surface-400 font-bold">📊 Cơ chế:</p>
+              <p className="text-surface-200 font-bold">📊 Cơ chế:</p>
               <p className="text-purple-400">🐋 Accumulation - Hấp thụ, gravity tăng</p>
               <p className="text-red-400">🐋 Distribution - Phân phối, rất khó nhảy</p>
               <p className="text-amber-400">⚡ Squeeze - Boost mạnh, xóa penalty</p>
               <p className="text-emerald-400">💧 Liquidity - Nạp nhiên liệu</p>
-              <p className="text-surface-400 mt-2">⏳ Nhảy 2 lần có delay 0.75s</p>
-              <p className="text-surface-400">⚠️ Vật cản được cảnh báo trước</p>
+              <p className="text-surface-300 mt-2">⏳ Nhảy 2 lần có delay 0.75s</p>
+              <p className="text-surface-300">⚠️ Vật cản được cảnh báo trước</p>
             </div>
             
             <button
@@ -959,7 +952,7 @@ export default function ShortSqueezeJumperGame({
             <div className="text-4xl">💥</div>
             <h2 className="text-lg font-bold">Rơi xuống!</h2>
             <div className="text-2xl font-bold text-amber-400">{state.height}m</div>
-            <p className="text-xs text-surface-400">
+            <p className="text-xs text-surface-300">
               {state.height > 800 ? 'Short squeeze master! Bạn đã vượt qua cả quỹ lớn!' : 
                state.height > 400 ? 'Không tệ! Cần tránh accumulation zones tốt hơn.' : 
                'Thử lại! Tích nhiên liệu và chờ đúng thời điểm squeeze.'}
@@ -997,13 +990,6 @@ export default function ShortSqueezeJumperGame({
           </button>
         </div>
       )}
-      </div>
-      
-      {/* Right Banner */}
-      <div className="w-28 flex-shrink-0 bg-surface-800 border-l border-surface-700 p-3 flex flex-col items-center justify-center z-20">
-        <div className="h-full w-full bg-surface-700/50 rounded-xl border-2 border-dashed border-surface-600 flex items-center justify-center">
-          <span className="text-surface-500 text-xs rotate-90 whitespace-nowrap">🏦 Broker B</span>
-        </div>
       </div>
     </div>
   )

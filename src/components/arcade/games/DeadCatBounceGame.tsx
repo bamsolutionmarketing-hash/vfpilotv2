@@ -560,11 +560,11 @@ export default function DeadCatBounceGame({
   }
 
   return (
-    <div className="relative w-full h-full bg-surface-900 overflow-hidden select-none pb-20">
-      {/* Game Canvas - with bottom padding for banner */}
+    <div className="relative w-full h-full bg-surface-900 overflow-hidden select-none">
+      {/* Game Canvas */}
       <svg
         width="100%"
-        height="calc(100% - 80px)"
+        height="100%"
         viewBox={`0 50 ${VIEW_BOX_WIDTH} ${VIEW_BOX_HEIGHT}`}
         preserveAspectRatio="xMidYMid meet"
         className="absolute inset-0"
@@ -843,15 +843,15 @@ export default function DeadCatBounceGame({
               </div>
 
               <div className="border-t border-surface-700 pt-2 text-[9px] space-y-1">
-                <p className="text-surface-400 text-center">� Nhảy đúng mô hình nến để ghi điểm cao!</p>
-                <p className="text-slate-400">▪ <b>Thân to</b> (Marubozu, Engulfing) = Nhảy cao + Điểm x2</p>
+                <p className="text-surface-300 text-center">👇 Nhảy đúng mô hình nến để ghi điểm cao!</p>
+                <p className="text-slate-300">▪ <b>Thân to</b> (Marubozu, Engulfing) = Nhảy cao + Điểm x2</p>
                 <p className="text-amber-400">▪ <b>Hammer/Dragonfly</b> = Đáy tiềm năng, nhảy boost</p>
                 <p className="text-red-400">▪ <b>Shooting/Gravestone</b> = Đỉnh nguy hiểm, cẩn thận!</p>
                 <p className="text-purple-400">▪ <b>Doji</b> = Cân bằng, có thể đổi hướng</p>
               </div>
             </div>
 
-            <p className="text-xs text-surface-400">
+            <p className="text-xs text-surface-200">
               ⬅️ ➡️ Di chuyển · SPACE/↑ Nhảy<br/>
               Nhảy đúng mô hình = Combo x2 x3...
             </p>
@@ -890,12 +890,6 @@ export default function DeadCatBounceGame({
         </div>
       )}
 
-      {/* Broker Banner - Dead Cat Bounce only - z-10 below ready screen */}
-      <div className="absolute bottom-0 left-0 right-0 p-3 bg-surface-800 border-t border-surface-700 z-10">
-        <div className="h-14 bg-surface-700/50 rounded-xl flex items-center justify-center border-2 border-dashed border-surface-600">
-          <span className="text-surface-500 text-sm">🏦 Broker Banner</span>
-        </div>
-      </div>
     </div>
   )
 }
