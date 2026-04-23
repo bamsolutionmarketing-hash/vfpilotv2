@@ -123,13 +123,13 @@ export default function WriteJournalPage() {
         content = {
           symbol, direction, entry_price: entryPrice, sl_price: slPrice, tp_price: tpPrice,
           result, close_price: closePrice, actual_rr: actualRR,
-          plan_followed: planFollowed, mistake_tags: mistakeTags, went_well, would_change, lesson,
+          plan_followed: planFollowed, mistake_tags: mistakeTags, went_well: wentWell, would_change: wouldChange, lesson,
           emotion: postEmotion,
         }
         awardedAmount = XP_REWARDS.JOURNAL_POST
       } else {
         content = {
-          markets, setups, trades_vs_missed: tradesVsMissed, mood, tomorrow_focus,
+          markets, setups, trades_vs_missed: tradesVsMissed, mood, tomorrow_focus: tomorrowFocus,
         }
         awardedAmount = XP_REWARDS.JOURNAL_DAILY
       }

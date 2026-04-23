@@ -34,59 +34,59 @@ const TYPES: CandleType[] = [
 
 const CANDLE_META: Record<CandleType, { icon: string, color: string, name: string, desc: string }> = {
   doji: { 
-    icon: '十字', color: '#94a3b8', name: 'Doji',
-    desc: 'Giá mở và đóng bằng nhau. Thể hiện sự lưỡng lự của thị trường.'
+    icon: '┼', color: '#64748b', name: 'Doji',
+    desc: 'Open and close are almost equal. Shows market indecision.'
   },
   hammer: { 
-    icon: '🔨', color: '#22c55e', name: 'Hammer (Búa)',
-    desc: 'Thân nến nhỏ, râu dưới dài. Tín hiệu đảo chiều TĂNG mạnh.'
+    icon: '🔨', color: '#10b981', name: 'Hammer',
+    desc: 'Small body, long lower wick. Strong bullish reversal signal.'
   },
   shooting_star: { 
-    icon: '🌠', color: '#ef4444', name: 'Shooting Star',
-    desc: 'Thân nến nhỏ, râu trên dài. Tín hiệu đảo chiều GIẢM mạnh.'
+    icon: '🌠', color: '#f43f5e', name: 'Shooting Star',
+    desc: 'Small body, long upper wick. Strong bearish reversal signal.'
   },
   marubozu_bull: { 
-    icon: '🟩', color: '#10b981', name: 'Marubozu Tăng',
-    desc: 'Nến thân dài, không có râu. Thể hiện lực MUA cực mạnh.'
+    icon: '🟩', color: '#10b981', name: 'Bull Marubozu',
+    desc: 'Long body, no wicks. Shows extreme buying pressure.'
   },
   marubozu_bear: { 
-    icon: '🟥', color: '#dc2626', name: 'Marubozu Giảm',
-    desc: 'Nến thân dài, không có râu. Thể hiện lực BÁN cực mạnh.'
+    icon: '🟥', color: '#f43f5e', name: 'Bear Marubozu',
+    desc: 'Long body, no wicks. Shows extreme selling pressure.'
   },
   spinning_top: {
     icon: '🎡', color: '#f59e0b', name: 'Spinning Top',
-    desc: 'Thân nhỏ, râu trên dưới dài. Thị trường đang giằng co quyết liệt.'
+    desc: 'Small body, long wicks. Intense struggle between bulls and bears.'
   },
   dragonfly_doji: {
     icon: '🦋', color: '#06b6d4', name: 'Dragonfly Doji',
-    desc: 'Giá mở/đóng/cao bằng nhau. Tín hiệu đảo chiều TĂNG tiềm năng.'
+    desc: 'Open/Close/High are equal. Potential bullish reversal.'
   },
   gravestone_doji: {
     icon: '🪦', color: '#8b5cf6', name: 'Gravestone Doji',
-    desc: 'Giá mở/đóng/thấp bằng nhau. Tín hiệu đảo chiều GIẢM tiềm năng.'
+    desc: 'Open/Close/Low are equal. Potential bearish reversal.'
   },
   special_boom: { 
-    icon: '💥', color: '#f59e0b', name: 'Siêu Tăng Trưởng',
-    desc: 'Phá vỡ mọi rào cản kỹ thuật!'
+    icon: '💥', color: '#f59e0b', name: 'Market Breakout',
+    desc: 'Breaking all technical barriers!'
   }
 }
 
 const PATTERN_META: Record<string, { name: string, desc: string }> = {
   'Morning Star': {
-    name: 'Morning Star (Sao Mai)',
-    desc: 'Cụm 3 nến đảo chiều TĂNG cực mạnh tại đáy chu kỳ.'
+    name: 'Morning Star',
+    desc: '3-candle bullish reversal pattern at the bottom of a trend.'
   },
   'Evening Star': {
-    name: 'Evening Star (Sao Hôm)',
-    desc: 'Cụm 3 nến đảo chiều GIẢM cực mạnh tại đỉnh chu kỳ.'
+    name: 'Evening Star',
+    desc: '3-candle bearish reversal pattern at the top of a trend.'
   },
   'Three Soldiers': {
-    name: '3 Chàng Lính Trắng',
-    desc: '3 nến tăng liên tiếp. Xác nhận xu hướng TĂNG bền vững.'
+    name: 'Three White Soldiers',
+    desc: '3 consecutive green candles. Confirms a strong uptrend.'
   },
   'Three Crows': {
-    name: '3 Con Quạ Đen',
-    desc: '3 nến giảm liên tiếp. Xác nhận xu hướng GIẢM sâu.'
+    name: 'Three Black Crows',
+    desc: '3 consecutive red candles. Confirms a strong downtrend.'
   }
 }
 
@@ -99,7 +99,6 @@ export default function CandleMatchGame({ onScore, onComplete, isPaused }: Candl
   const [gamePhase, setGamePhase] = useState<'playing' | 'gameover'>('playing')
   const [learningLog, setLearningLog] = useState<{type?: CandleType, patternName?: string, count: number}[]>([])
 
-  // Initialize grid with unique IDs
   const initializeGrid = useCallback(() => {
     const newGrid: GridItem[][] = []
     for (let y = 0; y < GRID_SIZE; y++) {
@@ -126,11 +125,9 @@ export default function CandleMatchGame({ onScore, onComplete, isPaused }: Candl
     initializeGrid()
   }, [initializeGrid])
 
-  // Match detection (Standard Match-3 + Special 3-Candle Sequences)
   const findMatches = (currentGrid: GridItem[][]) => {
     const matches: { x: number, y: number, type: CandleType, isSequence?: boolean, seqName?: string }[] = []
     
-    // 1. Standard same-item matches (Horizontal)
     for (let y = 0; y < GRID_SIZE; y++) {
       let matchCount = 1
       for (let x = 0; x < GRID_SIZE; x++) {
@@ -147,7 +144,6 @@ export default function CandleMatchGame({ onScore, onComplete, isPaused }: Candl
       }
     }
     
-    // 2. Standard same-item matches (Vertical)
     for (let x = 0; x < GRID_SIZE; x++) {
       let matchCount = 1
       for (let y = 0; y < GRID_SIZE; y++) {
@@ -164,7 +160,6 @@ export default function CandleMatchGame({ onScore, onComplete, isPaused }: Candl
       }
     }
 
-    // 3. Special 3-Candle Sequences (Horizontal only)
     const sequences = [
       { name: 'Morning Star', types: ['marubozu_bear', 'doji', 'marubozu_bull'] },
       { name: 'Evening Star', types: ['marubozu_bull', 'doji', 'marubozu_bear'] },
@@ -188,26 +183,20 @@ export default function CandleMatchGame({ onScore, onComplete, isPaused }: Candl
     return matches
   }
 
-  // Handle board changes (cascading matches)
   const processMatches = useCallback(async (currentGrid: GridItem[][]): Promise<boolean> => {
     const matches = findMatches(currentGrid)
     if (matches.length === 0) return false
 
-    // Log individual candle types
     const matchTypes = Array.from(new Set(matches.filter(m => !m.isSequence).map(m => m.type)))
     matchTypes.forEach(type => {
       setLearningLog(prev => [{ type, count: matches.filter(m => m.type === type && !m.isSequence).length }, ...prev].slice(0, 5))
     })
 
-    // Log special sequences
     const sequences = Array.from(new Set(matches.filter(m => m.isSequence).map(m => m.seqName)))
     sequences.forEach(name => {
-      if (name) {
-        setLearningLog(prev => [{ patternName: name, count: 1 }, ...prev].slice(0, 5))
-      }
+      if (name) setLearningLog(prev => [{ patternName: name, count: 1 }, ...prev].slice(0, 5))
     })
 
-    // Calculate score
     const sequencePoints = matches.filter(m => m.isSequence).length * 30
     const normalPoints = matches.filter(m => !m.isSequence).length * 10
     const totalPoints = sequencePoints + normalPoints
@@ -215,7 +204,6 @@ export default function CandleMatchGame({ onScore, onComplete, isPaused }: Candl
     setScore(s => s + totalPoints)
     onScore(totalPoints)
 
-    // PHASE 1: MARK MATCHED (Highlight)
     const highlightedGrid = [...currentGrid.map(row => [...row])]
     matches.forEach(m => {
       if (highlightedGrid[m.y] && highlightedGrid[m.y][m.x]) {
@@ -224,10 +212,8 @@ export default function CandleMatchGame({ onScore, onComplete, isPaused }: Candl
     })
     setGrid(highlightedGrid)
 
-    // Wait for the player to see the highlight
     await new Promise(r => setTimeout(r, 600))
 
-    // PHASE 2: REMOVE AND FALL
     const fallenGrid: GridItem[][] = []
     for (let x = 0; x < GRID_SIZE; x++) {
       const column = currentGrid.map(row => row[x]).filter(item => !matches.some(m => m.x === x && m.y === item.y))
@@ -253,36 +239,28 @@ export default function CandleMatchGame({ onScore, onComplete, isPaused }: Candl
 
     setGrid(fallenGrid)
     await new Promise(r => setTimeout(r, ANIMATION_SPEED + 100))
-    
-    // Recurse to check for new matches, but we already found one, so we will return true eventually
     await processMatches(fallenGrid)
     return true 
   }, [onScore])
 
   const handleCellClick = async (x: number, y: number) => {
     if (isProcessing || isPaused || gamePhase === 'gameover') return
-
     if (!selected) {
       setSelected({ x, y })
     } else {
       const dx = Math.abs(x - selected.x)
       const dy = Math.abs(y - selected.y)
-
       if ((dx === 1 && dy === 0) || (dx === 0 && dy === 1)) {
         setIsProcessing(true)
         setMoves(m => m - 1)
-        
         const newGrid = [...grid.map(row => [...row])]
         const temp = newGrid[y][x]
         newGrid[y][x] = { ...newGrid[selected.y][selected.x], x, y }
         newGrid[selected.y][selected.x] = { ...temp, x: selected.x, y: selected.y }
-        
         setGrid(newGrid)
         setSelected(null)
         await new Promise(r => setTimeout(r, ANIMATION_SPEED))
-
         const hasMatch = await processMatches(newGrid)
-        
         if (!hasMatch) {
           const resetGrid = [...newGrid.map(row => [...row])]
           const temp2 = resetGrid[y][x]
@@ -291,9 +269,7 @@ export default function CandleMatchGame({ onScore, onComplete, isPaused }: Candl
           setGrid(resetGrid)
           await new Promise(r => setTimeout(r, ANIMATION_SPEED))
         }
-
         setIsProcessing(false)
-        
         if (moves <= 1) {
           setGamePhase('gameover')
           onComplete(score)
@@ -305,36 +281,31 @@ export default function CandleMatchGame({ onScore, onComplete, isPaused }: Candl
   }
 
   return (
-    <div className="flex flex-col items-center h-full bg-slate-950 overflow-y-auto relative font-sans text-slate-100 pb-12">
-      {/* Header Info */}
-      <div className="w-full max-w-md p-4 flex justify-between items-center z-10 sticky top-0 bg-slate-950/80 backdrop-blur-md">
-        <div className="glass px-4 py-2 rounded-xl border border-slate-800">
-          <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Lợi nhuận</p>
-          <p className="text-xl font-bold text-emerald-400 tabular-nums">${score.toLocaleString()}</p>
+    <div className="relative w-full h-full bg-[#fafafa] overflow-hidden select-none flex flex-col items-center pb-12">
+      <div className="w-full max-w-md p-6 flex justify-between items-center z-10 sticky top-0 bg-white/80 backdrop-blur-md border-b border-slate-100">
+        <div className="bg-slate-50 px-5 py-2.5 rounded-2xl border border-slate-100 shadow-sm">
+          <p className="text-[10px] uppercase tracking-widest text-slate-400 font-black">Capital</p>
+          <p className="text-xl font-black text-slate-900 tabular-nums">${score.toLocaleString()}</p>
         </div>
-        <div className="text-center">
-          <p className="text-sm font-bold text-slate-300">CANDLE MATCH</p>
-        </div>
-        <div className="glass px-4 py-2 rounded-xl border border-slate-800">
-          <p className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Lượt đi</p>
-          <p className="text-xl font-bold text-amber-400 tabular-nums">{moves}</p>
+        <div className="bg-slate-50 px-5 py-2.5 rounded-2xl border border-slate-100 shadow-sm">
+          <p className="text-[10px] uppercase tracking-widest text-slate-400 font-black">Moves</p>
+          <p className="text-xl font-black text-blue-600 tabular-nums">{moves}</p>
         </div>
       </div>
 
-      <div className="flex flex-col lg:flex-row gap-6 items-start justify-center p-4">
-        {/* Game Board */}
+      <div className="flex flex-col lg:flex-row gap-8 items-start justify-center p-6 w-full max-w-6xl">
         <div 
-          className="relative bg-slate-900/50 p-2 rounded-2xl border border-slate-800 shadow-2xl backdrop-blur-sm"
-          style={{ width: GRID_SIZE * CELL_SIZE + 16, height: GRID_SIZE * CELL_SIZE + 16 }}
+          className="relative bg-white p-3 rounded-[2.5rem] border border-slate-100 shadow-xl"
+          style={{ width: GRID_SIZE * CELL_SIZE + 24, height: GRID_SIZE * CELL_SIZE + 24 }}
         >
-          <div className="absolute inset-0 grid grid-cols-8 grid-rows-8 opacity-20 pointer-events-none">
+          <div className="absolute inset-3 grid grid-cols-8 grid-rows-8 opacity-40 pointer-events-none">
             {Array.from({ length: 64 }).map((_, i) => (
-              <div key={i} className="border-[0.5px] border-slate-700" />
+              <div key={i} className="border-[0.5px] border-slate-100" />
             ))}
           </div>
 
           {grid.map((row, y) => row.map((item, x) => {
-            const meta = CANDLE_META[item.type] || { color: '#ffffff', name: 'Unknown', desc: '' }
+            const meta = CANDLE_META[item.type] || { color: '#000000', name: 'Unknown', desc: '' }
             const isSelected = selected?.x === x && selected?.y === y
             const isMatched = item.isMatched
             
@@ -343,122 +314,93 @@ export default function CandleMatchGame({ onScore, onComplete, isPaused }: Candl
                 key={item.id}
                 onClick={() => handleCellClick(x, y)}
                 className={`absolute flex items-center justify-center cursor-pointer transition-all duration-300 
-                  ${isSelected ? 'scale-90 z-20' : 'hover:scale-105'}
+                  ${isSelected ? 'scale-90 z-20' : 'hover:scale-105 active:scale-95'}
                   ${isMatched ? 'z-30' : 'z-10'}
                 `}
                 style={{
                   width: CELL_SIZE,
                   height: CELL_SIZE,
-                  left: x * CELL_SIZE + 8,
-                  top: y * CELL_SIZE + 8,
+                  left: x * CELL_SIZE + 12,
+                  top: y * CELL_SIZE + 12,
                   transition: isProcessing ? `all ${ANIMATION_SPEED}ms cubic-bezier(0.34, 1.56, 0.64, 1)` : 'all 0.2s ease-out',
-                  opacity: isMatched ? 0.8 : 1,
-                  transform: isMatched ? 'scale(1.2)' : undefined
                 }}
               >
-                {/* Highlight Ring for Matched Items */}
-                {isMatched && (
-                  <div className="absolute inset-1 rounded-xl border-2 border-white animate-ping opacity-100 z-40" />
-                )}
-                {isMatched && (
-                  <div className="absolute inset-0 rounded-xl border-2 border-white shadow-[0_0_20px_white] z-40" />
-                )}
-
                 <div 
-                  className={`w-[85%] h-[85%] rounded-lg flex flex-col items-center justify-center relative overflow-hidden transition-all duration-300
-                    ${isSelected ? 'ring-2 ring-white ring-offset-2 ring-offset-slate-900 shadow-[0_0_15px_rgba(255,255,255,0.5)]' : 'border border-white/5 bg-slate-800/50'}
-                    ${isMatched ? 'bg-white/40 border-white shadow-[0_0_25px_white]' : ''}
+                  className={`w-[90%] h-[90%] rounded-2xl flex flex-col items-center justify-center relative transition-all duration-300
+                    ${isSelected ? 'ring-4 ring-blue-100 bg-white shadow-xl' : 'bg-slate-50 border border-slate-100'}
+                    ${isMatched ? 'bg-emerald-500 border-none scale-110 shadow-2xl shadow-emerald-500/40' : ''}
                   `}
-                  style={{
-                    boxShadow: isSelected ? `0 0 20px ${meta.color}44` : isMatched ? '0 0 40px white' : 'none'
-                  }}
                 >
-                  <div 
-                    className="text-2xl filter drop-shadow-lg"
-                    style={{ color: meta.color }}
-                  >
+                  <div className="text-2xl" style={{ color: isMatched ? 'white' : meta.color }}>
                     {item.type === 'marubozu_bull' || item.type === 'marubozu_bear' ? (
-                      <div className="flex flex-col items-center">
-                        <div className="w-4 h-10 rounded-sm" style={{ backgroundColor: meta.color }} />
-                      </div>
+                      <div className="w-5 h-10 rounded-sm" style={{ backgroundColor: isMatched ? 'white' : meta.color }} />
                     ) : item.type === 'doji' ? (
                       <div className="relative w-8 h-8 flex items-center justify-center">
-                        <div className="absolute w-6 h-[2px]" style={{ backgroundColor: meta.color }} />
-                        <div className="absolute h-6 w-[2px]" style={{ backgroundColor: meta.color }} />
+                        <div className="absolute w-6 h-[3px]" style={{ backgroundColor: isMatched ? 'white' : meta.color }} />
+                        <div className="absolute h-6 w-[3px]" style={{ backgroundColor: isMatched ? 'white' : meta.color }} />
                       </div>
                     ) : item.type === 'hammer' ? (
                       <div className="flex flex-col items-center">
-                        <div className="w-6 h-4 rounded-sm" style={{ backgroundColor: meta.color }} />
-                        <div className="w-[2px] h-6" style={{ backgroundColor: meta.color }} />
+                        <div className="w-7 h-4 rounded-sm" style={{ backgroundColor: isMatched ? 'white' : meta.color }} />
+                        <div className="w-[3px] h-6" style={{ backgroundColor: isMatched ? 'white' : meta.color }} />
                       </div>
                     ) : item.type === 'shooting_star' ? (
                       <div className="flex flex-col items-center">
-                        <div className="w-[2px] h-6" style={{ backgroundColor: meta.color }} />
-                        <div className="w-6 h-4 rounded-sm" style={{ backgroundColor: meta.color }} />
+                        <div className="w-[3px] h-6" style={{ backgroundColor: isMatched ? 'white' : meta.color }} />
+                        <div className="w-7 h-4 rounded-sm" style={{ backgroundColor: isMatched ? 'white' : meta.color }} />
                       </div>
                     ) : item.type === 'spinning_top' ? (
                       <div className="flex flex-col items-center">
-                        <div className="w-[2px] h-3" style={{ backgroundColor: meta.color }} />
-                        <div className="w-6 h-3 rounded-sm" style={{ backgroundColor: meta.color }} />
-                        <div className="w-[2px] h-3" style={{ backgroundColor: meta.color }} />
+                        <div className="w-[3px] h-3" style={{ backgroundColor: isMatched ? 'white' : meta.color }} />
+                        <div className="w-7 h-3 rounded-sm" style={{ backgroundColor: isMatched ? 'white' : meta.color }} />
+                        <div className="w-[3px] h-3" style={{ backgroundColor: isMatched ? 'white' : meta.color }} />
                       </div>
                     ) : item.type === 'dragonfly_doji' ? (
                       <div className="flex flex-col items-center">
-                        <div className="w-6 h-[2px]" style={{ backgroundColor: meta.color }} />
-                        <div className="w-[2px] h-8" style={{ backgroundColor: meta.color }} />
+                        <div className="w-7 h-[3px]" style={{ backgroundColor: isMatched ? 'white' : meta.color }} />
+                        <div className="w-[3px] h-8" style={{ backgroundColor: isMatched ? 'white' : meta.color }} />
                       </div>
                     ) : item.type === 'gravestone_doji' ? (
                       <div className="flex flex-col items-center">
-                        <div className="w-[2px] h-8" style={{ backgroundColor: meta.color }} />
-                        <div className="w-6 h-[2px]" style={{ backgroundColor: meta.color }} />
+                        <div className="w-[3px] h-8" style={{ backgroundColor: isMatched ? 'white' : meta.color }} />
+                        <div className="w-7 h-[3px]" style={{ backgroundColor: isMatched ? 'white' : meta.color }} />
                       </div>
                     ) : (
-                      <div className="w-6 h-6 rounded-full animate-ping" style={{ backgroundColor: meta.color }} />
+                      <div className="w-6 h-6 rounded-full" style={{ backgroundColor: isMatched ? 'white' : meta.color }} />
                     )}
                   </div>
-                  <div 
-                    className="absolute inset-0 opacity-10 pointer-events-none"
-                    style={{ background: `radial-gradient(circle, ${meta.color} 0%, transparent 70%)` }}
-                  />
                 </div>
               </div>
             )
           }))}
         </div>
 
-        {/* Learning Log Panel */}
-        <div className="w-full max-w-[320px] space-y-4">
-          <div className="glass p-4 rounded-2xl border border-slate-800">
-            <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              Kiến thức nến Nhật
+        <div className="w-full lg:w-80 space-y-6">
+          <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-lg">
+            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-blue-500" />
+              Market Patterns
             </h3>
             
-            <div className="space-y-3">
+            <div className="space-y-4">
               {learningLog.length === 0 ? (
-                <div className="py-8 text-center">
-                  <p className="text-xs text-slate-600 italic">Hãy tạo một chuỗi nến để xem định nghĩa kỹ thuật!</p>
+                <div className="py-10 text-center">
+                  <p className="text-[11px] text-slate-400 font-medium leading-relaxed italic">Match candles to learn technical analysis patterns.</p>
                 </div>
               ) : (
                 learningLog.map((log, i) => {
                   const isPattern = !!log.patternName
                   const meta = isPattern ? PATTERN_META[log.patternName!] : CANDLE_META[log.type!]
-                  
                   if (!meta) return null
-
                   return (
-                    <div key={i} className={`p-3 rounded-xl border animate-in slide-in-from-right duration-300 
-                      ${isPattern ? 'bg-amber-500/10 border-amber-500/50' : 'bg-slate-900/50 border-slate-800'}
+                    <div key={i} className={`p-4 rounded-2xl border transition-all duration-300 animate-in slide-in-from-right
+                      ${isPattern ? 'bg-blue-50 border-blue-100' : 'bg-slate-50 border-slate-100'}
                     `}>
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-lg" style={{ color: isPattern ? '#f59e0b' : (meta as any).color }}>
-                          {isPattern ? '✨' : '●'}
-                        </span>
-                        <span className="text-xs font-bold text-white uppercase">{meta.name}</span>
-                        {!isPattern && <span className="ml-auto text-[10px] text-slate-500">x{log.count}</span>}
-                        {isPattern && <span className="ml-auto text-[10px] text-amber-500 font-bold">COMBO!</span>}
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[10px] font-black text-slate-900 uppercase">{meta.name}</span>
+                        {isPattern && <span className="ml-auto text-[10px] text-blue-600 font-black tracking-tighter">PATTERN!</span>}
                       </div>
-                      <p className="text-[11px] text-slate-400 leading-relaxed">{meta.desc}</p>
+                      <p className="text-[11px] text-slate-500 leading-relaxed font-medium">{meta.desc}</p>
                     </div>
                   )
                 })
@@ -466,43 +408,33 @@ export default function CandleMatchGame({ onScore, onComplete, isPaused }: Candl
             </div>
           </div>
 
-          <div className="glass p-4 rounded-2xl border border-slate-800">
-            <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Combo đặc biệt</h3>
-            <ul className="text-[10px] text-slate-500 space-y-1">
-              <li>• Match-4: Xóa toàn bộ hàng/cột</li>
-              <li>• Match-5: Siêu tăng trưởng toàn bảng</li>
+          <div className="bg-slate-900 p-6 rounded-[2rem] text-white">
+            <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Expert Moves</h3>
+            <ul className="text-[11px] space-y-2 font-medium opacity-80">
+              <li className="flex gap-2"><span>⚡</span> Match 4 for a row clearance</li>
+              <li className="flex gap-2"><span>🚀</span> Match 5 for market breakout</li>
             </ul>
           </div>
         </div>
       </div>
 
-      {/* Footer Hint */}
-      <div className="mt-4 text-center max-w-xs px-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-[10px] text-slate-300 font-medium">
-          HÃY KẾT NỐI 3 CÂY NẾN CÙNG LOẠI ĐỂ HỌC TẬP!
-        </div>
-      </div>
-
-      {/* Game Over Overlay */}
       {gamePhase === 'gameover' && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center backdrop-blur-md bg-slate-950/80 animate-in fade-in duration-500">
-          <div className="text-center p-8 glass rounded-3xl border border-slate-800 max-w-sm w-full mx-4 shadow-2xl">
-            <div className="w-20 h-20 bg-amber-500/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-amber-500/30">
-              <span className="text-4xl">💰</span>
-            </div>
-            <h2 className="text-2xl font-black text-white mb-2">HẾT LƯỢT ĐI!</h2>
-            <p className="text-slate-400 text-sm mb-6">Bạn đã thu về khoản lợi nhuận cực lớn từ thị trường!</p>
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/95 backdrop-blur-md animate-in fade-in duration-500">
+          <div className="text-center p-10 bg-white rounded-[3rem] border border-slate-100 shadow-2xl max-w-sm w-full mx-6">
+            <div className="text-6xl mb-6">📉</div>
+            <h2 className="text-3xl font-black text-slate-900 tracking-tight mb-2 uppercase">Session Ended</h2>
+            <p className="text-slate-500 text-sm font-medium mb-8 leading-relaxed">Your trading session has concluded. High capital gains achieved!</p>
             
-            <div className="bg-slate-900/80 rounded-2xl p-6 mb-8 border border-slate-800">
-              <p className="text-xs text-slate-500 uppercase tracking-widest font-bold mb-1">Tổng Lợi Nhuận</p>
-              <p className="text-4xl font-black text-emerald-400">${score.toLocaleString()}</p>
+            <div className="bg-slate-50 rounded-[2rem] p-8 mb-10 border border-slate-100">
+              <p className="text-[10px] text-slate-400 uppercase tracking-widest font-black mb-1">Final Capital</p>
+              <p className="text-5xl font-black text-slate-900 font-mono">${score.toLocaleString()}</p>
             </div>
             
             <button
               onClick={initializeGrid}
-              className="w-full py-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)] active:scale-95"
+              className="w-full py-5 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-2xl transition-all shadow-xl shadow-emerald-500/20 active:scale-95 uppercase tracking-widest"
             >
-              TÁI ĐẦU TƯ (CHƠI LẠI)
+              REINVEST CAPITAL ↻
             </button>
           </div>
         </div>

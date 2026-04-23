@@ -22,12 +22,12 @@ export default function PublicLayout({
       {/* Navbar */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
+          <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 group-hover:scale-110 transition-transform">
-                <ArrowRight size={24} className="-rotate-45" />
+              <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 group-hover:scale-110 transition-transform">
+                <ArrowRight size={20} className="-rotate-45" />
               </div>
-              <span className="text-2xl font-black tracking-tighter text-slate-900">
+              <span className="text-xl font-black tracking-tighter text-slate-900">
                 VFPilot
               </span>
             </Link>
@@ -84,7 +84,7 @@ export default function PublicLayout({
         </div>
       </nav>
 
-      <main className="flex-1 pt-20">{children}</main>
+      <main className="flex-1 pt-16">{children}</main>
 
       {/* Footer */}
       <footer className="bg-white border-t border-slate-100">

@@ -12,6 +12,7 @@ import MarginSweeperGame from '@/components/arcade/games/MarginSweeperGame'
 import { generateSimulatedCandles } from '@/lib/arcade/market-engine'
 import CandleChart from '@/components/arcade/CandleChart'
 import { useState, useMemo } from 'react'
+import { useMockUser } from '@/components/dev-mode'
 
 // Simple placeholder game content for games not yet implemented
 function PlaceholderGameContent({ onScore, onComplete, isPaused }: {
@@ -69,8 +70,8 @@ export default function GameDetailPage() {
     )
   }
 
-  // Use a mock userId for now (would come from auth context)
-  const userId = 'mock-user-1'
+  const user = useMockUser()
+  const userId = user.id
 
   // Render specific game component based on slug
   const renderGameContent = (props: { onScore: (p: number) => void; onComplete: (s: number) => void; isPaused: boolean }) => {

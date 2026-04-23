@@ -1,24 +1,39 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
-import { 
-  Trophy, 
-  Zap, 
-  ChevronRight, 
-  ArrowLeft, 
-  RotateCcw, 
+import {
+  Trophy,
+  Zap,
+  ArrowLeft,
+  RotateCcw,
   LayoutGrid,
   Sparkles,
   Target,
   Flame,
-  Star
+  Star,
+  Coins,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  AlertTriangle,
 } from 'lucide-react'
 import { GameConfig, getHighScore } from '@/lib/arcade/registry'
 import { recordGameScore } from '@/lib/arcade/progression'
 import TradingHUD from './TradingHUD'
 import { triggerFeedback } from '@/lib/arcade/feedback'
+import {
+  getWallet,
+  deductBet,
+  settleGame,
+  isBankrupt,
+  formatVFC,
+  BET_CONFIG,
+  type GameDifficulty,
+  type ArcadeWallet,
+} from '@/lib/arcade/arcade-wallet'
+import BankruptScreen from './BankruptScreen'
 
 type Phase = 'splash' | 'playing' | 'results'
 
@@ -36,21 +51,63 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
   const [phase, setPhase] = useState<Phase>('splash')
   const [score, setScore] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
+  const [wallet, setWallet] = useState<ArcadeWallet | null>(null)
+  const [showBankrupt, setShowBankrupt] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const [betDeducted, setBetDeducted] = useState(false)
+  const [betError, setBetError] = useState<string | null>(null)
   const [results, setResults] = useState<{
     finalScore: number
     total: number
     xpEarned: number
     capped: boolean
     accuracy: number
+    outcome: 'win' | 'partial' | 'loss'
+    vfcLabel: string
+    newBalance: number
   } | null>(null)
 
+  const difficulty = gameConfig.difficulty as GameDifficulty
+  const betConfig = BET_CONFIG[difficulty]
   const highScore = getHighScore(userId, gameConfig.slug)
 
+  // Refresh wallet state
+  const refreshWallet = useCallback(() => {
+    setWallet(getWallet(userId))
+  }, [userId])
+
+  useEffect(() => {
+    setMounted(true)
+    refreshWallet()
+  }, [refreshWallet])
+
+  // ── Check Bankrupt ─────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (isBankrupt(userId)) {
+      setShowBankrupt(true)
+    }
+  }, [userId, wallet])
+
   const handleStart = useCallback(() => {
+    setBetError(null)
+
+    if (isBankrupt(userId)) {
+      setShowBankrupt(true)
+      return
+    }
+
+    const result = deductBet(userId, difficulty)
+    if (!result.success) {
+      setBetError(`Không đủ VFC. Cần ${betConfig.bet} VFC, hiện có ${formatVFC(result.newBalance)} VFC.`)
+      return
+    }
+
+    refreshWallet()
+    setBetDeducted(true)
     setPhase('playing')
     setScore(0)
     setIsPaused(false)
-  }, [])
+  }, [userId, difficulty, betConfig, refreshWallet])
 
   const handleScore = useCallback((points: number) => {
     setScore(prev => prev + points)
@@ -59,8 +116,12 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
   const handleComplete = useCallback((finalScore: number) => {
     const total = gameConfig.rounds * 100
     const accuracy = Math.round((finalScore / total) * 100)
-    
-    const result = recordGameScore(
+
+    // Settle the VFC bet
+    const settlement = settleGame(userId, difficulty, accuracy)
+
+    // Also record XP
+    const xpResult = recordGameScore(
       userId,
       gameConfig.slug,
       finalScore,
@@ -69,52 +130,85 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
       accuracy
     )
 
+    refreshWallet()
+
     setResults({
       finalScore,
       total,
-      xpEarned: result.xpEarned,
-      capped: result.capped,
+      xpEarned: xpResult.xpEarned,
+      capped: xpResult.capped,
       accuracy,
+      outcome: settlement.outcome,
+      vfcLabel: settlement.label,
+      newBalance: settlement.newBalance,
     })
     setPhase('results')
-    
-    triggerFeedback('perfect')
-  }, [gameConfig, userId])
+    setBetDeducted(false)
 
-  const handlePause = useCallback(() => {
-    setIsPaused(true)
-  }, [])
+    if (accuracy >= 80) triggerFeedback('perfect')
 
-  const handleResume = useCallback(() => {
-    setIsPaused(false)
-  }, [])
+    // Check bankrupt after settlement
+    if (isBankrupt(userId)) {
+      setTimeout(() => setShowBankrupt(true), 2000)
+    }
+  }, [gameConfig, userId, difficulty, refreshWallet])
+
+  const handlePause = useCallback(() => setIsPaused(true), [])
+  const handleResume = useCallback(() => setIsPaused(false), [])
 
   // ── Splash Screen ──────────────────────────────────────────────────────────
   if (phase === 'splash') {
     return (
       <div className="min-h-screen bg-[#fafafa] flex items-center justify-center p-6 relative overflow-hidden">
-        {/* Background Decor */}
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-emerald-500/5 opacity-50" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-white rounded-full blur-[100px] opacity-40" />
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-emerald-500/5" />
 
-        <motion.div 
+        {/* Bankrupt overlay */}
+        {showBankrupt && (
+          <BankruptScreen
+            userId={userId}
+            currentBalance={wallet?.balance ?? 0}
+            onConverted={(newBalance) => {
+              setWallet(prev => prev ? { ...prev, balance: newBalance } : null)
+              setShowBankrupt(false)
+            }}
+          />
+        )}
+
+        <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          className="max-w-md w-full relative z-10 space-y-10"
+          className="max-w-md w-full relative z-10 space-y-8"
         >
+          {/* Wallet Banner */}
+          <div className="flex items-center justify-between bg-slate-900 text-white px-6 py-4 rounded-2xl">
+            <div className="flex items-center gap-3">
+              <Coins size={18} className="text-yellow-400" />
+              <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">Ví VFC</div>
+            </div>
+            <div className={`text-xl font-black ${(!userId.startsWith('admin-') && wallet && wallet.balance < betConfig.bet * 2) ? 'text-red-400' : 'text-yellow-400'}`}>
+              {userId.startsWith('admin-') ? '∞ VFC' : mounted && wallet ? `${formatVFC(wallet.balance)} VFC` : '...'}
+              {!userId.startsWith('admin-') && mounted && wallet && wallet.balance < betConfig.bet * 2 && (
+                <span className="ml-2 text-[9px] font-black uppercase tracking-widest text-red-400 border border-red-400/30 px-2 py-0.5 rounded-full">
+                  Sắp hết!
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Game Header */}
           <div className="text-center space-y-6">
-            <motion.div 
+            <motion.div
               animate={{ y: [0, -10, 0] }}
-              transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
+              transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}
               className="text-8xl drop-shadow-2xl"
             >
               {gameConfig.emoji}
             </motion.div>
-            <div className="space-y-2">
-              <h1 className="text-4xl font-black text-slate-900 tracking-tight leading-none uppercase italic">
+            <div>
+              <h1 className="text-4xl font-black text-slate-900 tracking-tight uppercase italic">
                 {gameConfig.nameVi}
               </h1>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">
                 {gameConfig.name}
               </p>
             </div>
@@ -123,37 +217,70 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
             </p>
           </div>
 
-          <div className="bg-white rounded-[2.5rem] p-8 space-y-4 shadow-xl shadow-slate-200/50 border border-slate-100">
-            <StatRow label="Danh mục" value={gameConfig.category} icon={LayoutGrid} color="text-slate-400" />
-            <StatRow 
-              label="Độ khó" 
-              value={gameConfig.difficulty === 'easy' ? 'Dễ' : gameConfig.difficulty === 'medium' ? 'Trung bình' : 'Khó'} 
-              icon={Target}
-              color={gameConfig.difficulty === 'easy' ? 'text-emerald-500' : gameConfig.difficulty === 'medium' ? 'text-amber-500' : 'text-red-500'}
-            />
-            <StatRow label="XP Thưởng" value={`${gameConfig.xpRange[0]}-${gameConfig.xpRange[1]} XP`} icon={Zap} color="text-yellow-500" />
-            <StatRow label="Vòng chơi" value={`${gameConfig.rounds}`} icon={RotateCcw} color="text-blue-500" />
-            
-            {highScore && (
-              <div className="pt-4 mt-4 border-t border-slate-50 flex items-center justify-between">
-                <div className="flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  <Star size={14} className="text-amber-400" /> High Score
-                </div>
-                <div className="text-xl font-black text-amber-500">{highScore.score}<span className="text-slate-300 text-sm">/{highScore.total}</span></div>
+          {/* Bet Panel */}
+          <div className="bg-white rounded-[2.5rem] p-8 space-y-5 shadow-xl shadow-slate-200/50 border border-slate-100">
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">
+              Thông tin ván cược
+            </p>
+
+            <div className="grid grid-cols-3 gap-4 text-center">
+              <div className="p-4 rounded-2xl bg-red-50 border border-red-100">
+                <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Bet</div>
+                <div className="text-lg font-black text-red-500">-{formatVFC(betConfig.bet)}</div>
+              </div>
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Hòa (50-79%)</div>
+                <div className="text-lg font-black text-slate-500">±0</div>
+              </div>
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+                <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Win (80%+)</div>
+                <div className="text-lg font-black text-emerald-600">+{formatVFC(betConfig.winPayout - betConfig.bet)}</div>
+              </div>
+            </div>
+
+            {/* Stats row */}
+            <div className="space-y-3 pt-2 border-t border-slate-50">
+              <StatRow label="Độ khó" value={difficulty === 'easy' ? 'Dễ' : difficulty === 'medium' ? 'Trung bình' : 'Khó'} icon={Target} color={difficulty === 'easy' ? 'text-emerald-500' : difficulty === 'medium' ? 'text-amber-500' : 'text-red-500'} />
+              <StatRow label="XP Thưởng" value={`${gameConfig.xpRange[0]}-${gameConfig.xpRange[1]} XP`} icon={Zap} color="text-yellow-500" />
+              <StatRow label="Vòng chơi" value={`${gameConfig.rounds}`} icon={RotateCcw} color="text-blue-500" />
+              {highScore && (
+                <StatRow label="Best Score" value={`${highScore.score}/${highScore.total}`} icon={Star} color="text-amber-500" />
+              )}
+            </div>
+
+            {betError && (
+              <div className="flex items-center gap-3 p-4 rounded-2xl bg-red-50 border border-red-100 text-red-600 text-sm font-bold">
+                <AlertTriangle size={16} /> {betError}
               </div>
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
+          {/* Actions */}
+          <div className="space-y-4">
             <button
               onClick={handleStart}
-              className="group relative w-full py-5 bg-slate-900 text-white font-black rounded-2xl transition-all shadow-2xl shadow-slate-900/20 hover:scale-[1.02] active:scale-95 uppercase tracking-widest overflow-hidden"
+              disabled={!userId.startsWith('admin-') && (!wallet || wallet.balance < betConfig.bet)}
+              className={`group relative w-full py-5 font-black rounded-2xl transition-all shadow-xl uppercase tracking-widest overflow-hidden flex items-center justify-center gap-3 ${
+                userId.startsWith('admin-') || (wallet && wallet.balance >= betConfig.bet)
+                  ? 'bg-slate-900 text-white hover:scale-[1.02] active:scale-95 shadow-slate-900/20'
+                  : 'bg-slate-100 text-slate-300 cursor-not-allowed'
+              }`}
             >
               <div className="absolute inset-0 bg-gradient-to-r from-emerald-500 to-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity" />
-              <span className="relative z-10 flex items-center justify-center gap-3">
-                Bắt đầu nhiệm vụ <ChevronRight size={18} />
+              <span className="relative z-10 flex items-center gap-3">
+                <Coins size={18} /> {userId.startsWith('admin-') ? 'FREE Play' : `Cược ${formatVFC(betConfig.bet)} VFC`} & Bắt đầu
               </span>
             </button>
+
+            {(!userId.startsWith('admin-') && wallet && wallet.balance < betConfig.bet) && (
+              <button
+                onClick={() => setShowBankrupt(true)}
+                className="w-full py-4 rounded-2xl bg-yellow-500 text-white font-black uppercase tracking-widest text-sm flex items-center justify-center gap-2 hover:bg-yellow-600 transition-colors"
+              >
+                <Zap size={16} /> Đổi XP → VFC
+              </button>
+            )}
+
             <Link
               href="/arcade/games"
               className="flex items-center justify-center gap-2 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors"
@@ -166,11 +293,11 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
     )
   }
 
-  // ── Playing Screen ───────────────────────────────────────────────────────
+  // ── Playing Screen ─────────────────────────────────────────────────────────
   if (phase === 'playing') {
     const gamesWithoutHUD = ['dead-cat-bounce', 'short-squeeze-jumper', 'trend-rider', 'candle-match', 'margin-sweeper']
     const hideHUD = gamesWithoutHUD.includes(gameConfig.slug)
-    
+
     return (
       <div className="h-[calc(100vh-4rem)] bg-slate-900 relative overflow-hidden">
         {hideHUD ? (
@@ -179,7 +306,7 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
           <TradingHUD
             symbol={gameConfig.slug.toUpperCase()}
             timeframe="H1"
-            balance={10000 + score * 10}
+            balance={wallet?.balance ?? 0}
             score={score}
             onBuy={() => handleScore(10)}
             onSell={() => handleScore(10)}
@@ -196,95 +323,100 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
     )
   }
 
-  // ── Results Screen ───────────────────────────────────────────────────────
+  // ── Results Screen ─────────────────────────────────────────────────────────
   if (phase === 'results' && results) {
+    const OutcomeIcon = results.outcome === 'win' ? TrendingUp : results.outcome === 'loss' ? TrendingDown : Minus
+    const outcomeColor = results.outcome === 'win' ? 'text-emerald-500' : results.outcome === 'loss' ? 'text-red-500' : 'text-slate-400'
+    const outcomeBg = results.outcome === 'win' ? 'bg-emerald-50 border-emerald-100' : results.outcome === 'loss' ? 'bg-red-50 border-red-100' : 'bg-slate-50 border-slate-100'
+
     return (
       <div className="min-h-screen bg-[#fafafa] flex items-center justify-center p-6 relative overflow-hidden">
-        {/* Result Background Effects */}
-        <AnimatePresence>
-          {results.accuracy >= 80 && (
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="absolute inset-0 bg-emerald-500/5 animate-pulse"
-            />
-          )}
-        </AnimatePresence>
+        {showBankrupt && (
+          <BankruptScreen
+            userId={userId}
+            currentBalance={results.newBalance}
+            onConverted={(newBalance) => {
+              setWallet(prev => prev ? { ...prev, balance: newBalance } : null)
+              setShowBankrupt(false)
+            }}
+          />
+        )}
 
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           className="max-w-md w-full relative z-10 space-y-8 text-center"
         >
           <div className="space-y-4">
-            <motion.div 
+            <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
-              transition={{ type: "spring", damping: 12 }}
-              className="text-9xl mb-4"
+              transition={{ type: 'spring', damping: 12 }}
+              className="text-8xl"
             >
-              {results.accuracy >= 80 ? '🏆' : results.accuracy >= 50 ? '⭐' : '👍'}
+              {results.accuracy >= 80 ? '🏆' : results.accuracy >= 50 ? '⭐' : '💸'}
             </motion.div>
-            
-            <h2 className="text-4xl font-black text-slate-900 tracking-tight leading-none uppercase italic">
-              {results.accuracy >= 80 ? 'Xuất sắc!' : 
-               results.accuracy >= 50 ? 'Tốt lắm!' : 'Cố gắng hơn nhé!'}
+            <h2 className="text-4xl font-black text-slate-900 tracking-tight uppercase italic">
+              {results.accuracy >= 80 ? 'Thắng lợi!' : results.accuracy >= 50 ? 'Hòa vốn!' : 'Thua cuộc!'}
             </h2>
           </div>
 
           <div className="bg-white rounded-[3rem] p-10 space-y-8 shadow-2xl shadow-slate-200/50 border border-slate-100">
-            <div className="grid grid-cols-2 gap-8">
-              <div>
-                <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Điểm số</div>
-                <div className="text-4xl font-black text-slate-900 leading-none">
-                  {results.finalScore}<span className="text-slate-200">/</span>{results.total}
-                </div>
+            {/* VFC Outcome — Most Important */}
+            <div className={`p-6 rounded-2xl border ${outcomeBg} flex items-center justify-between`}>
+              <div className="flex items-center gap-3">
+                <OutcomeIcon size={20} className={outcomeColor} />
+                <span className={`text-sm font-black uppercase tracking-widest ${outcomeColor}`}>
+                  {results.outcome === 'win' ? 'VFC Thắng' : results.outcome === 'loss' ? 'VFC Thua' : 'Hòa vốn'}
+                </span>
               </div>
-              
+              <div className={`text-2xl font-black ${outcomeColor}`}>{results.vfcLabel}</div>
+            </div>
+
+            {/* Wallet Balance */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                <Coins size={14} className="text-yellow-500" /> Số dư ví
+              </div>
+              <div className="text-xl font-black text-slate-900">
+                {userId.startsWith('admin-') ? '∞ VFC' : `${formatVFC(results.newBalance)} VFC`}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-6 pt-4 border-t border-slate-50">
               <div>
-                <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Chính xác</div>
-                <div className={`text-4xl font-black leading-none ${
-                  results.accuracy >= 80 ? 'text-emerald-500' :
-                  results.accuracy >= 50 ? 'text-amber-500' : 'text-slate-400'
-                }`}>
+                <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Điểm số</div>
+                <div className="text-3xl font-black text-slate-900">{results.finalScore}<span className="text-slate-200 text-lg">/{results.total}</span></div>
+              </div>
+              <div>
+                <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Chính xác</div>
+                <div className={`text-3xl font-black ${results.accuracy >= 80 ? 'text-emerald-500' : results.accuracy >= 50 ? 'text-amber-500' : 'text-red-500'}`}>
                   {results.accuracy}%
                 </div>
               </div>
             </div>
 
-            <div className="pt-8 border-t border-slate-50">
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">XP nhận được</div>
-              <div className="text-5xl font-black text-emerald-500 drop-shadow-sm flex items-center justify-center gap-3">
-                <Sparkles size={32} className="text-yellow-400" />
-                +{results.xpEarned} XP
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                <Sparkles size={14} className="text-yellow-400" /> XP nhận
               </div>
-              {results.capped && (
-                <div className="mt-4 px-4 py-1.5 rounded-full bg-amber-50 text-amber-600 text-[9px] font-black uppercase tracking-widest inline-block border border-amber-100">
-                  Daily XP Limit Reached
-                </div>
-              )}
+              <div className="text-emerald-500 font-black">+{results.xpEarned} XP</div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4">
             <button
               onClick={handleStart}
-              className="w-full py-5 bg-slate-900 text-white font-black rounded-2xl transition-all shadow-xl shadow-slate-900/20 hover:scale-[1.02] active:scale-95 uppercase tracking-widest flex items-center justify-center gap-3"
+              className="w-full py-5 bg-slate-900 text-white font-black rounded-2xl hover:scale-[1.02] active:scale-95 uppercase tracking-widest flex items-center justify-center gap-3 shadow-xl shadow-slate-900/20 transition-all"
             >
-              <RotateCcw size={18} /> Chơi lại
+              <RotateCcw size={18} /> {userId.startsWith('admin-') ? 'FREE Restart' : `Cược lại (${formatVFC(betConfig.bet)} VFC)`}
             </button>
             <Link
               href="/arcade/games"
-              className="w-full py-4 bg-white border border-slate-100 text-slate-600 font-black rounded-2xl transition-all hover:bg-slate-50 flex items-center justify-center uppercase tracking-widest text-[10px]"
+              className="w-full py-4 bg-white border border-slate-100 text-slate-600 font-black rounded-2xl hover:bg-slate-50 flex items-center justify-center uppercase tracking-widest text-[10px] transition-all"
             >
-              Archive Game khác
+              Chọn game khác
             </Link>
-          </div>
-
-          <div className="pt-4">
-            <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.3em]">
-              Combat Record: {gameConfig.nameVi}
-            </p>
           </div>
         </motion.div>
       </div>
@@ -296,11 +428,12 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
 
 function StatRow({ label, value, icon: Icon, color }: { label: string; value: string; icon: any; color: string }) {
   return (
-    <div className="flex items-center justify-between group">
+    <div className="flex items-center justify-between">
       <div className="flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-400">
-        <Icon size={14} className="group-hover:scale-110 transition-transform" /> {label}
+        <Icon size={14} /> {label}
       </div>
       <div className={`text-sm font-black uppercase ${color}`}>{value}</div>
     </div>
   )
 }
+

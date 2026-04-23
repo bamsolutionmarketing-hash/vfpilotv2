@@ -37,7 +37,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#fafafa] text-slate-900 overflow-x-hidden">
       {/* Hero Section */}
-      <section className="relative pt-40 pb-32 px-6 overflow-hidden text-center">
+      <section className="relative pt-24 pb-20 px-6 overflow-hidden text-center">
         <motion.div 
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -48,7 +48,7 @@ export default function LandingPage() {
             <Sparkles size={12} className="animate-pulse" /> {dict.hero.badge}
           </div>
           
-          <h1 className="text-6xl md:text-8xl font-black tracking-tight leading-[1.1] text-slate-900">
+          <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-[1.1] text-slate-900">
             {dict.hero.title_1}<br />
             <span className="text-emerald-500">{dict.hero.title_2}</span>
           </h1>
@@ -95,10 +95,10 @@ export default function LandingPage() {
             <motion.div style={{ y: y2 }} className="absolute -bottom-24 -right-24 w-96 h-96 bg-purple-500/5 blur-[120px] rounded-full pointer-events-none" />
 
             <motion.div style={{ rotateX: rotate }} className="relative perspective-1000">
-              <div className="relative bg-white border border-slate-100 rounded-[4rem] p-4 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.1)] overflow-hidden">
-                <div className="grid md:grid-cols-2 gap-4 h-[600px] md:h-[700px]">
+              <div className="relative bg-white border border-slate-100 rounded-[2.5rem] p-4 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.1)] overflow-hidden">
+                <div className="grid md:grid-cols-2 gap-4 h-[450px] md:h-[550px]">
                   {/* Journal Side */}
-                  <div className="relative bg-slate-50/50 rounded-[3rem] p-10 overflow-hidden border border-slate-100/50 group">
+                  <div className="relative bg-slate-50/50 rounded-[2rem] p-8 overflow-hidden border border-slate-100/50 group">
                     <div className="space-y-8">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
@@ -134,7 +134,7 @@ export default function LandingPage() {
                     </motion.div>
                   </div>
                   {/* Arcade Side */}
-                  <div className="relative bg-slate-900 rounded-[3rem] p-10 overflow-hidden group">
+                  <div className="relative bg-slate-900 rounded-[2rem] p-8 overflow-hidden group">
                     <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-transparent" />
                     <div className="relative z-10 space-y-8">
                       <div className="flex items-center justify-between">
@@ -184,15 +184,26 @@ export default function LandingPage() {
 
       {/* Bento Features Section */}
       <section className="py-48 px-6 bg-white relative overflow-hidden">
+        <div className="absolute inset-0 bg-grid opacity-[0.4]" />
         <div className="max-w-6xl mx-auto space-y-24 relative z-10">
           <div className="text-center space-y-6">
             <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} className="text-xs font-black text-emerald-500 uppercase tracking-[0.4em]">{dict.features.tagline}</motion.div>
-            <h2 className="text-5xl md:text-7xl font-black text-slate-900 tracking-tight leading-[1.1]">{dict.features.title}</h2>
+            <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.1]">{dict.features.title}</h2>
             <p className="text-slate-500 max-w-xl mx-auto font-medium">{dict.features.subtitle}</p>
           </div>
 
           <div className="grid md:grid-cols-4 md:grid-rows-2 gap-8 h-[800px]">
-            <motion.div whileHover={{ scale: 1.01 }} className="md:col-span-2 md:row-span-2 bg-slate-50 rounded-[4rem] p-12 flex flex-col justify-between group relative overflow-hidden border border-slate-100 transition-all shadow-sm">
+            <motion.div 
+              whileHover={{ scale: 1.01 }} 
+              className="md:col-span-2 md:row-span-2 bg-slate-50 rounded-[2.5rem] p-10 flex flex-col justify-between group relative overflow-hidden border border-slate-100 transition-all shadow-sm"
+            >
+              {/* Background Sparkline Decoration */}
+              <div className="absolute top-1/2 left-0 right-0 h-40 opacity-[0.03] pointer-events-none group-hover:opacity-[0.06] transition-opacity">
+                <svg width="100%" height="100%" viewBox="0 0 400 100" preserveAspectRatio="none">
+                  <path d="M0,80 Q50,20 100,50 T200,30 T300,70 T400,10" fill="none" stroke="currentColor" strokeWidth="2" />
+                </svg>
+              </div>
+              
               <div className="space-y-8 relative z-10">
                 <div className="w-20 h-20 rounded-[2rem] bg-white flex items-center justify-center text-emerald-500 shadow-xl shadow-emerald-500/5">
                   <BookOpen size={40} />
@@ -211,7 +222,16 @@ export default function LandingPage() {
               </div>
             </motion.div>
 
-            <motion.div whileHover={{ scale: 1.02 }} className="md:col-span-2 bg-emerald-500 rounded-[3rem] p-12 flex items-center justify-between group relative overflow-hidden shadow-2xl shadow-emerald-500/20">
+            <motion.div 
+              whileHover={{ scale: 1.02 }} 
+              className="md:col-span-2 bg-emerald-500 rounded-[2rem] p-10 flex items-center justify-between group relative overflow-hidden shadow-2xl shadow-emerald-500/20"
+            >
+              {/* Decorative Mesh */}
+              <div className="absolute inset-0 opacity-20 pointer-events-none">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-white/20 blur-[60px] rounded-full" />
+                <div className="absolute bottom-0 left-0 w-32 h-32 bg-emerald-300/30 blur-[40px] rounded-full" />
+              </div>
+
               <div className="relative z-10 space-y-4 max-w-sm text-white">
                 <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-xl flex items-center justify-center"><Brain size={28} /></div>
                 <h3 className="text-3xl font-black">{dict.features.ai.title}</h3>
@@ -220,15 +240,45 @@ export default function LandingPage() {
             </motion.div>
 
             {[
-              { title: dict.features.arcade.title, icon: Gamepad2, color: 'purple', text: dict.features.arcade.desc },
-              { title: dict.features.risk.title, icon: ShieldCheck, color: 'amber', text: dict.features.risk.desc },
+              { 
+                title: dict.features.arcade.title, 
+                icon: Gamepad2, 
+                color: 'purple', 
+                text: dict.features.arcade.desc,
+                decoration: (
+                  <div className="absolute bottom-4 right-4 left-4 space-y-2 opacity-40 group-hover:opacity-80 transition-opacity">
+                    <div className="flex justify-between items-center text-[8px] font-black uppercase tracking-widest text-purple-600">
+                      <span>32 Games Active</span>
+                      <span>Level 12</span>
+                    </div>
+                    <div className="h-1 bg-purple-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-purple-500 w-[70%]" />
+                    </div>
+                  </div>
+                )
+              },
+              { 
+                title: dict.features.risk.title, 
+                icon: ShieldCheck, 
+                color: 'amber', 
+                text: dict.features.risk.desc,
+                decoration: (
+                  <div className="absolute -bottom-2 -right-2 w-32 h-20 opacity-10 group-hover:opacity-20 transition-opacity pointer-events-none">
+                    <svg width="100%" height="100%" viewBox="0 0 100 40">
+                      <path d="M0,35 L20,30 L40,32 L60,10 L80,15 L100,5" fill="none" stroke="currentColor" strokeWidth="4" className="text-amber-600" />
+                    </svg>
+                  </div>
+                )
+              },
             ].map((item, i) => (
-              <motion.div key={i} whileHover={{ y: -10 }} className="bg-white border border-slate-100 rounded-[3rem] p-10 flex flex-col justify-between group hover:shadow-xl transition-all">
-                <div className={`w-14 h-14 rounded-2xl bg-${item.color}-50 flex items-center justify-center text-${item.color}-500 mb-6`}><item.icon size={28} /></div>
-                <div className="space-y-2">
+              <motion.div key={i} whileHover={{ y: -10 }} className="bg-white border border-slate-100 rounded-[2rem] p-8 flex flex-col justify-between group hover:shadow-xl transition-all relative overflow-hidden">
+                <div className="absolute -top-4 -right-4 w-24 h-24 bg-slate-50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className={`w-14 h-14 rounded-2xl bg-${item.color}-50 flex items-center justify-center text-${item.color}-500 mb-6 relative z-10`}><item.icon size={28} /></div>
+                <div className="space-y-2 relative z-10 mb-12">
                   <h3 className="text-2xl font-black text-slate-900">{item.title}</h3>
                   <p className="text-slate-500 text-xs font-medium leading-relaxed">{item.text}</p>
                 </div>
+                {item.decoration}
               </motion.div>
             ))}
           </div>
@@ -247,17 +297,17 @@ export default function LandingPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50/50">
-                  <th className="p-10 text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">{dict.comparison.feature} Protocol</th>
-                  <th className="p-10 text-[10px] font-black uppercase tracking-[0.4em] text-emerald-600 bg-emerald-500/5 text-center">{dict.comparison.vfpilot}</th>
-                  <th className="p-10 text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 text-center">{dict.comparison.others}</th>
+                  <th className="p-6 text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">{dict.comparison.feature} Protocol</th>
+                  <th className="p-6 text-[10px] font-black uppercase tracking-[0.4em] text-emerald-600 bg-emerald-500/5 text-center">{dict.comparison.vfpilot}</th>
+                  <th className="p-6 text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 text-center">{dict.comparison.others}</th>
                 </tr>
               </thead>
               <tbody className="text-sm font-bold text-slate-600">
                 {dict.comparison.rows.map((row, i) => (
                   <tr key={i} className="border-b border-slate-50 hover:bg-slate-50/30 transition-colors">
-                    <td className="p-10 text-slate-900 font-black">{row.name}</td>
-                    <td className="p-10 bg-emerald-500/5 text-center"><div className="flex justify-center"><Check className="text-emerald-500" size={20} strokeWidth={4} /></div></td>
-                    <td className="p-10 text-center text-slate-300">{typeof row.o === 'string' ? row.o : <Minus size={20} className="mx-auto" />}</td>
+                    <td className="p-6 text-slate-900 font-black">{row.name}</td>
+                    <td className="p-6 bg-emerald-500/5 text-center"><div className="flex justify-center"><Check className="text-emerald-500" size={20} strokeWidth={4} /></div></td>
+                    <td className="p-6 text-center text-slate-300">{typeof row.o === 'string' ? row.o : <Minus size={20} className="mx-auto" />}</td>
                   </tr>
                 ))}
               </tbody>

@@ -23,7 +23,7 @@ type PatternType =
   | 'inverse_cup_and_handle'
   | 'bullish_rectangle'
   | 'bearish_rectangle'
-  | 'connector' // Thêm loại mới
+  | 'connector'
 
 interface Point2D {
   x: number // 0 to 1
@@ -32,70 +32,63 @@ interface Point2D {
 
 const PATTERN_INFO: Record<PatternType, {
   name: string
-  nameVi: string
   direction: 'up' | 'down' | 'none'
   desc: string
   color: string
   points: Point2D[]
 }> = {
   connector: {
-    name: 'Connector',
-    nameVi: 'Thị trường đi ngang',
+    name: 'Consolidation',
     direction: 'none',
-    desc: 'Đoạn nghỉ',
-    color: '#cbd5e1',
+    desc: 'Market is sideways',
+    color: '#94a3b8',
     points: [
       { x: 0, y: 0 }, { x: 0.25, y: -0.15 }, { x: 0.5, y: 0.1 }, { x: 0.75, y: -0.05 }, { x: 1, y: 0 }
     ]
   },
   head_and_shoulders: {
-    name: 'Head and Shoulders',
-    nameVi: 'Vai Đầu Vai',
+    name: 'Head & Shoulders',
     direction: 'down',
-    desc: 'Đảo chiều giảm - Breakout XUỐNG',
-    color: '#ef4444',
+    desc: 'Bearish Reversal - Break DOWN',
+    color: '#f43f5e',
     points: [
       { x: 0, y: 0 }, { x: 0.15, y: -0.6 }, { x: 0.3, y: 0 }, { x: 0.5, y: -1.2 },
       { x: 0.7, y: 0 }, { x: 0.85, y: -0.6 }, { x: 1, y: 0 }
     ]
   },
   inverse_head_and_shoulders: {
-    name: 'Inverse Head and Shoulders',
-    nameVi: 'Vai Đầu Vai Ngược',
+    name: 'Inv Head & Shoulders',
     direction: 'up',
-    desc: 'Đảo chiều tăng - Breakout LÊN',
-    color: '#22c55e',
+    desc: 'Bullish Reversal - Break UP',
+    color: '#10b981',
     points: [
       { x: 0, y: 0 }, { x: 0.15, y: 0.6 }, { x: 0.3, y: 0 }, { x: 0.5, y: 1.2 },
       { x: 0.7, y: 0 }, { x: 0.85, y: 0.6 }, { x: 1, y: 0 }
     ]
   },
   double_top: {
-    name: 'Double Top',
-    nameVi: 'Hai Đỉnh (M)',
+    name: 'Double Top (M)',
     direction: 'down',
-    desc: 'Đảo chiều giảm - Breakout XUỐNG',
-    color: '#ef4444',
+    desc: 'Bearish Reversal - Break DOWN',
+    color: '#f43f5e',
     points: [
       { x: 0, y: 0 }, { x: 0.25, y: -1 }, { x: 0.5, y: 0 }, { x: 0.75, y: -1 }, { x: 1, y: 0 }
     ]
   },
   double_bottom: {
-    name: 'Double Bottom',
-    nameVi: 'Hai Đáy (W)',
+    name: 'Double Bottom (W)',
     direction: 'up',
-    desc: 'Đảo chiều tăng - Breakout LÊN',
-    color: '#22c55e',
+    desc: 'Bullish Reversal - Break UP',
+    color: '#10b981',
     points: [
       { x: 0, y: 0 }, { x: 0.25, y: 1 }, { x: 0.5, y: 0 }, { x: 0.75, y: 1 }, { x: 1, y: 0 }
     ]
   },
   triple_top: {
     name: 'Triple Top',
-    nameVi: 'Ba Đỉnh',
     direction: 'down',
-    desc: 'Đảo chiều giảm - Breakout XUỐNG',
-    color: '#ef4444',
+    desc: 'Bearish Reversal - Break DOWN',
+    color: '#f43f5e',
     points: [
       { x: 0, y: 0 }, { x: 0.15, y: -1 }, { x: 0.3, y: 0 }, { x: 0.5, y: -1 },
       { x: 0.7, y: 0 }, { x: 0.85, y: -1 }, { x: 1, y: 0 }
@@ -103,10 +96,9 @@ const PATTERN_INFO: Record<PatternType, {
   },
   triple_bottom: {
     name: 'Triple Bottom',
-    nameVi: 'Ba Đáy',
     direction: 'up',
-    desc: 'Đảo chiều tăng - Breakout LÊN',
-    color: '#22c55e',
+    desc: 'Bullish Reversal - Break UP',
+    color: '#10b981',
     points: [
       { x: 0, y: 0 }, { x: 0.15, y: 1 }, { x: 0.3, y: 0 }, { x: 0.5, y: 1 },
       { x: 0.7, y: 0 }, { x: 0.85, y: 1 }, { x: 1, y: 0 }
@@ -114,10 +106,9 @@ const PATTERN_INFO: Record<PatternType, {
   },
   ascending_triangle: {
     name: 'Ascending Triangle',
-    nameVi: 'Tam Giác',
     direction: 'up',
-    desc: 'Tích lũy tăng - Breakout LÊN',
-    color: '#22c55e',
+    desc: 'Bullish Accumulation - Break UP',
+    color: '#10b981',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: -1.2 }, { x: 0.4, y: -0.4 },
       { x: 0.6, y: -1.2 }, { x: 0.8, y: -0.6 }, { x: 1, y: -1.2 }
@@ -125,32 +116,29 @@ const PATTERN_INFO: Record<PatternType, {
   },
   descending_triangle: {
     name: 'Descending Triangle',
-    nameVi: 'Tam Giác',
     direction: 'down',
-    desc: 'Tích lũy giảm - Breakout XUỐNG',
-    color: '#ef4444',
+    desc: 'Bearish Accumulation - Break DOWN',
+    color: '#f43f5e',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: 1.2 }, { x: 0.4, y: 0.4 },
       { x: 0.6, y: 1.2 }, { x: 0.8, y: 0.6 }, { x: 1, y: 1.2 }
     ]
   },
   bullish_symmetrical_triangle: {
-    name: 'Bullish Symmetrical Triangle',
-    nameVi: 'Tam Giác Cân',
+    name: 'Bullish Triangle',
     direction: 'up',
-    desc: 'Tiếp diễn tăng - Breakout LÊN',
-    color: '#22c55e',
+    desc: 'Bullish Continuation - Break UP',
+    color: '#10b981',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: -1.2 }, { x: 0.4, y: -0.2 },
       { x: 0.6, y: -0.8 }, { x: 0.8, y: -0.4 }, { x: 1, y: -0.6 }
     ]
   },
   bearish_symmetrical_triangle: {
-    name: 'Bearish Symmetrical Triangle',
-    nameVi: 'Tam Giác Cân',
+    name: 'Bearish Triangle',
     direction: 'down',
-    desc: 'Tiếp diễn giảm - Breakout XUỐNG',
-    color: '#ef4444',
+    desc: 'Bearish Continuation - Break DOWN',
+    color: '#f43f5e',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: 1.2 }, { x: 0.4, y: 0.2 },
       { x: 0.6, y: 0.8 }, { x: 0.8, y: 0.4 }, { x: 1, y: 0.6 }
@@ -158,10 +146,9 @@ const PATTERN_INFO: Record<PatternType, {
   },
   bull_flag: {
     name: 'Bull Flag',
-    nameVi: 'Cờ',
     direction: 'up',
-    desc: 'Tiếp diễn tăng - Breakout LÊN',
-    color: '#22c55e',
+    desc: 'Bullish Continuation - Break UP',
+    color: '#10b981',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: -1.2 }, { x: 0.4, y: -0.8 },
       { x: 0.6, y: -1.1 }, { x: 0.8, y: -0.7 }, { x: 1, y: -1 }
@@ -169,10 +156,9 @@ const PATTERN_INFO: Record<PatternType, {
   },
   bear_flag: {
     name: 'Bear Flag',
-    nameVi: 'Cờ',
     direction: 'down',
-    desc: 'Tiếp diễn giảm - Breakout XUỐNG',
-    color: '#ef4444',
+    desc: 'Bearish Continuation - Break DOWN',
+    color: '#f43f5e',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: 1.2 }, { x: 0.4, y: 0.8 },
       { x: 0.6, y: 1.1 }, { x: 0.8, y: 0.7 }, { x: 1, y: 1 }
@@ -180,10 +166,9 @@ const PATTERN_INFO: Record<PatternType, {
   },
   bullish_pennant: {
     name: 'Bullish Pennant',
-    nameVi: 'Cờ Đuôi Nheo',
     direction: 'up',
-    desc: 'Tiếp diễn tăng - Breakout LÊN',
-    color: '#22c55e',
+    desc: 'Bullish Continuation - Break UP',
+    color: '#10b981',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: -1.2 }, { x: 0.4, y: -0.6 },
       { x: 0.6, y: -1.0 }, { x: 0.8, y: -0.7 }, { x: 1, y: -0.9 }
@@ -191,10 +176,9 @@ const PATTERN_INFO: Record<PatternType, {
   },
   bearish_pennant: {
     name: 'Bearish Pennant',
-    nameVi: 'Cờ Đuôi Nheo',
     direction: 'down',
-    desc: 'Tiếp diễn giảm - Breakout XUỐNG',
-    color: '#ef4444',
+    desc: 'Bearish Continuation - Break DOWN',
+    color: '#f43f5e',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: 1.2 }, { x: 0.4, y: 0.6 },
       { x: 0.6, y: 1.0 }, { x: 0.8, y: 0.7 }, { x: 1, y: 0.9 }
@@ -202,10 +186,9 @@ const PATTERN_INFO: Record<PatternType, {
   },
   falling_wedge: {
     name: 'Falling Wedge',
-    nameVi: 'Nêm',
     direction: 'up',
-    desc: 'Đảo chiều/Tiếp diễn tăng - Breakout LÊN',
-    color: '#22c55e',
+    desc: 'Bullish Breakout Potential - Break UP',
+    color: '#10b981',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: 1.0 }, { x: 0.4, y: 0.5 },
       { x: 0.6, y: 1.2 }, { x: 0.8, y: 0.8 }, { x: 1, y: 1.3 }
@@ -213,32 +196,29 @@ const PATTERN_INFO: Record<PatternType, {
   },
   rising_wedge: {
     name: 'Rising Wedge',
-    nameVi: 'Nêm',
     direction: 'down',
-    desc: 'Đảo chiều/Tiếp diễn giảm - Breakout XUỐNG',
-    color: '#ef4444',
+    desc: 'Bearish Breakout Potential - Break DOWN',
+    color: '#f43f5e',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: -1.0 }, { x: 0.4, y: -0.5 },
       { x: 0.6, y: -1.2 }, { x: 0.8, y: -0.8 }, { x: 1, y: -1.3 }
     ]
   },
   cup_and_handle: {
-    name: 'Cup and Handle',
-    nameVi: 'Cốc Tay Cầm',
+    name: 'Cup & Handle',
     direction: 'up',
-    desc: 'Tiếp diễn tăng - Breakout LÊN',
-    color: '#22c55e',
+    desc: 'Bullish Continuation - Break UP',
+    color: '#10b981',
     points: [
       { x: 0, y: 0 }, { x: 0.15, y: 0.8 }, { x: 0.3, y: 1.5 }, { x: 0.5, y: 1.8 },
       { x: 0.7, y: 1.5 }, { x: 0.85, y: 0.5 }, { x: 0.95, y: 0.8 }, { x: 1, y: 0.6 }
     ]
   },
   inverse_cup_and_handle: {
-    name: 'Inverse Cup and Handle',
-    nameVi: 'Cốc Tay Cầm Ngược',
+    name: 'Inv Cup & Handle',
     direction: 'down',
-    desc: 'Tiếp diễn giảm - Breakout XUỐNG',
-    color: '#ef4444',
+    desc: 'Bearish Continuation - Break DOWN',
+    color: '#f43f5e',
     points: [
       { x: 0, y: 0 }, { x: 0.15, y: -0.8 }, { x: 0.3, y: -1.5 }, { x: 0.5, y: -1.8 },
       { x: 0.7, y: -1.5 }, { x: 0.85, y: -0.5 }, { x: 0.95, y: -0.8 }, { x: 1, y: -0.6 }
@@ -246,10 +226,9 @@ const PATTERN_INFO: Record<PatternType, {
   },
   bullish_rectangle: {
     name: 'Bullish Rectangle',
-    nameVi: 'Chữ Nhật',
     direction: 'up',
-    desc: 'Tích lũy chữ nhật - Breakout LÊN',
-    color: '#22c55e',
+    desc: 'Bullish Consolidation - Break UP',
+    color: '#10b981',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: -1.2 }, { x: 0.4, y: -0.2 },
       { x: 0.6, y: -1.2 }, { x: 0.8, y: -0.2 }, { x: 1, y: -1.2 }
@@ -257,10 +236,9 @@ const PATTERN_INFO: Record<PatternType, {
   },
   bearish_rectangle: {
     name: 'Bearish Rectangle',
-    nameVi: 'Chữ Nhật',
     direction: 'down',
-    desc: 'Tích lũy chữ nhật - Breakout XUỐNG',
-    color: '#ef4444',
+    desc: 'Bearish Consolidation - Break DOWN',
+    color: '#f43f5e',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: 1.2 }, { x: 0.4, y: 0.2 },
       { x: 0.6, y: 1.2 }, { x: 0.8, y: 0.2 }, { x: 1, y: 1.2 }
@@ -282,6 +260,7 @@ interface GameState {
   riderY: number
   velY: number
   score: number
+  targetScore: number
   cameraX: number
   cameraY: number
   currentPattern: PatternType | null
@@ -298,7 +277,7 @@ interface PatternSegment {
   width: number
   type: 'chart' | 'connector'
   pattern: PatternType
-  color: string // New field for random color
+  color: string
   correctDirection: 'up' | 'down' | 'none'
   junctionX: number
   junctionY: number
@@ -341,6 +320,7 @@ export default function TrendRiderGame({
     riderY: 250,
     velY: 0,
     score: 0,
+    targetScore: 10,
     cameraX: 0,
     cameraY: 0,
     currentPattern: null,
@@ -358,15 +338,12 @@ export default function TrendRiderGame({
   const lastTimeRef = useRef(0)
   const keys = useRef<Record<string, boolean>>({})
 
-  // Generate pattern segment
   const generateSegment = useCallback((startX: number, startY: number, type: 'chart' | 'connector'): PatternSegment => {
     segmentCounter++
     
     let pattern: PatternType
     if (type === 'chart') {
-      pattern = segmentCounter <= 2 // Ensure first chart is predictable
-        ? 'double_bottom' 
-        : PATTERNS[Math.floor(Math.random() * PATTERNS.length)]
+      pattern = PATTERNS[Math.floor(Math.random() * PATTERNS.length)]
     } else {
       pattern = 'connector'
     }
@@ -375,7 +352,6 @@ export default function TrendRiderGame({
     const segmentWidth = type === 'chart' ? SEGMENT_WIDTH : CONNECTOR_WIDTH
     const amplitude = type === 'chart' ? 120 : 60
     
-    // Normalize and scale points
     const absolutePoints = info.points.map(p => ({
       x: startX + p.x * segmentWidth,
       y: startY + p.y * amplitude
@@ -384,10 +360,9 @@ export default function TrendRiderGame({
     const junctionX = absolutePoints[absolutePoints.length - 1].x
     const junctionY = absolutePoints[absolutePoints.length - 1].y
     
-    // Random deceptive colors
-    const deceptiveColors = ['#22c55e', '#ef4444', '#06b6d4', '#f59e0b', '#8b5cf6', '#ec4899']
+    const themeColors = ['#10b981', '#f43f5e', '#3b82f6', '#f59e0b', '#8b5cf6', '#475569']
     const randomColor = type === 'chart' 
-      ? deceptiveColors[Math.floor(Math.random() * deceptiveColors.length)]
+      ? themeColors[Math.floor(Math.random() * themeColors.length)]
       : '#cbd5e1'
     
     return {
@@ -406,7 +381,6 @@ export default function TrendRiderGame({
     }
   }, [])
 
-  // Initialize game world
   const initGameWorld = useCallback(() => {
     const initialSegments: PatternSegment[] = []
     let x = 50
@@ -442,7 +416,6 @@ export default function TrendRiderGame({
     segmentCounter = 0
   }, [generateSegment])
 
-  // Start game
   const startGame = useCallback(() => {
     initGameWorld()
     setState(prev => ({
@@ -452,6 +425,7 @@ export default function TrendRiderGame({
       riderY: 250,
       velY: 0,
       score: 0,
+      targetScore: 10,
       cameraX: -250,
       cameraY: 0,
       currentPattern: null,
@@ -464,18 +438,14 @@ export default function TrendRiderGame({
     lastTimeRef.current = 0
   }, [initGameWorld])
 
-  // Handle choice at junction
   const makeChoice = useCallback((choice: 'up' | 'down') => {
     if (!junction) return
     
     const currentSeg = segments.find(s => s.junctionX === junction.x && !s.predicted && s.type === 'chart')
     if (!currentSeg) return
     
-    // Prevent predicting too early (e.g. while still on the previous connector)
     const distToJunction = currentSeg.junctionX - state.riderX
-    if (distToJunction > 300 || distToJunction < -50) {
-      return // Too far to make a choice
-    }
+    if (distToJunction > 400 || distToJunction < -100) return
     
     const correctDir = currentSeg.correctDirection
     const isCorrect = correctDir === choice
@@ -484,35 +454,36 @@ export default function TrendRiderGame({
     setState(prev => {
       const nextPassedCount = prev.passedChartCount + 1
       let newSpeed = prev.currentSpeed
-      if (nextPassedCount > 0 && nextPassedCount % 10 === 0) {
-        newSpeed *= 2
-      }
+      if (nextPassedCount > 0 && nextPassedCount % 10 === 0) newSpeed *= 1.5
       
       return {
         ...prev,
         score: prev.score + points,
         passedChartCount: nextPassedCount,
-        currentSpeed: isCorrect ? Math.max(BASE_SPEED, newSpeed - 40) : newSpeed + 40,
+        currentSpeed: isCorrect ? Math.max(BASE_SPEED, newSpeed - 20) : newSpeed + 30,
         lastChoice: choice,
         streak: isCorrect ? prev.streak + 1 : 0,
-        velY: choice === 'up' ? -JUMP_FORCE : JUMP_FORCE
+        velY: choice === 'up' ? -JUMP_FORCE : JUMP_FORCE,
+        phase: nextPassedCount >= prev.targetScore ? 'over' : 'playing'
       }
     })
     
+    if (state.passedChartCount + 1 >= state.targetScore) {
+      setTimeout(() => onComplete(state.score + points), 1000)
+    }
+    
     onScore(points)
     
-    // Mark segment as predicted
     setSegments(prev => prev.map(s => 
       s.id === currentSeg.id ? { ...s, predicted: true } : s
     ))
     
     setShowFeedback({ 
       type: isCorrect ? 'correct' : 'wrong', 
-      text: isCorrect ? `Chính xác! +${points}` : `Sai hướng! TĂNG TỐC!` 
+      text: isCorrect ? `Correct! +${points}` : `Wrong Direction! ACCELERATING!` 
     })
     setTimeout(() => setShowFeedback(null), 1500)
     
-    // Move to next chart junction
     const nextChart = segments.find(s => s.id > currentSeg.id && s.type === 'chart')
     if (nextChart) {
       setJunction({
@@ -525,11 +496,9 @@ export default function TrendRiderGame({
     }
   }, [state.streak, state.riderX, junction, segments, onScore])
 
-  // Input handling
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       keys.current[e.key] = true
-      
       if (e.code === 'ArrowUp' || e.key === 'w') {
         e.preventDefault()
         if (state.phase === 'ready') startGame()
@@ -539,11 +508,7 @@ export default function TrendRiderGame({
         if (state.phase === 'playing') makeChoice('down')
       }
     }
-    
-    const handleKeyUp = (e: KeyboardEvent) => {
-      keys.current[e.key] = false
-    }
-    
+    const handleKeyUp = (e: KeyboardEvent) => { keys.current[e.key] = false }
     window.addEventListener('keydown', handleKeyDown)
     window.addEventListener('keyup', handleKeyUp)
     return () => {
@@ -552,50 +517,29 @@ export default function TrendRiderGame({
     }
   }, [state.phase, startGame, makeChoice])
 
-  // Game loop
   useEffect(() => {
     if (state.phase !== 'playing' || isPaused) return
-    
     const gameLoop = (timestamp: number) => {
       const dt = Math.min((timestamp - lastTimeRef.current) / 1000, 0.05)
       lastTimeRef.current = timestamp
       
       setState(prev => {
         let { riderX, riderY, velY, cameraX, cameraY, currentSpeed } = prev
-        
-        // Passive speed increase over time (difficulty ramp)
-        currentSpeed += 5 * dt 
-        
+        currentSpeed += 3 * dt 
         let moveX = currentSpeed * dt
-        
-        // Find current unpredicted CHART segment
         const activeUnpredicted = segments.find(s => !s.predicted && s.type === 'chart')
-        
-        // Check if player failed to make a choice before falling off the junction cliff
-        if (activeUnpredicted && riderX > activeUnpredicted.junctionX) {
+        if (activeUnpredicted && riderX > activeUnpredicted.junctionX + 50) {
+          setTimeout(() => onComplete(prev.score), 500)
           return { ...prev, phase: 'over' }
         }
-        
-        // Find the segment the rider is currently sliding on
-        const currentSeg = segments.find(s => 
-          riderX >= s.x && riderX <= (s.type === 'chart' ? s.junctionX + 5 : s.junctionX)
-        )
-        
+        const currentSeg = segments.find(s => riderX >= s.x && riderX <= (s.type === 'chart' ? s.junctionX + 5 : s.junctionX))
         riderX += moveX
-        
-        // Handle Y movement
         if (velY !== 0) {
-          // Mid-air (jumping)
           riderY += velY * dt
-          velY *= 0.95 // reduced damping for loftier jump
-          
-          // Snap to the next path if we've crossed the gap
+          velY *= 0.96
           const nextSeg = segments.find(s => riderX >= s.x)
-          if (nextSeg && Math.abs(velY) < 50) {
-            velY = 0 // Stop jump
-          }
+          if (nextSeg && Math.abs(velY) < 40) velY = 0
         } else if (currentSeg) {
-          // Surfing the path
           const pts = currentSeg.points
           for (let i = 0; i < pts.length - 1; i++) {
             if (riderX >= pts[i].x && riderX <= pts[i+1].x + 0.1) {
@@ -606,96 +550,39 @@ export default function TrendRiderGame({
             }
           }
         }
-        
-        // Camera follow both X and Y
-        // We want the rider at X = 500px from left
         cameraX = riderX - 500
         cameraY = riderY - VIEW_BOX_HEIGHT / 2
-        
-        return {
-          ...prev,
-          riderX,
-          riderY,
-          velY,
-          cameraX,
-          cameraY,
-          currentPattern: currentSeg?.pattern || null
-        }
+        return { ...prev, riderX, riderY, velY, cameraX, cameraY, currentPattern: currentSeg?.pattern || null }
       })
-      
-      // Generate new segments dynamically
+
       setSegments(prevSegs => {
         const lastSeg = prevSegs[prevSegs.length - 1]
-        
-        // Check using absolute camera bounds to trigger generation
         if (lastSeg && lastSeg.junctionX < state.cameraX + VIEW_BOX_WIDTH + 1000) {
           const nextType = lastSeg.type === 'chart' ? 'connector' : 'chart'
-          let nextX: number
-          let nextY: number
-          
-          if (lastSeg.type === 'chart') {
-            nextX = lastSeg.junctionX + GAP_X
-            nextY = lastSeg.junctionY + (lastSeg.correctDirection === 'up' ? -JUMP_Y : JUMP_Y)
-          } else {
-            nextX = lastSeg.junctionX
-            nextY = lastSeg.junctionY
-          }
-          
-          const newSeg = generateSegment(nextX, nextY, nextType)
-          
-          // Also update junction if we generated a new chart and we don't have one
-          const updatedSegs = [...prevSegs.slice(-20), newSeg]
-          
-          return updatedSegs
+          let nextX = lastSeg.type === 'chart' ? lastSeg.junctionX + GAP_X : lastSeg.junctionX
+          let nextY = lastSeg.type === 'chart' ? lastSeg.junctionY + (lastSeg.correctDirection === 'up' ? -JUMP_Y : JUMP_Y) : lastSeg.junctionY
+          return [...prevSegs.slice(-15), generateSegment(nextX, nextY, nextType)]
         }
         return prevSegs.filter(s => s.junctionX > state.cameraX - 400)
       })
-      
-      // Update junction pointer if needed
+
       setJunction(prevJunction => {
          if (!prevJunction || prevJunction.x < state.riderX - 100) {
-            // Find next chart
             const nextChart = segments.find(s => s.x > state.riderX - 50 && s.type === 'chart')
-            if (nextChart) {
-              return {
-                x: nextChart.junctionX,
-                yUp: nextChart.junctionY - JUMP_Y,
-                yDown: nextChart.junctionY + JUMP_Y,
-                active: false,
-                resolved: false
-              }
-            }
+            if (nextChart) return { x: nextChart.junctionX, yUp: nextChart.junctionY - JUMP_Y, yDown: nextChart.junctionY + JUMP_Y, active: false, resolved: false }
          }
          return prevJunction
       })
-      
       animationRef.current = requestAnimationFrame(gameLoop)
     }
-    
     animationRef.current = requestAnimationFrame(gameLoop)
-    return () => {
-      if (animationRef.current) cancelAnimationFrame(animationRef.current)
-    }
+    return () => { if (animationRef.current) cancelAnimationFrame(animationRef.current) }
   }, [state.phase, state.cameraX, state.riderX, isPaused, segments, generateSegment])
 
-  // Touch controls
-  const handleChoiceUp = () => {
-    if (state.phase === 'ready') startGame()
-    else if (state.phase === 'playing') makeChoice('up')
-  }
-  
-  const handleChoiceDown = () => {
-    if (state.phase === 'playing') makeChoice('down')
-  }
-
-  // Get current pattern info (Only show for charts)
-  const currentPatternInfo = state.currentPattern && state.currentPattern !== 'connector' 
-    ? PATTERN_INFO[state.currentPattern] 
-    : null
+  const currentPatternInfo = state.currentPattern && state.currentPattern !== 'connector' ? PATTERN_INFO[state.currentPattern] : null
 
   return (
-    <div className="relative w-full h-full bg-surface-900 overflow-hidden select-none">
-      {/* Game Canvas */}
+    <div className="relative w-full h-full bg-[#fafafa] overflow-hidden select-none">
       <svg
         width="100%"
         height="100%"
@@ -703,334 +590,139 @@ export default function TrendRiderGame({
         preserveAspectRatio="xMidYMid slice"
         className="absolute inset-0"
       >
-        {/* Background */}
         <defs>
           <linearGradient id="bgGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#0f172a" />
-            <stop offset="100%" stopColor="#1e293b" />
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="100%" stopColor="#f8fafc" />
           </linearGradient>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
-            <feMerge>
-              <feMergeNode in="coloredBlur"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
         </defs>
-        
-        {/* The background rect needs to stick to the camera to fill the screen */}
         <rect x={state.cameraX} y={state.cameraY} width={VIEW_BOX_WIDTH} height={VIEW_BOX_HEIGHT} fill="url(#bgGradient)" />
-        
-        {/* Grid lines - infinite scroll logic based on camera */}
         {Array.from({ length: 25 }).map((_, i) => (
-          <line
-            key={'v'+i}
-            x1={Math.floor(state.cameraX / 100) * 100 + i * 100}
-            y1={state.cameraY}
-            x2={Math.floor(state.cameraX / 100) * 100 + i * 100}
-            y2={state.cameraY + VIEW_BOX_HEIGHT}
-            stroke="#334155"
-            strokeWidth="1"
-            opacity="0.3"
-          />
+          <line key={'v'+i} x1={Math.floor(state.cameraX / 100) * 100 + i * 100} y1={state.cameraY} x2={Math.floor(state.cameraX / 100) * 100 + i * 100} y2={state.cameraY + VIEW_BOX_HEIGHT} stroke="#e2e8f0" strokeWidth="1" opacity="0.3" />
         ))}
         {Array.from({ length: Math.ceil(VIEW_BOX_HEIGHT / 50) + 2 }).map((_, i) => (
-          <line
-            key={'h' + i}
-            x1={state.cameraX}
-            y1={Math.floor(state.cameraY / 50) * 50 + i * 50}
-            x2={state.cameraX + VIEW_BOX_WIDTH}
-            y2={Math.floor(state.cameraY / 50) * 50 + i * 50}
-            stroke="#334155"
-            strokeWidth="1"
-            opacity="0.2"
-          />
+          <line key={'h' + i} x1={state.cameraX} y1={Math.floor(state.cameraY / 50) * 50 + i * 50} x2={state.cameraX + VIEW_BOX_WIDTH} y2={Math.floor(state.cameraY / 50) * 50 + i * 50} stroke="#e2e8f0" strokeWidth="1" opacity="0.2" />
         ))}
-        
-        {/* Pattern Segments */}
         {segments.map((seg) => {
           const info = PATTERN_INFO[seg.pattern]
-          
           const minY = Math.min(...seg.points.map(p => p.y))
           const maxY = Math.max(...seg.points.map(p => p.y))
-          
           return (
             <g key={seg.id}>
-              {/* Support/Resistance Lines (visual guides) ONLY FOR CHARTS */}
               {seg.type === 'chart' && (
                 <>
-                  <line
-                    x1={seg.x}
-                    y1={minY}
-                    x2={seg.junctionX}
-                    y2={minY}
-                    stroke={seg.predicted ? '#475569' : info.color}
-                    strokeWidth="1"
-                    strokeDasharray="4,4"
-                    opacity={seg.predicted ? 0.3 : 0.5}
-                  />
-                  <line
-                    x1={seg.x}
-                    y1={maxY}
-                    x2={seg.junctionX}
-                    y2={maxY}
-                    stroke={seg.predicted ? '#475569' : info.color}
-                    strokeWidth="1"
-                    strokeDasharray="4,4"
-                    opacity={seg.predicted ? 0.3 : 0.5}
-                  />
+                  <line x1={seg.x} y1={minY} x2={seg.junctionX} y2={minY} stroke={seg.predicted ? '#cbd5e1' : info.color} strokeWidth="1.5" strokeDasharray="6,6" opacity={seg.predicted ? 0.2 : 0.4} />
+                  <line x1={seg.x} y1={maxY} x2={seg.junctionX} y2={maxY} stroke={seg.predicted ? '#cbd5e1' : info.color} strokeWidth="1.5" strokeDasharray="6,6" opacity={seg.predicted ? 0.2 : 0.4} />
                 </>
               )}
-            
-              {/* Trend line connecting segment points */}
-              <polyline
-                points={seg.points.map(p => `${p.x},${p.y}`).join(' ')}
-                fill="none"
-                stroke={seg.predicted ? '#64748b' : seg.color}
-                strokeWidth={seg.type === 'connector' ? "3" : "6"}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-                filter={seg.predicted || seg.type === 'connector' ? '' : 'url(#glow)'}
-              />
-              
-              {/* Pattern name label ONLY FOR CHARTS */}
+              <polyline points={seg.points.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke={seg.predicted ? '#e2e8f0' : seg.color} strokeWidth={seg.type === 'connector' ? "4" : "8"} strokeLinejoin="round" strokeLinecap="round" />
               {seg.type === 'chart' && (
-                <g transform={`translate(${seg.x + 20}, ${minY - 15})`}>
-                  <rect x="-5" y="-12" width="100" height="18" fill="#1e293b" opacity="0.8" rx="4" />
-                  <text
-                    x={0}
-                    y={0}
-                    fill={seg.predicted ? '#64748b' : 'white'}
-                    fontSize="11"
-                    fontWeight="bold"
-                  >
-                    {info.nameVi}
-                  </text>
+                <g transform={`translate(${seg.x + 20}, ${minY - 20})`}>
+                  <rect x="-8" y="-14" width="160" height="24" fill="white" stroke="#f1f5f9" rx="6" />
+                  <text x="0" y="2" fill={seg.predicted ? '#94a3b8' : '#1e293b'} fontSize="12" fontWeight="black" textAnchor="start">{info.name}</text>
                 </g>
               )}
             </g>
           )
         })}
-        
-        {/* Junction Visual Guides (Hide after 10 patterns) */}
-        {junction && state.phase === 'playing' && state.passedChartCount < 10 && (
-          <g>
-            {/* Junction indicator */}
-            <circle
-              cx={junction.x}
-              cy={junction.yUp + JUMP_Y} // Which is junctionY
-              r={15}
-              fill="#06b6d4"
-              opacity="0.3"
-            >
-              <animate attributeName="r" values="10;25;10" dur="1s" repeatCount="indefinite" />
-            </circle>
-            
-            {/* Up Path Guide */}
-            <path
-              d={`M ${junction.x} ${junction.yUp + JUMP_Y} Q ${junction.x + GAP_X/2} ${junction.yUp + JUMP_Y} ${junction.x + GAP_X} ${junction.yUp}`}
-              stroke="#22c55e"
-              strokeWidth="2"
-              strokeDasharray="4,4"
-              fill="none"
-              opacity="0.5"
-            />
-            <text x={junction.x + GAP_X/2} y={junction.yUp + JUMP_Y/2} fill="#22c55e" fontSize="12" fontWeight="bold" opacity="0.6">
-              ↑
-            </text>
-            
-            {/* Down Path Guide */}
-            <path
-              d={`M ${junction.x} ${junction.yDown - JUMP_Y} Q ${junction.x + GAP_X/2} ${junction.yDown - JUMP_Y} ${junction.x + GAP_X} ${junction.yDown}`}
-              stroke="#ef4444"
-              strokeWidth="2"
-              strokeDasharray="4,4"
-              fill="none"
-              opacity="0.5"
-            />
-             <text x={junction.x + GAP_X/2} y={junction.yDown - JUMP_Y/2} fill="#ef4444" fontSize="12" fontWeight="bold" opacity="0.6">
-              ↓
-            </text>
-          </g>
-        )}
-        
-        {/* Player (Rider) */}
-        <g transform={`translate(${state.riderX}, ${state.riderY})`}>
-          {/* Rider body */}
-          <circle cx={0} cy={0} r={RIDER_SIZE / 2} fill="#fbbf24" stroke="white" strokeWidth="2" filter="url(#glow)" />
-          {/* Direction indicator */}
-          <text x={0} y={10} textAnchor="middle" fontSize="32">
-            🏄‍♂️
-          </text>
-          {/* Engine trail */}
-          <circle cx={-RIDER_SIZE / 2} cy={0} r={RIDER_SIZE / 6} fill="#06b6d4" opacity="0.6">
-            <animate attributeName="r" values={`${RIDER_SIZE/8};${RIDER_SIZE/4};${RIDER_SIZE/8}`} dur="0.2s" repeatCount="indefinite" />
-            <animate attributeName="opacity" values="0.8;0;0.8" dur="0.2s" repeatCount="indefinite" />
-          </circle>
+        <g transform={`translate(${state.riderX - RIDER_SIZE/2}, ${state.riderY - RIDER_SIZE})`}>
+          {/* Surfer Board */}
+          <rect x="-10" y="25" width="68" height="8" fill="#1e293b" rx="4" />
+          <path d="M -10 25 L -15 29 L -10 33 Z" fill="#1e293b" />
+          
+          {/* Surfer Character */}
+          <rect x="18" y="0" width="12" height="24" fill="#3b82f6" rx="4" />
+          <circle cx="24" cy="-6" r="8" fill="#1e293b" />
+          <rect x="20" y="4" width="12" height="6" fill="#bae6fd" />
+          
+          {/* Flame / Thruster */}
+          {state.velY !== 0 && (
+            <path d="M 14 33 L 24 50 L 34 33 Z" fill="#f59e0b" opacity="0.8">
+              <animate attributeName="d" values="M 14 33 L 24 50 L 34 33 Z; M 14 33 L 24 55 L 34 33 Z; M 14 33 L 24 50 L 34 33 Z" dur="0.1s" repeatCount="indefinite" />
+            </path>
+          )}
         </g>
-        
-        {/* Feedback overlay - Fixed relative to camera */}
-        {showFeedback && (
-          <g transform={`translate(${state.cameraX + VIEW_BOX_WIDTH / 2}, ${state.cameraY + 100})`}>
-            <rect x="-120" y="-25" width="240" height="50" rx="10" 
-              fill={showFeedback.type === 'correct' ? '#22c55e' : '#ef4444'} 
-              opacity="0.9" 
-            />
-            <text x={0} y={5} textAnchor="middle" fill="white" fontSize="16" fontWeight="bold">
-              {showFeedback.text}
-            </text>
-          </g>
-        )}
       </svg>
-
-      {/* HUD */}
-      <div className="absolute top-2 left-2 right-2 flex justify-between items-start z-10">
-        <div className="flex flex-col gap-1">
-          <div className="glass px-3 py-1 rounded-lg">
-            <span className="text-xs text-surface-300">Điểm:</span>
-            <span className="ml-1 font-bold text-amber-400">{state.score}</span>
-          </div>
-          <div className="glass px-3 py-1 rounded-lg border border-surface-700">
-            <span className="text-xs text-surface-300">Mô hình:</span>
-            <span className="ml-1 font-bold text-white">{state.passedChartCount}</span>
-          </div>
+      <div className="absolute top-6 left-6 right-6 flex justify-between items-start pointer-events-none">
+        <div className="bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm px-6 py-3 rounded-2xl flex flex-col">
+          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Profit Potential</span>
+          <span className="text-2xl font-black text-slate-900 font-mono">${state.score.toLocaleString()}</span>
         </div>
-        
-        <div className="flex flex-col items-end gap-2">
-          {state.streak > 0 && (
-            <div className="glass px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/50">
-              <span className="text-xs text-emerald-400 font-bold">🔥 Tinh Mắt x{state.streak}</span>
+        <div className="flex flex-col items-end gap-3">
+          <div className="bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm px-6 py-3 rounded-2xl flex flex-col items-end">
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Progress</span>
+            <span className="text-xl font-black text-blue-600 font-mono">{state.passedChartCount}/{state.targetScore}</span>
+          </div>
+          {state.streak > 1 && (
+            <div className="bg-emerald-500 text-white px-4 py-1.5 rounded-full text-[11px] font-black shadow-lg animate-bounce">
+              🔥 {state.streak} STREAK
             </div>
           )}
-          <div className="glass px-3 py-1 rounded-lg border border-surface-700">
-            <span className="text-xs text-surface-300">Tốc độ: </span>
-            <span className={`text-xs font-bold ${state.currentSpeed > BASE_SPEED ? 'text-red-400' : 'text-cyan-400'}`}>
-              {Math.round(state.currentSpeed)}
-            </span>
-          </div>
         </div>
       </div>
-
-      {/* Pattern Info Panel - Removed hints to deceive player */}
-      {currentPatternInfo && state.phase === 'playing' && (
-        <div className="absolute top-14 left-2 right-2 glass p-3 rounded-lg z-10 border border-surface-700">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full flex items-center justify-center bg-surface-800 text-xl border border-surface-600">
-              🔍
-            </div>
-            <div>
-              <p className="text-sm font-bold tracking-wide text-white">
-                Mô hình: {currentPatternInfo.nameVi}
-              </p>
-              <p className="text-xs text-surface-300 mt-0.5">
-                Hãy quan sát hình dáng biểu đồ để quyết định!
-              </p>
-            </div>
+      {showFeedback && (
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 animate-in fade-in zoom-in duration-300">
+          <div className={`px-10 py-5 rounded-[2rem] border-4 shadow-2xl ${showFeedback.type === 'correct' ? 'bg-emerald-500 border-white text-white' : 'bg-red-500 border-white text-white'}`}>
+            <p className="text-2xl font-black italic uppercase tracking-tighter">{showFeedback.text}</p>
           </div>
         </div>
       )}
-
-      {/* Persistent On-screen Controls (replaces the junction popup) */}
-      {state.phase === 'playing' && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 glass p-3 rounded-xl z-20 text-center border border-surface-700 hidden md:flex items-center gap-4">
-          <p className="text-surface-200 text-xs whitespace-nowrap">Bấm để nhảy <br/>(Tránh rớt vực ở cuối biểu đồ màu):</p>
-          <div className="flex gap-2">
-            <button
-              onClick={handleChoiceUp}
-              className="px-4 py-1.5 bg-surface-800 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded font-bold transition flex items-center gap-2"
-            >
-              <span className="bg-surface-700 px-1.5 rounded text-[10px] text-white">W / ↑</span> LÊN
-            </button>
-            <button
-              onClick={handleChoiceDown}
-              className="px-4 py-1.5 bg-surface-800 hover:bg-red-500/20 text-red-400 border border-red-500/30 rounded font-bold transition flex items-center gap-2"
-            >
-              <span className="bg-surface-700 px-1.5 rounded text-[10px] text-white">S / ↓</span> XUỐNG
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Ready Screen */}
       {state.phase === 'ready' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface-900/95 z-30 pb-20 backdrop-blur-sm">
-          <div className="text-6xl mb-4 drop-shadow-lg">📉🏄‍♂️📈</div>
-          <h2 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 mb-2">
-            Trend Rider
-          </h2>
-          <p className="text-surface-200 text-center max-w-md mb-6 text-sm leading-relaxed px-4">
-            Trượt trên các đường nối màu trắng. <strong className="text-emerald-400">Nhảy LÊN/XUỐNG</strong> ở cuối các biểu đồ mô hình giá thực tế!
-          </p>
-          <div className="glass p-5 rounded-xl mb-8 text-sm text-surface-300 max-w-sm border border-surface-700 shadow-xl space-y-2">
-            <p className="flex items-center justify-between gap-4">
-              <span className="flex items-center gap-2">🎯 <span className="text-emerald-400 font-bold">Đúng:</span></span>
-              <span className="text-right">+100 điểm & Giữ tốc độ gốc</span>
-            </p>
-            <p className="flex items-center justify-between gap-4">
-              <span className="flex items-center gap-2">⚠️ <span className="text-amber-400 font-bold">Sai:</span></span>
-              <span className="text-right">+30 điểm & Bị <strong className="text-red-400">TĂNG TỐC ĐỘ</strong></span>
-            </p>
-            <p className="flex items-center justify-between gap-4">
-              <span className="flex items-center gap-2">💀 <span className="text-red-400 font-bold">Quên nhảy:</span></span>
-              <span className="text-right">Game Over</span>
-            </p>
-          </div>
-          <button
-            onClick={startGame}
-            className="px-10 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white rounded-full font-bold text-lg shadow-[0_0_20px_rgba(6,182,212,0.4)] transform transition hover:scale-105 active:scale-95"
-          >
-            Bắt đầu trượt!
-          </button>
-        </div>
-      )}
-
-      {/* Game Over Screen */}
-      {state.phase === 'over' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface-900/95 z-30 pb-20 backdrop-blur-sm">
-          <div className="text-6xl mb-4 drop-shadow-lg animate-bounce">💥</div>
-          <h2 className="text-3xl font-black text-white mb-6">Cháy Tài Khoản!</h2>
-          <div className="glass p-6 rounded-xl text-center mb-8 border border-surface-700 shadow-xl">
-            <p className="text-surface-400 text-sm mb-1">Tổng lợi nhuận</p>
-            <p className="text-amber-400 font-black text-4xl mb-4">{state.score} <span className="text-lg">pts</span></p>
-            {state.streak > 2 && (
-              <div className="bg-emerald-500/20 border border-emerald-500/50 rounded-lg p-2">
-                <p className="text-emerald-400 text-sm font-bold">🔥 Streak kỷ lục: x{state.streak}</p>
+        <div className="absolute inset-0 flex items-center justify-center bg-white/95 backdrop-blur-sm z-50 p-6 overflow-auto">
+          <div className="text-center space-y-8 max-w-sm">
+            <div className="text-7xl">🛹</div>
+            <h2 className="text-4xl font-black text-slate-900 tracking-tight">Trend Rider</h2>
+            <p className="text-sm text-slate-500 font-medium leading-relaxed">Surf the market patterns! Predict the breakout direction to maintain momentum and grow your capital.</p>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 text-left">
+                <span className="text-xl">⬆️</span>
+                <p className="text-[10px] font-black text-slate-900 mt-2 uppercase">W / UP</p>
+                <p className="text-[9px] text-slate-400">Bullish Breakout</p>
               </div>
-            )}
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 text-left">
+                <span className="text-xl">⬇️</span>
+                <p className="text-[10px] font-black text-slate-900 mt-2 uppercase">S / DOWN</p>
+                <p className="text-[9px] text-slate-400">Bearish Breakout</p>
+              </div>
+            </div>
+            <button onClick={startGame} className="w-full py-5 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-2xl transition-all shadow-xl shadow-emerald-500/20 active:scale-95 uppercase tracking-widest">OPEN TRADE →</button>
           </div>
-          <button
-            onClick={startGame}
-            className="px-10 py-3 bg-emerald-500 hover:bg-emerald-400 text-white rounded-full font-bold text-lg shadow-[0_0_20px_rgba(16,185,129,0.4)] transform transition hover:scale-105 active:scale-95"
-          >
-            Nạp thêm tiền (Chơi lại)
-          </button>
         </div>
       )}
-
-      {/* Mobile Controls */}
+      {state.phase === 'over' && (
+        <div className="absolute inset-0 flex items-center justify-center bg-white/95 backdrop-blur-md z-50 p-6">
+          <div className="text-center space-y-8 max-w-sm">
+            <div className="text-7xl">{state.passedChartCount >= state.targetScore ? '🏆' : '💀'}</div>
+            <h2 className="text-4xl font-black text-slate-900 italic tracking-tighter uppercase">
+              {state.passedChartCount >= state.targetScore ? 'Session Complete' : 'Market Crash'}
+            </h2>
+            <div className="bg-slate-50 p-8 rounded-[3rem] border border-slate-100">
+              <span className="text-[11px] font-black uppercase text-slate-400 block mb-1">Final Capital</span>
+              <span className="text-5xl font-black text-slate-900 font-mono">${state.score.toLocaleString()}</span>
+            </div>
+            <p className="text-sm text-slate-500 font-bold uppercase tracking-widest animate-pulse">Processing Results...</p>
+            <p className="text-[11px] text-slate-400 font-medium">
+              {state.passedChartCount >= state.targetScore 
+                ? 'Excellent trend analysis! You\'ve successfully managed the session volatility.' 
+                : 'You missed the breakout point. Always watch the patterns!'}
+            </p>
+          </div>
+        </div>
+      )}
       {state.phase === 'playing' && (
-        <div className="absolute bottom-8 left-0 right-0 flex justify-center gap-8 md:hidden z-20">
-          <button
-            onTouchStart={handleChoiceUp}
-            className="w-20 h-20 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-600 text-white text-3xl font-bold active:from-emerald-500 active:to-emerald-700 shadow-[0_10px_20px_rgba(16,185,129,0.4)] transform transition active:scale-95 border-4 border-emerald-300"
+        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-8 md:hidden">
+          <button 
+            onTouchStart={(e) => { e.preventDefault(); makeChoice('up') }} 
+            className="w-20 h-20 rounded-full bg-emerald-500/90 shadow-xl text-white text-3xl flex items-center justify-center active:scale-90"
           >
             ↑
           </button>
-          <button
-            onTouchStart={handleChoiceDown}
-            className="w-20 h-20 rounded-full bg-gradient-to-b from-red-400 to-red-600 text-white text-3xl font-bold active:from-red-500 active:to-red-700 shadow-[0_10px_20px_rgba(239,68,68,0.4)] transform transition active:scale-95 border-4 border-red-300"
+          <button 
+            onTouchStart={(e) => { e.preventDefault(); makeChoice('down') }} 
+            className="w-20 h-20 rounded-full bg-red-500/90 shadow-xl text-white text-3xl flex items-center justify-center active:scale-90"
           >
             ↓
           </button>
-        </div>
-      )}
-
-      {/* Start hint */}
-      {state.phase === 'ready' && (
-        <div className="absolute bottom-24 left-0 right-0 text-center md:hidden z-20 animate-pulse">
-          <p className="text-cyan-400 text-sm font-medium bg-surface-900/50 inline-block px-4 py-1 rounded-full border border-cyan-500/30">
-            Chạm để bắt đầu
-          </p>
         </div>
       )}
     </div>

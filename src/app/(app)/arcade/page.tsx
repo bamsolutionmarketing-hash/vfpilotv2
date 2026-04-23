@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { 
@@ -15,10 +15,28 @@ import {
   Sparkles,
   Sword,
   Dices,
-  Crown
+  Crown,
+  Coins,
+  AlertTriangle
 } from 'lucide-react'
+import { getWallet, formatVFC, isBankrupt, VFC_STARTING_BALANCE, type ArcadeWallet } from '@/lib/arcade/arcade-wallet'
+import BankruptScreen from '@/components/arcade/BankruptScreen'
+import { useMockUser } from '@/components/dev-mode'
 
 export default function ArcadePage() {
+  const user = useMockUser()
+  const userId = user.id
+  const [wallet, setWallet] = useState<ArcadeWallet | null>(null)
+  const [showBankrupt, setShowBankrupt] = useState(false)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+    const w = getWallet(userId)
+    setWallet(w)
+    if (isBankrupt(userId)) setShowBankrupt(true)
+  }, [userId])
+
   const missions = [
     { id: 1, title: 'Viết nhật ký', xp: 20, icon: '📝', completed: true },
     { id: 2, title: 'Check thói quen', xp: 5, icon: '✅', completed: false },
@@ -65,6 +83,18 @@ export default function ArcadePage() {
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-500/5 blur-[120px] rounded-full translate-y-1/2 -translate-x-1/3" />
 
       <main className="max-w-7xl mx-auto px-6 py-12 lg:py-20 relative z-10 space-y-16">
+
+        {/* Bankrupt Overlay */}
+        {showBankrupt && mounted && (
+          <BankruptScreen
+            userId={userId}
+            currentBalance={wallet?.balance ?? 0}
+            onConverted={(newBalance) => {
+              setWallet(prev => prev ? { ...prev, balance: newBalance } : null)
+              setShowBankrupt(false)
+            }}
+          />
+        )}
         
         {/* Top HUD */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
@@ -84,6 +114,40 @@ export default function ArcadePage() {
             <StatHUD label="Level" value="7" icon={Sparkles} color="text-purple-500" bg="bg-purple-50" />
             <StatHUD label="Streak" value="12D" icon={Flame} color="text-orange-500" bg="bg-orange-50" />
             <StatHUD label="XP Points" value="2,840" icon={Zap} color="text-yellow-500" bg="bg-yellow-50" />
+            {/* VFC Wallet Card */}
+            {mounted && wallet && (
+              <div className={`flex items-center gap-4 px-6 py-4 rounded-[2rem] border shadow-sm ${
+                userId.startsWith('admin-') 
+                  ? 'bg-purple-50 border-purple-100'
+                  : isBankrupt(userId) 
+                  ? 'bg-red-50 border-red-200' 
+                  : wallet.balance < 500 
+                  ? 'bg-amber-50 border-amber-200' 
+                  : 'bg-emerald-50 border-emerald-100'
+              }`}>
+                <div className={`w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm ${
+                  userId.startsWith('admin-') ? 'text-purple-600' : isBankrupt(userId) ? 'text-red-500' : 'text-emerald-600'
+                }`}>
+                  <Coins size={20} />
+                </div>
+                <div>
+                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Ví VFC</div>
+                  <div className={`text-xl font-black tracking-tight ${
+                    userId.startsWith('admin-') ? 'text-purple-700' : isBankrupt(userId) ? 'text-red-600' : wallet.balance < 500 ? 'text-amber-600' : 'text-emerald-700'
+                  }`}>
+                    {userId.startsWith('admin-') ? '∞ VFC' : `${formatVFC(wallet.balance)} VFC`}
+                  </div>
+                </div>
+                {(!userId.startsWith('admin-') && wallet.balance < 500) && (
+                  <button
+                    onClick={() => setShowBankrupt(true)}
+                    className="ml-2 px-4 py-2 rounded-xl bg-amber-500 text-white text-[9px] font-black uppercase tracking-widest hover:bg-amber-600 transition-colors flex items-center gap-1"
+                  >
+                    <AlertTriangle size={12} /> Nạp VFC
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
 

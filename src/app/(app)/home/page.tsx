@@ -44,7 +44,7 @@ export default function HomePage() {
   const xpPercent = Math.min(progress.overallProgress, 100)
 
   return (
-    <main className="max-w-7xl mx-auto px-6 py-12 space-y-12">
+    <main className="max-w-6xl mx-auto px-6 py-8 space-y-8">
       {/* Header Summary */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
         <div className="space-y-4">

@@ -1,3 +1,4 @@
+/* tailwindcss */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -14,6 +15,7 @@
 @layer base {
   html {
     @apply scroll-smooth;
+    font-size: 87.5%; /* Aggressive scale-down to 14px base */
   }
   
   body {
@@ -37,7 +39,7 @@
 @layer components {
   /* Light JTrader-style cards */
   .j-card {
-    @apply bg-white border border-slate-200 rounded-[1.5rem] p-6 transition-all duration-300 shadow-sm;
+    @apply bg-white border border-slate-200 rounded-[1.25rem] p-4 transition-all duration-300 shadow-sm;
   }
 
   .j-card-hover {
@@ -90,5 +92,16 @@
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  .bg-grid {
+    background-image: radial-gradient(#cbd5e1 0.5px, transparent 0.5px);
+    background-size: 20px 20px;
+    background-position: 0 0;
+  }
+
+  .bg-dot {
+    background-image: radial-gradient(#cbd5e1 0.5px, transparent 0.5px);
+    background-size: 10px 10px;
   }
 }

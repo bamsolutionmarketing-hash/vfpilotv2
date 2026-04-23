@@ -59,16 +59,16 @@ const VIEW_BOX_HEIGHT = 400
 
 // Pattern detection and naming for all 10 patterns
 const PATTERN_INFO: Record<CandlePattern, { name: string; meaning: string; color: string }> = {
-  normal: { name: 'Nến Thường', meaning: 'Tiếp tục xu hướng', color: '#94a3b8' },
-  hammer: { name: 'Hammer', meaning: 'Đáy có thể hình thành', color: '#f59e0b' },
-  shooting_star: { name: 'Shooting Star', meaning: 'Đỉnh có thể hình thành', color: '#ef4444' },
-  spinning_top: { name: 'Spinning Top', meaning: 'Cân bằng, đi ngang', color: '#f97316' },
-  doji: { name: 'Doji', meaning: 'Lực lượng cân bằng', color: '#8b5cf6' },
-  long_legged_doji: { name: 'Long-Legged Doji', meaning: 'Cân bằng hoàn hảo', color: '#a855f7' },
-  dragonfly_doji: { name: 'Dragonfly Doji', meaning: 'Đáy mạnh', color: '#22c55e' },
-  gravestone_doji: { name: 'Gravestone Doji', meaning: 'Đỉnh mạnh', color: '#dc2626' },
-  marubozu: { name: 'Marubozu', meaning: 'Xu hướng cực mạnh', color: '#06b6d4' },
-  engulfing: { name: 'Engulfing', meaning: 'Đảo chiều mạnh!', color: '#10b981' },
+  normal: { name: 'Normal Candle', meaning: 'Trend continues', color: '#94a3b8' },
+  hammer: { name: 'Hammer', meaning: 'Potential bottom', color: '#f59e0b' },
+  shooting_star: { name: 'Shooting Star', meaning: 'Potential top', color: '#ef4444' },
+  spinning_top: { name: 'Spinning Top', meaning: 'Consolidation, neutral', color: '#f97316' },
+  doji: { name: 'Doji', meaning: 'Market indecision', color: '#8b5cf6' },
+  long_legged_doji: { name: 'Long-Legged Doji', meaning: 'High volatility indecision', color: '#a855f7' },
+  dragonfly_doji: { name: 'Dragonfly Doji', meaning: 'Bullish rejection', color: '#22c55e' },
+  gravestone_doji: { name: 'Gravestone Doji', meaning: 'Bearish rejection', color: '#dc2626' },
+  marubozu: { name: 'Marubozu', meaning: 'Strong trend momentum', color: '#06b6d4' },
+  engulfing: { name: 'Engulfing', meaning: 'Strong reversal signal!', color: '#10b981' },
 }
 
 // Fixed pixel dimensions from reference table
@@ -560,7 +560,7 @@ export default function DeadCatBounceGame({
   }
 
   return (
-    <div className="relative w-full h-full bg-surface-900 overflow-hidden select-none">
+    <div className="relative w-full h-full bg-[#fafafa] overflow-hidden select-none">
       {/* Game Canvas */}
       <svg
         width="100%"
@@ -572,32 +572,25 @@ export default function DeadCatBounceGame({
         {/* Background grid */}
         <defs>
           <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
-            <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#1e293b" strokeWidth="0.5" />
+            <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#e2e8f0" strokeWidth="0.5" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#grid)" />
 
-        {/* Candlestick Platforms - Realistic candle shapes for learning */}
+        {/* Candlestick Platforms */}
         {platforms.map((plat, i) => {
-          const c = plat.candle
           const isGreen = plat.isGreen
           const patternInfo = PATTERN_INFO[plat.pattern]
           const centerX = plat.x - state.cameraX + plat.width / 2
           const wickWidth = 3
-          // Body width 52% of platform (1.3x wider than before) - scaled with width
           const bodyWidth = plat.width * 0.52
 
-          // Get fixed candle dimensions from table (exact proportions from reference)
-          // Draw candle downward from platform center to show full proportions
           const dims = CANDLE_DIMS[plat.pattern]
           const upperWickHeight = dims.upper
           const bodyHeight = dims.body
           const lowerWickHeight = dims.lower
 
-          const totalHeight = upperWickHeight + bodyHeight + lowerWickHeight
-          // Anchor candles at platform center without pushing up too high
-          // Reduced offset to keep candles visible and cat landable
-          const pushUpOffset = 10 // Small 10px offset to show wicks
+          const pushUpOffset = 10
           const platformCenterY = plat.y + plat.height / 2 - pushUpOffset
           const topY = platformCenterY - upperWickHeight - bodyHeight/2
           const bodyY = topY + upperWickHeight
@@ -608,288 +601,199 @@ export default function DeadCatBounceGame({
 
           return (
             <g key={i}>
-              {/* Upper Wick (bóng trên) */}
-              <rect
-                x={centerX - wickWidth/2}
-                y={topY}
-                width={wickWidth}
-                height={upperWickHeight}
-                fill={darkColor}
-                opacity={0.8}
-              />
+              {/* Upper Wick */}
+              <rect x={centerX - wickWidth/2} y={topY} width={wickWidth} height={upperWickHeight} fill={darkColor} opacity={0.6} />
+              {/* Candle Body */}
+              <rect x={centerX - bodyWidth/2} y={bodyY} width={bodyWidth} height={bodyHeight} fill={color} stroke={darkColor} strokeWidth={1} rx={2} opacity={0.85} />
+              {/* Lower Wick */}
+              <rect x={centerX - wickWidth/2} y={bottomWickY} width={wickWidth} height={lowerWickHeight} fill={darkColor} opacity={0.6} />
 
-              {/* Candle Body (thân nến) */}
-              <rect
-                x={centerX - bodyWidth/2}
-                y={bodyY}
-                width={bodyWidth}
-                height={bodyHeight}
-                fill={color}
-                stroke={darkColor}
-                strokeWidth={1}
-                rx={2}
-              />
-
-              {/* Lower Wick (bóng dưới) */}
-              <rect
-                x={centerX - wickWidth/2}
-                y={bottomWickY}
-                width={wickWidth}
-                height={lowerWickHeight}
-                fill={darkColor}
-                opacity={0.8}
-              />
-
-              {/* Pattern name label above candle (for learning) */}
+              {/* Pattern label */}
               {plat.pattern !== 'normal' && (
                 <g>
-                  <rect
-                    x={centerX - 40}
-                    y={topY - 28}
-                    width={80}
-                    height={18}
-                    fill="#1e293b"
-                    stroke={patternInfo.color}
-                    strokeWidth={1}
-                    rx={3}
-                    opacity={0.9}
-                  />
-                  <text
-                    x={centerX}
-                    y={topY - 16}
-                    textAnchor="middle"
-                    fontSize="9"
-                    fill={patternInfo.color}
-                    fontWeight="bold"
-                  >
+                  <rect x={centerX - 40} y={topY - 28} width={80} height={18} fill="white" stroke={patternInfo.color} strokeWidth={1} rx={3} opacity={0.95} />
+                  <text x={centerX} y={topY - 16} textAnchor="middle" fontSize="9" fill={patternInfo.color} fontWeight="bold">
                     {patternInfo.name.split(' ')[0]}
                   </text>
                 </g>
               )}
 
-              {/* Direction indicator for green/red */}
-              <text
-                x={centerX}
-                y={plat.y + plat.height + 12}
-                textAnchor="middle"
-                fontSize="10"
-                fill={isGreen ? '#10b981' : '#ef4444'}
-                fontWeight="bold"
-              >
+              {/* Direction indicator */}
+              <text x={centerX} y={plat.y + plat.height + 12} textAnchor="middle" fontSize="10" fill={isGreen ? '#10b981' : '#ef4444'} fontWeight="bold">
                 {isGreen ? '▲' : '▼'}
               </text>
             </g>
           )
         })}
 
-        {/* Coins - golden for patterns, normal for regular */}
+        {/* Coins */}
         {coins.map((coin, i) => !coin.collected && (
           <g key={i} transform={`translate(${coin.x - state.cameraX}, ${coin.y})`}>
-            <circle 
-              cx={10} 
-              cy={10} 
-              r={coin.type === 'golden' ? 14 : 12} 
-              fill={coin.type === 'golden' ? '#f59e0b' : '#fbbf24'} 
-              opacity={0.9} 
-              stroke={coin.type === 'golden' ? '#fff' : 'none'}
-              strokeWidth={coin.type === 'golden' ? 2 : 0}
-            />
+            <circle cx={10} cy={10} r={coin.type === 'golden' ? 14 : 12} fill={coin.type === 'golden' ? '#f59e0b' : '#fbbf24'} opacity={0.9} stroke={coin.type === 'golden' ? '#fff' : 'none'} strokeWidth={coin.type === 'golden' ? 2 : 0} />
             <text x={10} y={coin.type === 'golden' ? 15 : 14} textAnchor="middle" fontSize={coin.type === 'golden' ? 16 : 14} fill="#78350f" fontWeight={coin.type === 'golden' ? 'bold' : 'normal'}>
-              {coin.type === 'golden' ? '★' : '$'}
+              {coin.type === 'golden' ? '$$' : '$'}
             </text>
           </g>
         ))}
 
-        {/* Cat - scaled proportionally */}
+        {/* Cat character */}
         <g transform={`translate(${state.catX - state.cameraX}, ${state.catY})`}>
           <rect width={CAT_SIZE} height={CAT_SIZE} fill="#f97316" rx={4} />
           <circle cx={6} cy={7} r={2.5} fill="#1e293b" />
           <circle cx={14} cy={7} r={2.5} fill="#1e293b" />
           <path d="M 7 13 Q 10 16 13 13" stroke="#1e293b" strokeWidth={1.5} fill="none" />
-          {/* Ears */}
           <polygon points="1,0 4,6 -1,6" fill="#f97316" />
           <polygon points="19,0 16,6 21,6" fill="#f97316" />
-          {/* Tail */}
           <path d={`M ${CAT_SIZE} ${CAT_SIZE/2} Q ${CAT_SIZE+8} ${CAT_SIZE/2-5} ${CAT_SIZE+6} ${CAT_SIZE/2+8}`} stroke="#f97316" strokeWidth={3} fill="none" />
         </g>
 
         {/* Ground line */}
-        <line x1={0} y1={WORLD_HEIGHT - 2} x2={WORLD_WIDTH} y2={WORLD_HEIGHT - 2} stroke="#334155" strokeWidth={2} />
+        <line x1={0} y1={WORLD_HEIGHT - 2} x2={WORLD_WIDTH} y2={WORLD_HEIGHT - 2} stroke="#cbd5e1" strokeWidth={2} />
       </svg>
 
       {/* HUD */}
-      <div className="absolute top-3 left-3 right-3 flex justify-between items-start">
-        <div className="glass px-3 py-1.5 rounded-lg">
-          <span className="text-xs text-surface-400">Điểm:</span>
-          <span className="ml-2 font-bold text-amber-400">{state.score}</span>
+      <div className="absolute top-3 left-3 right-3 flex justify-between items-start pointer-events-none">
+        <div className="bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm px-4 py-2 rounded-2xl flex items-center gap-3">
+          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Score</span>
+          <span className="font-black text-slate-900">{state.score}</span>
           {state.patternStreak > 1 && (
-            <span className="ml-2 text-xs text-purple-400">x{state.patternStreak} combo!</span>
+            <span className="text-[10px] font-black text-purple-500 bg-purple-50 px-2 py-0.5 rounded-full">x{state.patternStreak} combo!</span>
           )}
         </div>
-        
-        {/* Pattern info popup when landing on special candles */}
+
+        {/* Pattern info popup */}
         {state.currentPlatformPattern && state.currentPlatformPattern !== 'normal' && (
-          <div className="absolute top-12 left-1/2 -translate-x-1/2 glass px-4 py-2 rounded-xl animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="absolute top-14 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-sm border border-slate-100 shadow-lg px-5 py-3 rounded-2xl animate-in fade-in slide-in-from-top-2 duration-200">
             <div className="text-xs text-center">
-              <span className="font-bold" style={{ color: PATTERN_INFO[state.currentPlatformPattern].color }}>
+              <span className="font-black" style={{ color: PATTERN_INFO[state.currentPlatformPattern].color }}>
                 {PATTERN_INFO[state.currentPlatformPattern].name}
               </span>
-              <p className="text-surface-400 mt-0.5">{PATTERN_INFO[state.currentPlatformPattern].meaning}</p>
+              <p className="text-slate-500 mt-0.5 font-medium">{PATTERN_INFO[state.currentPlatformPattern].meaning}</p>
             </div>
           </div>
         )}
-        
-        <div className="glass px-3 py-1.5 rounded-lg">
-          <span className="text-xs text-surface-400">Xu hướng:</span>
-          <span className="ml-2 font-bold text-emerald-400">+{Math.floor(state.distance / 10)}%</span>
+
+        <div className="bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm px-4 py-2 rounded-2xl flex items-center gap-3">
+          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Trend</span>
+          <span className="font-black text-emerald-500">+{Math.floor(state.distance / 10)}%</span>
         </div>
       </div>
 
-      {/* Ready Screen with Candle Tutorial - z-50 to be above banner */}
+      {/* Ready Screen */}
       {state.phase === 'ready' && (
-        <div className="absolute inset-0 flex items-center justify-center bg-surface-900/90 backdrop-blur-sm overflow-auto z-50">
-          <div className="text-center space-y-3 max-w-sm px-4 py-6">
-            <div className="text-4xl">🐱</div>
-            <h2 className="text-lg font-bold">Học Nến Qua Game</h2>
-            
-            {/* Candlestick Patterns Reference - All 10 types with exact pixel ratios */}
-            <div className="glass rounded-xl p-3 space-y-3 text-left max-h-64 overflow-y-auto">
-              <p className="text-xs text-surface-400 text-center">� Bảng 10 mô hình nến (Doji:1px body + 4px wicks):</p>
-              
-              {/* Pattern visual grid */}
+        <div className="absolute inset-0 flex items-center justify-center bg-white/95 backdrop-blur-sm overflow-auto z-50">
+          <div className="text-center space-y-6 max-w-sm px-6 py-8 w-full">
+            <div>
+              <div className="text-6xl mb-3">🐱</div>
+              <h2 className="text-2xl font-black text-slate-900">Learn Candles — Play!</h2>
+              <p className="text-sm text-slate-500 font-medium mt-1">Jump on candle patterns to score points!</p>
+            </div>
+
+            {/* Patterns Reference */}
+            <div className="bg-slate-50 border border-slate-100 rounded-[2rem] p-5 space-y-4 text-left max-h-64 overflow-y-auto">
+              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">10 Candle Patterns</p>
+
               <div className="grid grid-cols-5 gap-2 text-center">
-                {/* Row 1: Normal, Hammer, Shooting Star, Spinning Top, Doji */}
-                <div className="flex flex-col items-center">
-                  <svg width="20" height="44" viewBox="0 0 20 44">
-                    <rect x="9" y="2" width="2" height="4" fill="#94a3b8" />
-                    <rect x="5" y="6" width="10" height="26" fill="#64748b" rx="1" />
-                    <rect x="9" y="32" width="2" height="4" fill="#94a3b8" />
-                  </svg>
-                  <span className="text-[9px] text-slate-400">Normal</span>
+                <div className="flex flex-col items-center gap-1">
+                  <svg width="20" height="44" viewBox="0 0 20 44"><rect x="9" y="2" width="2" height="4" fill="#94a3b8" /><rect x="5" y="6" width="10" height="26" fill="#64748b" rx="1" /><rect x="9" y="32" width="2" height="4" fill="#94a3b8" /></svg>
+                  <span className="text-[9px] text-slate-400 font-bold">Normal</span>
                 </div>
-                <div className="flex flex-col items-center">
-                  <svg width="20" height="44" viewBox="0 0 20 44">
-                    <rect x="9" y="2" width="2" height="2" fill="#f59e0b" />
-                    <rect x="5" y="4" width="10" height="8" fill="#fbbf24" rx="1" />
-                    <rect x="9" y="12" width="2" height="30" fill="#f59e0b" />
-                  </svg>
-                  <span className="text-[9px] text-amber-400">Hammer</span>
+                <div className="flex flex-col items-center gap-1">
+                  <svg width="20" height="44" viewBox="0 0 20 44"><rect x="9" y="2" width="2" height="2" fill="#f59e0b" /><rect x="5" y="4" width="10" height="8" fill="#fbbf24" rx="1" /><rect x="9" y="12" width="2" height="30" fill="#f59e0b" /></svg>
+                  <span className="text-[9px] text-amber-500 font-bold">Hammer</span>
                 </div>
-                <div className="flex flex-col items-center">
-                  <svg width="20" height="44" viewBox="0 0 20 44">
-                    <rect x="9" y="2" width="2" height="30" fill="#ef4444" />
-                    <rect x="5" y="32" width="10" height="8" fill="#f87171" rx="1" />
-                    <rect x="9" y="40" width="2" height="2" fill="#ef4444" />
-                  </svg>
-                  <span className="text-[9px] text-red-400">Shooting</span>
+                <div className="flex flex-col items-center gap-1">
+                  <svg width="20" height="44" viewBox="0 0 20 44"><rect x="9" y="2" width="2" height="30" fill="#ef4444" /><rect x="5" y="32" width="10" height="8" fill="#f87171" rx="1" /><rect x="9" y="40" width="2" height="2" fill="#ef4444" /></svg>
+                  <span className="text-[9px] text-red-500 font-bold">Shooting</span>
                 </div>
-                <div className="flex flex-col items-center">
-                  <svg width="20" height="44" viewBox="0 0 20 44">
-                    <rect x="9" y="2" width="2" height="12" fill="#f97316" />
-                    <rect x="5" y="14" width="10" height="14" fill="#fb923c" rx="1" />
-                    <rect x="9" y="28" width="2" height="12" fill="#f97316" />
-                  </svg>
-                  <span className="text-[9px] text-orange-400">Spinning</span>
+                <div className="flex flex-col items-center gap-1">
+                  <svg width="20" height="44" viewBox="0 0 20 44"><rect x="9" y="2" width="2" height="12" fill="#f97316" /><rect x="5" y="14" width="10" height="14" fill="#fb923c" rx="1" /><rect x="9" y="28" width="2" height="12" fill="#f97316" /></svg>
+                  <span className="text-[9px] text-orange-500 font-bold">Spinning</span>
                 </div>
-                <div className="flex flex-col items-center">
-                  <svg width="20" height="44" viewBox="0 0 20 44">
-                    <rect x="9" y="4" width="2" height="16" fill="#8b5cf6" />
-                    <rect x="8" y="20" width="4" height="2" fill="#a78bfa" />
-                    <rect x="9" y="22" width="2" height="16" fill="#8b5cf6" />
-                  </svg>
-                  <span className="text-[9px] text-purple-400">Doji</span>
+                <div className="flex flex-col items-center gap-1">
+                  <svg width="20" height="44" viewBox="0 0 20 44"><rect x="9" y="2" width="2" height="16" fill="#8b5cf6" /><rect x="8" y="20" width="4" height="2" fill="#a78bfa" /><rect x="9" y="22" width="2" height="16" fill="#8b5cf6" /></svg>
+                  <span className="text-[9px] text-purple-500 font-bold">Doji</span>
                 </div>
-                {/* Row 2: Long-legged, Dragonfly, Gravestone, Marubozu, Engulfing */}
-                <div className="flex flex-col items-center">
-                  <svg width="20" height="44" viewBox="0 0 20 44">
-                    <rect x="9" y="2" width="2" height="20" fill="#a855f7" />
-                    <rect x="8" y="22" width="4" height="2" fill="#c4b5fd" />
-                    <rect x="9" y="24" width="2" height="18" fill="#a855f7" />
-                  </svg>
-                  <span className="text-[9px] text-violet-400">Long-Leg</span>
+                <div className="flex flex-col items-center gap-1">
+                  <svg width="20" height="44" viewBox="0 0 20 44"><rect x="9" y="2" width="2" height="20" fill="#a855f7" /><rect x="8" y="22" width="4" height="2" fill="#c4b5fd" /><rect x="9" y="24" width="2" height="18" fill="#a855f7" /></svg>
+                  <span className="text-[9px] text-violet-500 font-bold">Long-Leg</span>
                 </div>
-                <div className="flex flex-col items-center">
-                  <svg width="20" height="44" viewBox="0 0 20 44">
-                    <rect x="9" y="2" width="2" height="2" fill="#22c55e" />
-                    <rect x="8" y="4" width="4" height="2" fill="#4ade80" />
-                    <rect x="9" y="6" width="2" height="36" fill="#22c55e" />
-                  </svg>
-                  <span className="text-[9px] text-green-400">Dragon</span>
+                <div className="flex flex-col items-center gap-1">
+                  <svg width="20" height="44" viewBox="0 0 20 44"><rect x="9" y="2" width="2" height="2" fill="#22c55e" /><rect x="8" y="4" width="4" height="2" fill="#4ade80" /><rect x="9" y="6" width="2" height="36" fill="#22c55e" /></svg>
+                  <span className="text-[9px] text-green-500 font-bold">Dragon</span>
                 </div>
-                <div className="flex flex-col items-center">
-                  <svg width="20" height="44" viewBox="0 0 20 44">
-                    <rect x="9" y="2" width="2" height="36" fill="#dc2626" />
-                    <rect x="8" y="38" width="4" height="2" fill="#f87171" />
-                    <rect x="9" y="40" width="2" height="2" fill="#dc2626" />
-                  </svg>
-                  <span className="text-[9px] text-red-500">Grave</span>
+                <div className="flex flex-col items-center gap-1">
+                  <svg width="20" height="44" viewBox="0 0 20 44"><rect x="9" y="2" width="2" height="36" fill="#dc2626" /><rect x="8" y="38" width="4" height="2" fill="#f87171" /><rect x="9" y="40" width="2" height="2" fill="#dc2626" /></svg>
+                  <span className="text-[9px] text-red-600 font-bold">Grave</span>
                 </div>
-                <div className="flex flex-col items-center">
-                  <svg width="20" height="44" viewBox="0 0 20 44">
-                    <rect x="9" y="2" width="2" height="2" fill="#06b6d4" />
-                    <rect x="4" y="4" width="12" height="38" fill="#22d3ee" rx="1" />
-                    <rect x="9" y="42" width="2" height="2" fill="#06b6d4" />
-                  </svg>
-                  <span className="text-[9px] text-cyan-400">Marubozu</span>
+                <div className="flex flex-col items-center gap-1">
+                  <svg width="20" height="44" viewBox="0 0 20 44"><rect x="9" y="2" width="2" height="2" fill="#06b6d4" /><rect x="4" y="4" width="12" height="38" fill="#22d3ee" rx="1" /><rect x="9" y="42" width="2" height="2" fill="#06b6d4" /></svg>
+                  <span className="text-[9px] text-cyan-500 font-bold">Marubozu</span>
                 </div>
-                <div className="flex flex-col items-center">
-                  <svg width="20" height="44" viewBox="0 0 20 44">
-                    <rect x="9" y="2" width="2" height="2" fill="#10b981" />
-                    <rect x="4" y="4" width="12" height="34" fill="#34d399" rx="1" />
-                    <rect x="9" y="38" width="2" height="4" fill="#10b981" />
-                  </svg>
-                  <span className="text-[9px] text-emerald-400">Engulfing</span>
+                <div className="flex flex-col items-center gap-1">
+                  <svg width="20" height="44" viewBox="0 0 20 44"><rect x="9" y="2" width="2" height="2" fill="#10b981" /><rect x="4" y="4" width="12" height="34" fill="#34d399" rx="1" /><rect x="9" y="38" width="2" height="4" fill="#10b981" /></svg>
+                  <span className="text-[9px] text-emerald-500 font-bold">Engulfing</span>
                 </div>
               </div>
 
-              <div className="border-t border-surface-700 pt-2 text-[9px] space-y-1">
-                <p className="text-surface-300 text-center">👇 Nhảy đúng mô hình nến để ghi điểm cao!</p>
-                <p className="text-slate-300">▪ <b>Thân to</b> (Marubozu, Engulfing) = Nhảy cao + Điểm x2</p>
-                <p className="text-amber-400">▪ <b>Hammer/Dragonfly</b> = Đáy tiềm năng, nhảy boost</p>
-                <p className="text-red-400">▪ <b>Shooting/Gravestone</b> = Đỉnh nguy hiểm, cẩn thận!</p>
-                <p className="text-purple-400">▪ <b>Doji</b> = Cân bằng, có thể đổi hướng</p>
+              <div className="border-t border-slate-200 pt-3 text-[10px] space-y-1.5">
+                <p className="text-slate-500 font-medium">▪ <b className="text-slate-700">Big body</b> (Marubozu, Engulfing) → Score x2</p>
+                <p className="text-amber-600 font-medium">▪ <b>Hammer/Dragonfly</b> → Strong bottom, jump boost!</p>
+                <p className="text-red-500 font-medium">▪ <b>Shooting/Gravestone</b> → Danger top, watch out!</p>
+                <p className="text-purple-500 font-medium">▪ <b>Doji</b> → Indecision, direction may change</p>
               </div>
             </div>
 
-            <p className="text-xs text-surface-200">
-              ⬅️ ➡️ Di chuyển · SPACE/↑ Nhảy<br/>
-              Nhảy đúng mô hình = Combo x2 x3...
-            </p>
-            
+            <p className="text-xs text-slate-400 font-medium">← → Move &nbsp;·&nbsp; SPACE / ↑ Jump</p>
+
             <button
               onClick={startGame}
-              className="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl transition-colors"
+              className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-2xl transition-all shadow-xl shadow-emerald-500/30 active:scale-95 uppercase tracking-widest"
             >
-              BẮT ĐẦU HỌC →
+              START →
             </button>
           </div>
         </div>
       )}
 
-      {/* Mobile Controls */}
       {state.phase === 'playing' && (
         <div className="absolute bottom-4 left-4 right-4 flex justify-between items-center md:hidden">
           <button
-            onTouchStart={handleMoveLeft}
-            className="w-16 h-16 rounded-full bg-surface-700/80 text-2xl active:bg-surface-600"
+            onTouchStart={(e) => { e.preventDefault(); handleMoveLeft() }}
+            className="w-16 h-16 rounded-full bg-white/90 border border-slate-200 shadow-lg text-2xl active:bg-slate-50 flex items-center justify-center"
           >
-            ⬅️
+            {'<'}
           </button>
           <button
-            onTouchStart={handleJump}
-            className="w-20 h-20 rounded-full bg-emerald-500/80 text-2xl font-bold active:bg-emerald-600"
+            onTouchStart={(e) => { e.preventDefault(); handleJump() }}
+            className="w-20 h-20 rounded-full bg-emerald-500/90 shadow-xl shadow-emerald-500/30 text-sm font-black text-white active:bg-emerald-600 flex items-center justify-center"
           >
-            ⬆️
+            JUMP
           </button>
           <button
-            onTouchStart={handleMoveRight}
-            className="w-16 h-16 rounded-full bg-surface-700/80 text-2xl active:bg-surface-600"
+            onTouchStart={(e) => { e.preventDefault(); handleMoveRight() }}
+            className="w-16 h-16 rounded-full bg-white/90 border border-slate-200 shadow-lg text-2xl active:bg-slate-50 flex items-center justify-center"
           >
-            ➡️
+            {'>'}
           </button>
         </div>
       )}
 
+      {state.phase === 'over' && (
+        <div className="absolute inset-0 flex items-center justify-center bg-white/95 backdrop-blur-md z-50 p-6">
+          <div className="text-center space-y-8 max-w-sm">
+            <div className="text-7xl">🙀</div>
+            <h2 className="text-4xl font-black text-slate-900 tracking-tighter uppercase">Margin Call</h2>
+            <div className="bg-slate-50 p-8 rounded-[3rem] border border-slate-100">
+              <span className="text-[11px] font-black uppercase text-slate-400 block mb-1">Total Liquidation</span>
+              <span className="text-5xl font-black text-slate-900 font-mono">${state.score.toLocaleString()}</span>
+            </div>
+            <p className="text-sm text-slate-500 font-bold uppercase tracking-widest animate-pulse">Closing Position...</p>
+            <p className="text-[11px] text-slate-400 font-medium">The trend reversed unexpectedly. Keep jumping on strong patterns!</p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
+

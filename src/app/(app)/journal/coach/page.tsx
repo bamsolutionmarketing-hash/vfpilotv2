@@ -227,7 +227,7 @@ export default function CoachPage() {
   const activeInsights = insights
 
   return (
-    <div className="max-w-4xl mx-auto space-y-10 py-10">
+    <div className="max-w-3xl mx-auto space-y-10 py-10">
       <div className="space-y-2">
         <div className="flex items-center gap-3">
           <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest border border-emerald-100">

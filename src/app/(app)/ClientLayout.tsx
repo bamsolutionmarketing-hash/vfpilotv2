@@ -33,11 +33,11 @@ export default function ClientLayout({
       
       {/* Light Professional Header */}
       <header className="fixed top-0 left-0 right-0 z-[100] bg-white/80 backdrop-blur-md border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex items-center justify-between h-16">
-            <Link href="/home" className="text-2xl j-heading flex items-center gap-2 group">
-              <div className="w-8 h-8 rounded-lg bg-[#059669] flex items-center justify-center text-white group-hover:scale-110 transition-transform shadow-sm">
-                <Zap size={18} fill="currentColor" />
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="flex items-center justify-between h-14">
+            <Link href="/home" className="text-xl j-heading flex items-center gap-2 group">
+              <div className="w-7 h-7 rounded-lg bg-[#059669] flex items-center justify-center text-white group-hover:scale-110 transition-transform shadow-sm">
+                <Zap size={16} fill="currentColor" />
               </div>
               <span className="text-slate-900">VFPilot</span>
             </Link>
@@ -95,7 +95,7 @@ export default function ClientLayout({
       )}
 
       {/* Main content */}
-      <main className={isArcade ? "pt-16" : "pt-24"}>
+      <main className={isArcade ? "pt-14" : "pt-20"}>
         {children}
       </main>
 

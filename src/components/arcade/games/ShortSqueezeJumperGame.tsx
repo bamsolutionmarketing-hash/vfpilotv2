@@ -12,7 +12,7 @@ interface Platform {
   type: 'normal' | 'squeeze' | 'liquidity' | 'absorption' | 'distribution' | 'trap'
   isGreen: boolean
   strength: number // 1-5
-  absorptionLevel: number // 0-100% quỹ đang hấp thụ
+  absorptionLevel: number // 0-100% absorption
   label?: string
 }
 
@@ -23,7 +23,7 @@ interface Obstacle {
   width: number
   height: number
   type: 'resistance' | 'stop_hunt' | 'whale_wall'
-  warningTime: number // Frames còn lại trước khi xuất hiện
+  warningTime: number // Frames left before appearing
   active: boolean
   label: string
 }
@@ -34,7 +34,7 @@ interface LiquidityZone {
   y: number
   width: number
   height: number
-  amount: number // Thanh khoản có sẵn
+  amount: number // Available liquidity
   depleted: boolean
 }
 
@@ -58,15 +58,15 @@ interface GameState {
   onGround: boolean
   score: number
   height: number
-  fuel: number // Thanh khoản/fuel
+  fuel: number // Liquidity/fuel
   cameraY: number
   currentPlatform: Platform | null
   squeezeStreak: number
-  jumpCount: number // Số lần nhảy liên tiếp
-  lastJumpTime: number // Thời điểm nhảy cuối
-  jumpDelay: number // Delay giữa các lần nhảy
-  gravityMultiplier: number // Hệ số gravity (tăng khi bị hấp thụ)
-  whaleAction: 'accumulating' | 'distributing' | 'neutral' // Hành động của quỹ lớn
+  jumpCount: number // Consecutive jumps
+  lastJumpTime: number // Last jump frame
+  jumpDelay: number // Delay between jumps
+  gravityMultiplier: number // Gravity factor (increases when absorbed)
+  whaleAction: 'accumulating' | 'distributing' | 'neutral' // Whale behavior
   whaleIntensity: number // 0-100
 }
 
@@ -79,7 +79,7 @@ const BOOST_FORCE = -14
 const FUEL_MAX = 100
 const VIEW_BOX_WIDTH = 900
 const VIEW_BOX_HEIGHT = 900
-const JUMP_DELAY_FRAMES = 45 // ~0.75s delay giữa 2 lần nhảy
+const JUMP_DELAY_FRAMES = 45 // ~0.75s delay between 2 air jumps
 const PLATFORM_WIDTH = 90
 const PLATFORM_HEIGHT = 14
 const PLATFORM_GAP_Y = 80
@@ -134,7 +134,6 @@ export default function ShortSqueezeJumperGame({
     const id = platformCounter.current
     const x = Math.random() * (VIEW_BOX_WIDTH - PLATFORM_WIDTH - 40) + 20
     
-    // Whale behavior affects platform generation
     const rand = Math.random()
     let type: Platform['type'] = 'normal'
     let isGreen = Math.random() > 0.4
@@ -143,27 +142,23 @@ export default function ShortSqueezeJumperGame({
     let label = ''
     
     if (rand < 0.12) {
-      // Accumulation zone - quỹ đang hấp thụ (giá sideway nhưng tích lũy)
       type = 'absorption'
       isGreen = true
       strength = 2
       absorptionLevel = Math.random() * 30 + 50 // 50-80% absorption
       label = '🐋 ACCUM'
     } else if (rand < 0.22) {
-      // Distribution zone - quỹ đang phân phối (bán ra)
       type = 'distribution'
       isGreen = false
       strength = 1
       absorptionLevel = Math.random() * 20 // 0-20% absorption
       label = '🐋 DISTRIB'
     } else if (rand < 0.30) {
-      // Short squeeze zone
       type = 'squeeze'
       isGreen = true
       strength = 4
       label = '⚡ SQUEEZE'
     } else if (rand < 0.40) {
-      // Liquidity pool - vùng thanh khoản dày
       type = 'liquidity'
       isGreen = true
       strength = 3
@@ -207,7 +202,7 @@ export default function ShortSqueezeJumperGame({
       width: 70,
       height: 18,
       type,
-      warningTime: 120, // 2s warning (60fps)
+      warningTime: 120, // 2s warning
       active: false,
       label
     }
@@ -312,7 +307,6 @@ export default function ShortSqueezeJumperGame({
           const canJump = state.jumpDelay <= 0
           
           if (state.onGround) {
-            // Ground jump - reset counter
             setState(prev => ({ 
               ...prev, 
               velY: JUMP_FORCE * (1 - prev.gravityMultiplier * 0.1),
@@ -321,7 +315,6 @@ export default function ShortSqueezeJumperGame({
               lastJumpTime: now
             }))
           } else if (canJump && state.fuel > 15) {
-            // Air jump with delay and fuel
             const jumpNum = state.jumpCount + 1
             setState(prev => ({
               ...prev,
@@ -364,40 +357,31 @@ export default function ShortSqueezeJumperGame({
           squeezeStreak, jumpDelay, gravityMultiplier, whaleIntensity 
         } = prev
         
-        // Countdown jump delay
         if (jumpDelay > 0) jumpDelay--
         
-        // Horizontal movement
         if (keysPressed.current.has('ArrowLeft')) velX = -MOVE_SPEED
         else if (keysPressed.current.has('ArrowRight')) velX = MOVE_SPEED
         else velX *= 0.9
 
-        // Calculate gravity with absorption effect
-        // When absorption is high, gravity increases (harder to go up)
         const currentGravity = BASE_GRAVITY * gravityMultiplier * (1 + whaleIntensity / 200)
         velY += currentGravity * dt
         playerY += velY * dt
         playerX += velX * dt
 
-        // Wrap screen
         if (playerX < -PLAYER_SIZE) playerX = VIEW_BOX_WIDTH
         if (playerX > VIEW_BOX_WIDTH) playerX = -PLAYER_SIZE
 
-        // Camera follow
         const screenY = playerY - cameraY
         if (screenY < 300) cameraY = playerY - 300
 
-        // Update height
         const currentHeight = Math.max(0, Math.floor((VIEW_BOX_HEIGHT - playerY) / 10))
         if (currentHeight > height) {
           height = currentHeight
           onScore(currentHeight - prev.height)
         }
 
-        // Regenerate fuel
         if (fuel < FUEL_MAX) fuel += 0.08
 
-        // Check liquidity zone collision
         setLiquidityZones(prevZones => {
           return prevZones.map(zone => {
             if (!zone.depleted &&
@@ -413,7 +397,6 @@ export default function ShortSqueezeJumperGame({
           })
         })
 
-        // Collision with platforms
         onGround = false
         let landedPlatform: Platform | null = null
         let newGravityMultiplier = gravityMultiplier
@@ -432,7 +415,6 @@ export default function ShortSqueezeJumperGame({
             
             switch (plat.type) {
               case 'absorption':
-                // Quỹ đang hấp thụ - giảm lực nhảy nhưng tích accumulation
                 bounceForce = JUMP_FORCE * (1 - plat.absorptionLevel / 200)
                 newGravityMultiplier = 1 + plat.absorptionLevel / 100
                 newWhaleIntensity = plat.absorptionLevel
@@ -441,7 +423,6 @@ export default function ShortSqueezeJumperGame({
                 break
                 
               case 'distribution':
-                // Quỹ phân phối - rất khó nhảy, gravity tăng mạnh
                 bounceForce = JUMP_FORCE * 0.4
                 newGravityMultiplier = 1.5
                 newWhaleIntensity = 80
@@ -450,7 +431,6 @@ export default function ShortSqueezeJumperGame({
                 break
                 
               case 'squeeze':
-                // Short squeeze - boost mạnh, xóa gravity penalty
                 bounceForce = BOOST_FORCE
                 newGravityMultiplier = 1
                 newWhaleIntensity = 0
@@ -487,14 +467,12 @@ export default function ShortSqueezeJumperGame({
           }
         }
 
-        // Check obstacle collision
         for (const obs of obstacles) {
           if (obs.active &&
               playerX + PLAYER_SIZE > obs.x &&
               playerX < obs.x + obs.width &&
               playerY + PLAYER_SIZE > obs.y &&
               playerY < obs.y + obs.height) {
-            // Hit obstacle - knockback and penalty
             velY = JUMP_FORCE * 0.3
             fuel = Math.max(0, fuel - 20)
             newGravityMultiplier = 1.3
@@ -502,7 +480,6 @@ export default function ShortSqueezeJumperGame({
           }
         }
 
-        // Game over check
         if (playerY - cameraY > VIEW_BOX_HEIGHT + 250) {
           onComplete(height)
           return { ...prev, phase: 'gameover' }
@@ -519,7 +496,6 @@ export default function ShortSqueezeJumperGame({
         }
       })
 
-      // Update obstacles - countdown warnings then activate
       setObstacles(prevObs => {
         return prevObs.map(obs => {
           if (!obs.active && obs.warningTime > 0) {
@@ -531,24 +507,20 @@ export default function ShortSqueezeJumperGame({
         }).filter(obs => obs.y < state.cameraY + VIEW_BOX_HEIGHT + 300)
       })
 
-      // Cleanup liquidity zones too far below
       setLiquidityZones(prevZones => 
         prevZones.filter(zone => zone.y < state.cameraY + VIEW_BOX_HEIGHT + 200)
       )
 
-      // Generate new world elements
       setPlatforms(prevPlats => {
         const highestPlat = prevPlats.reduce((min, p) => p.y < min ? p.y : min, prevPlats[0]?.y || 0)
         
         if (highestPlat > state.cameraY - 400) {
           const newPlat = generatePlatform(highestPlat - PLATFORM_GAP_Y)
           
-          // Occasionally add obstacle ahead
           if (Math.random() < 0.25) {
             setObstacles(prev => [...prev, generateObstacle(newPlat.y - PLATFORM_GAP_Y / 3)])
           }
           
-          // Occasionally add liquidity zone
           if (Math.random() < 0.35) {
             setLiquidityZones(prev => [...prev, generateLiquidityZone(newPlat.y)])
           }
@@ -558,19 +530,16 @@ export default function ShortSqueezeJumperGame({
         return prevPlats.filter(p => p.y < state.cameraY + VIEW_BOX_HEIGHT + 200)
       })
 
-      // Update particles
       setParticles(prev => 
         prev
           .map(p => ({ ...p, x: p.x + p.vx, y: p.y + p.vy, life: p.life - 1 }))
           .filter(p => p.life > 0)
       )
 
-      // Update warnings display
       setWarnings(() => {
         const activeWarnings: {x: number, y: number, text: string, time: number}[] = []
         obstacles.forEach(obs => {
           if (!obs.active && obs.warningTime > 0 && obs.warningTime < 90) {
-            // Show warning when close to appearing
             activeWarnings.push({
               x: obs.x,
               y: obs.y,
@@ -591,7 +560,6 @@ export default function ShortSqueezeJumperGame({
     }
   }, [state.phase, state.cameraY, isPaused, platforms, obstacles, generatePlatform, generateObstacle, generateLiquidityZone, createParticles, onScore, onComplete])
 
-  // Touch controls
   const handleJump = () => {
     if (state.phase === 'ready') {
       startGame()
@@ -625,8 +593,7 @@ export default function ShortSqueezeJumperGame({
   const handleMoveRight = () => setState(prev => ({ ...prev, velX: MOVE_SPEED }))
 
   return (
-    <div className="relative w-full h-full bg-surface-900 overflow-hidden select-none">
-      {/* Game Area */}
+    <div className="relative w-full h-full bg-[#fafafa] overflow-hidden select-none">
       <div className="w-full h-full relative">
         <svg
           width="100%"
@@ -635,20 +602,18 @@ export default function ShortSqueezeJumperGame({
           preserveAspectRatio="xMidYMid slice"
           className="absolute inset-0"
         >
-        {/* Background */}
         <defs>
           <linearGradient id="skyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#0f172a" />
-            <stop offset={50 + state.whaleIntensity / 2 + '%'} stopColor={state.whaleAction === 'accumulating' ? '#1e1b4b' : state.whaleAction === 'distributing' ? '#2a1818' : '#1e293b'} />
-            <stop offset="100%" stopColor="#334155" />
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset={50 + state.whaleIntensity / 2 + '%'} stopColor={state.whaleAction === 'accumulating' ? '#f0f9ff' : state.whaleAction === 'distributing' ? '#fff1f2' : '#fafafa'} />
+            <stop offset="100%" stopColor="#f8fafc" />
           </linearGradient>
         </defs>
         <rect width="100%" height="100%" fill="url(#skyGradient)" />
 
-        {/* Grid lines with absorption effect */}
         {Array.from({ length: 15 }).map((_, i) => {
           const y = Math.floor(state.cameraY / 100) * 100 + i * 100
-          const opacity = 0.3 - (state.gravityMultiplier - 1) * 0.1
+          const opacity = 0.2 - (state.gravityMultiplier - 1) * 0.05
           return (
             <line
               key={i}
@@ -656,15 +621,14 @@ export default function ShortSqueezeJumperGame({
               y1={y}
               x2={VIEW_BOX_WIDTH}
               y2={y}
-              stroke="#334155"
+              stroke="#e2e8f0"
               strokeWidth="0.5"
               strokeDasharray="5,5"
-              opacity={Math.max(0.1, opacity)}
+              opacity={Math.max(0.05, opacity)}
             />
           )
         })}
 
-        {/* Liquidity Zones */}
         {liquidityZones.map((zone) => (
           !zone.depleted && (
             <g key={zone.id}>
@@ -673,29 +637,28 @@ export default function ShortSqueezeJumperGame({
                 y={zone.y}
                 width={zone.width}
                 height={zone.height}
-                fill="rgba(16, 185, 129, 0.2)"
+                fill="rgba(16, 185, 129, 0.05)"
                 stroke="#10b981"
                 strokeWidth="2"
                 strokeDasharray="4,4"
-                rx="4"
+                rx="8"
               >
-                <animate attributeName="opacity" values="0.3;0.6;0.3" dur="2s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.3;0.7;0.3" dur="2s" repeatCount="indefinite" />
               </rect>
-              <text x={zone.x + zone.width/2} y={zone.y - 5} textAnchor="middle" fill="#10b981" fontSize="10">💧 +{Math.floor(zone.amount)}</text>
+              <text x={zone.x + zone.width/2} y={zone.y - 5} textAnchor="middle" fill="#10b981" fontSize="11" fontWeight="bold">💧 +{Math.floor(zone.amount)}</text>
             </g>
           )
         ))}
 
-        {/* Platforms */}
         {platforms.map((plat) => {
           const getColor = () => {
             switch (plat.type) {
-              case 'absorption': return '#8b5cf6' // Purple for accumulation
-              case 'distribution': return '#ef4444' // Red for distribution
+              case 'absorption': return '#8b5cf6'
+              case 'distribution': return '#f43f5e'
               case 'squeeze': return '#f59e0b'
               case 'liquidity': return '#10b981'
-              case 'trap': return '#64748b'
-              default: return plat.isGreen ? '#10b981' : '#ef4444'
+              case 'trap': return '#94a3b8'
+              default: return plat.isGreen ? '#10b981' : '#f43f5e'
             }
           }
           const color = getColor()
@@ -703,46 +666,25 @@ export default function ShortSqueezeJumperGame({
           
           return (
             <g key={plat.id}>
-              {/* Platform shadow */}
-              <rect
-                x={plat.x + 2}
-                y={plat.y + 2}
-                width={plat.width}
-                height={plat.height}
-                fill="rgba(0,0,0,0.3)"
-                rx="2"
-              />
-              
-              {/* Platform body */}
               <rect
                 x={plat.x}
                 y={plat.y}
                 width={plat.width}
                 height={plat.height}
                 fill={color}
-                stroke={color}
-                strokeWidth="2"
-                rx="2"
-                opacity={0.8 + (plat.strength / 10)}
+                rx="7"
+                opacity={0.85 + (plat.strength / 15)}
               />
               
-              {/* Absorption level indicator (for accumulation/distribution) */}
               {(plat.type === 'absorption' || plat.type === 'distribution') && (
                 <>
-                  <rect
-                    x={plat.x}
-                    y={plat.y - 6}
-                    width={plat.width}
-                    height={4}
-                    fill="#334155"
-                    rx="2"
-                  />
+                  <rect x={plat.x} y={plat.y - 6} width={plat.width} height={4} fill="#f1f5f9" rx="2" />
                   <rect
                     x={plat.x}
                     y={plat.y - 6}
                     width={absorptionBarWidth}
                     height={4}
-                    fill={plat.type === 'absorption' ? '#22c55e' : '#ef4444'}
+                    fill={plat.type === 'absorption' ? '#8b5cf6' : '#f43f5e'}
                     rx="2"
                   >
                     <animate attributeName="width" values={`${absorptionBarWidth-5};${absorptionBarWidth+5};${absorptionBarWidth-5}`} dur="1s" repeatCount="indefinite" />
@@ -750,9 +692,8 @@ export default function ShortSqueezeJumperGame({
                 </>
               )}
               
-              {/* Label */}
               {plat.label && (
-                <text x={plat.x + plat.width/2} y={plat.y - 12} textAnchor="middle" fill={color} fontSize="9" fontWeight="bold">
+                <text x={plat.x + plat.width/2} y={plat.y - 12} textAnchor="middle" fill={color} fontSize="10" fontWeight="black">
                   {plat.label}
                 </text>
               )}
@@ -760,7 +701,6 @@ export default function ShortSqueezeJumperGame({
           )
         })}
 
-        {/* Obstacle warnings (before they appear) */}
         {obstacles.map((obs) => {
           if (!obs.active && obs.warningTime > 0 && obs.warningTime < 90) {
             const warningOpacity = obs.warningTime / 90
@@ -775,12 +715,13 @@ export default function ShortSqueezeJumperGame({
                   stroke="#f59e0b"
                   strokeWidth="2"
                   strokeDasharray="5,5"
+                  rx="6"
                   opacity={warningOpacity}
                 >
-                  <animate attributeName="stroke-opacity" values="1;0.3;1" dur="0.5s" repeatCount="indefinite" />
+                  <animate attributeName="stroke-opacity" values="1;0.2;1" dur="0.4s" repeatCount="indefinite" />
                 </rect>
-                <text x={obs.x + obs.width/2} y={obs.y - 8} textAnchor="middle" fill="#f59e0b" fontSize="10" opacity={warningOpacity}>
-                  ⚠️ {obs.label} ({Math.ceil(obs.warningTime / 60)}s)
+                <text x={obs.x + obs.width/2} y={obs.y - 8} textAnchor="middle" fill="#f59e0b" fontSize="11" fontWeight="bold" opacity={warningOpacity}>
+                  ⚠️ {obs.label}
                 </text>
               </g>
             )
@@ -788,7 +729,6 @@ export default function ShortSqueezeJumperGame({
           return null
         })}
 
-        {/* Active obstacles */}
         {obstacles.map((obs) => obs.active && (
           <g key={obs.id}>
             <rect
@@ -796,201 +736,168 @@ export default function ShortSqueezeJumperGame({
               y={obs.y}
               width={obs.width}
               height={obs.height}
-              fill={obs.type === 'stop_hunt' ? '#dc2626' : obs.type === 'whale_wall' ? '#7c3aed' : '#ea580c'}
+              fill={obs.type === 'stop_hunt' ? '#f43f5e' : obs.type === 'whale_wall' ? '#8b5cf6' : '#f97316'}
               stroke="#fff"
               strokeWidth="2"
-              rx="4"
+              rx="6"
             >
-              <animate attributeName="opacity" values="0.8;1;0.8" dur="0.3s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.9;1;0.9" dur="0.3s" repeatCount="indefinite" />
             </rect>
-            <text x={obs.x + obs.width/2} y={obs.y + obs.height/2 + 4} textAnchor="middle" fill="#fff" fontSize="10">
+            <text x={obs.x + obs.width/2} y={obs.y + obs.height/2 + 4} textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold">
               {obs.type === 'stop_hunt' ? '🎯' : obs.type === 'whale_wall' ? '🐋' : '🧱'}
             </text>
           </g>
         ))}
 
-        {/* Player (Rocket) */}
         <g transform={`translate(${state.playerX}, ${state.playerY})`}>
-          {/* Rocket body */}
-          <rect x="8" y="0" width="8" height="20" fill={state.gravityMultiplier > 1.2 ? '#ef4444' : '#f97316'} rx="4" />
-          <polygon points="12,0 16,8 8,8" fill="#ea580c" />
-          <circle cx="12" cy="8" r="3" fill="#38bdf8" />
-          <polygon points="4,14 8,14 8,20" fill="#ea580c" />
-          <polygon points="16,14 20,14 16,20" fill="#ea580c" />
+          <rect x="8" y="0" width="12" height="24" fill={state.gravityMultiplier > 1.2 ? '#f43f5e' : '#f97316'} rx="6" />
+          <polygon points="14,0 20,10 8,10" fill="#ea580c" />
+          <circle cx="14" cy="10" r="4" fill="#bae6fd" />
           
-          {/* Flame */}
           {state.velY < -2 && (
             <polygon
-              points={`8,20 12,${28 + state.jumpCount * 3} 16,20`}
-              fill={state.jumpDelay > 0 ? '#64748b' : state.fuel < 20 ? '#ef4444' : '#f59e0b'}
-              opacity="0.8"
+              points={`8,24 14,${32 + state.jumpCount * 4} 20,24`}
+              fill={state.jumpDelay > 0 ? '#cbd5e1' : state.fuel < 20 ? '#f43f5e' : '#f59e0b'}
+              opacity="0.9"
             >
-              <animate attributeName="points" values={`8,20 12,28 16,20;8,20 12,32 16,20;8,20 12,28 16,20`} dur="0.15s" repeatCount="indefinite" />
+              <animate attributeName="points" values={`8,24 14,32 20,24;8,24 14,36 20,24;8,24 14,32 20,24`} dur="0.1s" repeatCount="indefinite" />
             </polygon>
-          )}
-          
-          {/* Jump delay indicator */}
-          {state.jumpDelay > 0 && (
-            <circle cx="12" cy="-8" r="4" fill="#f59e0b" opacity={state.jumpDelay / JUMP_DELAY_FRAMES}>
-              <animate attributeName="r" values="4;6;4" dur="0.3s" repeatCount="indefinite" />
-            </circle>
           )}
         </g>
 
-        {/* Particles */}
         {particles.map((p) => (
-          <circle
-            key={p.id}
-            cx={p.x}
-            cy={p.y}
-            r={p.size}
-            fill={p.color}
-            opacity={p.life / 40}
-          />
+          <circle key={p.id} cx={p.x} cy={p.y} r={p.size} fill={p.color} opacity={p.life / 40} />
         ))}
       </svg>
+      </div>
 
-      {/* HUD */}
-      <div className="absolute top-2 left-2 right-2 flex justify-between items-start">
-        <div className="glass px-2 py-1 rounded-lg">
-          <span className="text-xs text-surface-300">Độ cao:</span>
-          <span className="ml-1 font-bold text-amber-400">{state.height}m</span>
+      <div className="absolute top-4 left-4 right-4 flex justify-between items-start pointer-events-none">
+        <div className="bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm px-4 py-2 rounded-2xl flex items-center gap-4">
+          <div className="flex flex-col">
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Height</span>
+            <span className="font-black text-slate-900">{state.height}m</span>
+          </div>
           {state.squeezeStreak > 1 && (
-            <span className="ml-1 text-xs text-orange-400">⚡x{state.squeezeStreak}</span>
+            <span className="text-[10px] font-black text-orange-500 bg-orange-50 px-2 py-0.5 rounded-full">⚡x{state.squeezeStreak} squeeze!</span>
           )}
         </div>
         
-        <div className="flex gap-2">
-          {/* Gravity indicator */}
-          <div className="glass px-2 py-1 rounded-lg">
-            <span className="text-xs text-surface-300">Trọng lực:</span>
-            <span className={`ml-1 text-xs font-bold ${state.gravityMultiplier > 1.3 ? 'text-red-400' : state.gravityMultiplier > 1.1 ? 'text-amber-400' : 'text-emerald-400'}`}>
+        <div className="flex gap-3">
+          <div className="bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm px-4 py-2 rounded-2xl flex flex-col items-center">
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Gravity</span>
+            <span className={`font-black ${state.gravityMultiplier > 1.3 ? 'text-red-500' : 'text-slate-900'}`}>
               {state.gravityMultiplier.toFixed(1)}x
             </span>
           </div>
           
-          {/* Whale indicator */}
           {state.whaleIntensity > 30 && (
-            <div className="glass px-2 py-1 rounded-lg">
-              <span className="text-xs text-surface-400">Quỹ lớn:</span>
-              <span className={`ml-1 text-xs font-bold ${state.whaleAction === 'accumulating' ? 'text-purple-400' : 'text-red-400'}`}>
-                {state.whaleAction === 'accumulating' ? '🐋 Hấp thụ' : '🐋 Phân phối'}
+            <div className="bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm px-4 py-2 rounded-2xl flex items-center gap-2 animate-in fade-in zoom-in">
+              <span className="text-xl">🐋</span>
+              <span className={`text-[10px] font-black uppercase tracking-widest ${state.whaleAction === 'accumulating' ? 'text-purple-500' : 'text-red-500'}`}>
+                {state.whaleAction === 'accumulating' ? 'ACCUMULATING' : 'DISTRIBUTING'}
               </span>
             </div>
           )}
         </div>
         
-        <div className="glass px-2 py-1 rounded-lg">
-          <span className="text-xs text-surface-300">Nhiên liệu:</span>
-          <div className="w-16 h-2 bg-surface-700 rounded-full mt-0.5">
+        <div className="bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm px-4 py-2 rounded-2xl flex flex-col w-32">
+          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Fuel</span>
+          <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
             <div 
-              className={`h-full rounded-full transition-all ${state.fuel < 20 ? 'bg-red-500' : 'bg-emerald-500'}`}
+              className={`h-full transition-all duration-300 ${state.fuel < 25 ? 'bg-red-500' : 'bg-emerald-500'}`}
               style={{ width: `${state.fuel}%` }}
             />
           </div>
         </div>
       </div>
 
-      {/* Jump delay warning */}
       {state.jumpDelay > 0 && (
-        <div className="absolute top-12 left-1/2 -translate-x-1/2 text-center">
-          <span className="text-xs text-amber-400">⏳ Chờ nhảy... {Math.ceil(state.jumpDelay / 60)}s</span>
+        <div className="absolute top-20 left-1/2 -translate-x-1/2 bg-amber-500 text-white text-[10px] font-black px-3 py-1 rounded-full shadow-lg animate-pulse">
+          COOLDOWN: {Math.ceil(state.jumpDelay / 15) / 4}s
         </div>
       )}
 
-      {/* Platform info */}
-      {state.currentPlatform && (
-        <div className="absolute top-16 left-1/2 -translate-x-1/2 glass px-3 py-1 rounded-xl animate-in fade-in">
-          <div className="text-xs text-center">
-            {state.currentPlatform.type === 'absorption' && (
-              <span className="text-purple-400">🐋 Quỹ hấp thụ {Math.floor(state.currentPlatform.absorptionLevel)}% - Gravity tăng!</span>
-            )}
-            {state.currentPlatform.type === 'distribution' && (
-              <span className="text-red-400">🐋 Quỹ bán ra - Rất khó nhảy!</span>
-            )}
-            {state.currentPlatform.type === 'squeeze' && (
-              <span className="text-amber-400">⚡ SHORT SQUEEZE! Boost mạnh!</span>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Ready Screen */}
       {state.phase === 'ready' && (
-        <div className="absolute inset-0 flex items-center justify-center bg-surface-900/90 backdrop-blur-sm z-50 overflow-auto">
-          <div className="text-center space-y-3 max-w-sm px-4 py-4">
-            <div className="text-4xl">🚀</div>
-            <h2 className="text-lg font-bold">Short Squeeze Jumper</h2>
-            <p className="text-xs text-surface-200">
-              Nhảy lên theo đà short covering. Tránh vùng quỹ lớn đang hấp thụ/phân phối.
+        <div className="absolute inset-0 flex items-center justify-center bg-white/95 backdrop-blur-sm z-50 overflow-auto">
+          <div className="text-center space-y-6 max-w-sm px-8 py-10 w-full">
+            <div className="text-6xl">🚀</div>
+            <h2 className="text-3xl font-black text-slate-900">Short Squeeze Jumper</h2>
+            <p className="text-sm text-slate-500 font-medium">
+              Ride the short squeeze momentum! Avoid whale accumulation and distribution zones.
             </p>
             
-            <div className="glass rounded-xl p-3 space-y-2 text-left text-xs">
-              <p className="text-surface-200 font-bold">📊 Cơ chế:</p>
-              <p className="text-purple-400">🐋 Accumulation - Hấp thụ, gravity tăng</p>
-              <p className="text-red-400">🐋 Distribution - Phân phối, rất khó nhảy</p>
-              <p className="text-amber-400">⚡ Squeeze - Boost mạnh, xóa penalty</p>
-              <p className="text-emerald-400">💧 Liquidity - Nạp nhiên liệu</p>
-              <p className="text-surface-300 mt-2">⏳ Nhảy 2 lần có delay 0.75s</p>
-              <p className="text-surface-300">⚠️ Vật cản được cảnh báo trước</p>
+            <div className="bg-slate-50 rounded-3xl p-5 space-y-4 text-left border border-slate-100">
+              <div className="flex items-start gap-3">
+                <span className="text-xl">🐋</span>
+                <div>
+                  <p className="text-[11px] font-black text-purple-600 uppercase">Accumulation</p>
+                  <p className="text-[10px] text-slate-500">Gravity increases, harder to jump high.</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="text-xl">🐋</span>
+                <div>
+                  <p className="text-[11px] font-black text-red-600 uppercase">Distribution</p>
+                  <p className="text-[10px] text-slate-500">Very heavy gravity, risky area.</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="text-xl">⚡</span>
+                <div>
+                  <p className="text-[11px] font-black text-amber-600 uppercase">Short Squeeze</p>
+                  <p className="text-[10px] text-slate-500">Massive boost and clears all penalties!</p>
+                </div>
+              </div>
             </div>
             
             <button
               onClick={startGame}
-              className="px-6 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl transition-colors"
+              className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-2xl transition-all shadow-xl shadow-emerald-500/30 active:scale-95 uppercase tracking-widest"
             >
-              BẮT ĐẦU NHẢY →
+              START MISSION →
             </button>
           </div>
         </div>
       )}
 
-      {/* Game Over */}
       {state.phase === 'gameover' && (
-        <div className="absolute inset-0 flex items-center justify-center bg-surface-900/95 backdrop-blur-sm z-50">
-          <div className="text-center space-y-3">
-            <div className="text-4xl">💥</div>
-            <h2 className="text-lg font-bold">Rơi xuống!</h2>
-            <div className="text-2xl font-bold text-amber-400">{state.height}m</div>
-            <p className="text-xs text-surface-300">
-              {state.height > 800 ? 'Short squeeze master! Bạn đã vượt qua cả quỹ lớn!' : 
-               state.height > 400 ? 'Không tệ! Cần tránh accumulation zones tốt hơn.' : 
-               'Thử lại! Tích nhiên liệu và chờ đúng thời điểm squeeze.'}
+        <div className="absolute inset-0 flex items-center justify-center bg-white/95 backdrop-blur-md z-50">
+          <div className="text-center space-y-6 max-w-sm px-8 py-10">
+            <div className="text-6xl">💥</div>
+            <h2 className="text-3xl font-black text-slate-900 italic">MISSION ENDED</h2>
+            <div className="text-5xl font-black text-emerald-500">{state.height}m</div>
+            <p className="text-sm text-slate-500 font-medium">
+              {state.height > 800 ? 'Absolute short squeeze master! You beat the whales!' : 
+               state.height > 400 ? 'Not bad! Watch out for those accumulation zones next time.' : 
+               'Try again! Focus on liquidity and wait for the squeeze.'}
             </p>
-            <button
-              onClick={startGame}
-              className="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl"
-            >
-              Chơi lại ↻
-            </button>
+            <p className="text-sm text-slate-500 font-bold uppercase tracking-widest animate-pulse">Closing Mission...</p>
           </div>
         </div>
       )}
 
-      {/* Mobile Controls */}
       {state.phase === 'playing' && (
-        <div className="absolute bottom-20 left-4 right-4 flex justify-between items-center md:hidden">
+        <div className="absolute bottom-10 left-6 right-6 flex justify-between items-center md:hidden">
           <button
-            onTouchStart={handleMoveLeft}
-            className="w-14 h-14 rounded-full bg-surface-700/80 text-xl active:bg-surface-600"
+            onTouchStart={(e) => { e.preventDefault(); handleMoveLeft() }}
+            className="w-16 h-16 rounded-full bg-white/90 border border-slate-200 shadow-lg text-2xl active:bg-slate-50 flex items-center justify-center"
           >
-            ⬅️
+            {'<'}
           </button>
           <button
-            onTouchStart={handleJump}
-            className="w-18 h-18 rounded-full bg-emerald-500/80 text-xl font-bold active:bg-emerald-600"
+            onTouchStart={(e) => { e.preventDefault(); handleJump() }}
+            className="w-20 h-20 rounded-full bg-emerald-500/90 shadow-xl shadow-emerald-500/30 text-sm font-black text-white active:bg-emerald-600 flex items-center justify-center"
           >
-            {state.jumpDelay > 0 ? '⏳' : '⬆️'}
+            {state.jumpDelay > 0 ? '⏳' : 'BOOST'}
           </button>
           <button
-            onTouchStart={handleMoveRight}
-            className="w-14 h-14 rounded-full bg-surface-700/80 text-xl active:bg-surface-600"
+            onTouchStart={(e) => { e.preventDefault(); handleMoveRight() }}
+            className="w-16 h-16 rounded-full bg-white/90 border border-slate-200 shadow-lg text-2xl active:bg-slate-50 flex items-center justify-center"
           >
-            ➡️
+            {'>'}
           </button>
         </div>
       )}
-      </div>
     </div>
   )
 }
