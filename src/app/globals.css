@@ -71,16 +71,16 @@
 
   /* Tech Typography */
   .j-heading {
-    @apply font-black tracking-tighter text-slate-900 uppercase;
-    letter-spacing: -0.05em;
+    @apply font-black tracking-tight text-slate-900;
+    letter-spacing: -0.02em;
   }
 
   .j-data-label {
-    @apply text-[9px] font-black text-slate-400 uppercase tracking-[0.2em];
+    @apply text-[10px] font-bold text-slate-400 uppercase tracking-widest;
   }
 
   .j-data-value {
-    @apply text-xl font-black text-slate-900 tracking-tighter;
+    @apply text-xl font-black text-slate-900 tracking-tight;
   }
 
   /* Technical Specs Table */

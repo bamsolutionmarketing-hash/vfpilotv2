@@ -12,9 +12,9 @@ export const VFC_CURRENCY = 'VFC'
 export const DAILY_XP_CAP = 50
 
 export const BET_CONFIG = {
-  easy:   { bet: 100, winPayout: 160,  label: 'Dễ' },
-  medium: { bet: 250, winPayout: 425,  label: 'Trung bình' },
-  hard:   { bet: 500, winPayout: 900,  label: 'Khó' },
+  easy:   { bet: 100, winPayout: 150,  label: 'Dễ' },
+  medium: { bet: 250, winPayout: 400,  label: 'Trung bình' },
+  hard:   { bet: 500, winPayout: 850,  label: 'Khó' },
 } as const
 
 export type GameDifficulty = keyof typeof BET_CONFIG

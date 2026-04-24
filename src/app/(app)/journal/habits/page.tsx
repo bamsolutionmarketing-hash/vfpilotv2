@@ -57,19 +57,19 @@ const INIT_HABITS: Habit[] = [
 ]
 
 const CHALLENGES = [
-  { id: 'c01', cat: 'Journal', name: '7 ngày liên tiếp', desc: 'Viết nhật ký 7 ngày liên tiếp', days: 7, xp: 100, icon: '📓' },
-  { id: 'c02', cat: 'Journal', name: 'Pre-trade master', desc: 'Viết 10 pre-trade journal', days: 10, xp: 100, icon: '✍️' },
-  { id: 'c03', cat: 'Journal', name: 'Daily reviewer', desc: 'Viết 7 daily review', days: 7, xp: 100, icon: '📋' },
-  { id: 'c04', cat: 'Discipline', name: 'Kỷ luật 7 ngày', desc: 'Plan adherence 100% trong 7 ngày', days: 7, xp: 100, icon: '📏' },
-  { id: 'c05', cat: 'Discipline', name: 'No overtrading', desc: 'Tối đa 3 lệnh/ngày trong 7 ngày', days: 7, xp: 100, icon: '🛡️' },
-  { id: 'c06', cat: 'Discipline', name: 'SL always', desc: 'Luôn đặt SL trong 10 lệnh', days: 10, xp: 100, icon: '🎯' },
-  { id: 'c07', cat: 'Emotion', name: 'Zen 7 ngày', desc: 'Emotion score >= 70 trong 7 ngày', days: 7, xp: 100, icon: '🧘' },
-  { id: 'c08', cat: 'Emotion', name: 'No FOMO', desc: 'Không trade FOMO trong 7 ngày', days: 7, xp: 100, icon: '😤' },
-  { id: 'c09', cat: 'Emotion', name: 'Calm after loss', desc: 'Không trade lại sau 3 lệnh thua liên tiếp', days: 7, xp: 100, icon: '🌊' },
-  { id: 'c10', cat: 'Habits', name: 'Habit 7 ngày', desc: 'Hoàn thành >= 80% habits trong 7 ngày', days: 7, xp: 100, icon: '📅' },
-  { id: 'c11', cat: 'Habits', name: 'Habit 30 ngày', desc: 'Hoàn thành >= 80% habits trong 30 ngày', days: 30, xp: 200, icon: '💎' },
-  { id: 'c12', cat: 'Learning', name: 'Test hoàn thành', desc: 'Hoàn thành Trader Test 40Q', days: 1, xp: 100, icon: '🧪' },
-  { id: 'c13', cat: 'Learning', name: 'AI Coach', desc: 'Chat với AI Coach 5 lần', days: 5, xp: 50, icon: '🤖' },
+  { id: 'c01', cat: 'Journal', name: '5 ngày liên tiếp', desc: 'Viết nhật ký 5 ngày liên tiếp', days: 5, xp: 250, icon: '📓' },
+  { id: 'c02', cat: 'Journal', name: 'Pre-trade master', desc: 'Viết 10 pre-trade journal', days: 10, xp: 400, icon: '✍️' },
+  { id: 'c03', cat: 'Journal', name: 'Daily reviewer', desc: 'Viết 5 daily review', days: 5, xp: 200, icon: '📋' },
+  { id: 'c04', cat: 'Discipline', name: 'Kỷ luật 5 ngày', desc: 'Plan adherence 100% trong 5 ngày', days: 5, xp: 300, icon: '📏' },
+  { id: 'c05', cat: 'Discipline', name: 'No overtrading', desc: 'Tối đa 3 lệnh/ngày trong 5 ngày', days: 5, xp: 300, icon: '🛡️' },
+  { id: 'c06', cat: 'Discipline', name: 'SL always', desc: 'Luôn đặt SL trong 10 lệnh', days: 10, xp: 500, icon: '🎯' },
+  { id: 'c07', cat: 'Emotion', name: 'Zen 5 ngày', desc: 'Emotion score >= 70 trong 5 ngày', days: 5, xp: 350, icon: '🧘' },
+  { id: 'c08', cat: 'Emotion', name: 'No FOMO', desc: 'Không trade FOMO trong 5 ngày', days: 5, xp: 350, icon: '😤' },
+  { id: 'c09', cat: 'Emotion', name: 'Calm after loss', desc: 'Không trade lại sau 3 lệnh thua liên tiếp', days: 5, xp: 400, icon: '🌊' },
+  { id: 'c10', cat: 'Habits', name: 'Habit 5 ngày', desc: 'Hoàn thành >= 80% habits trong 5 ngày', days: 5, xp: 300, icon: '📅' },
+  { id: 'c11', cat: 'Habits', name: 'Habit 21 ngày', desc: 'Hoàn thành >= 80% habits trong 21 ngày', days: 21, xp: 1200, icon: '💎' },
+  { id: 'c12', cat: 'Learning', name: 'Test hoàn thành', desc: 'Hoàn thành Trader Test 40Q', days: 1, xp: 500, icon: '🧪' },
+  { id: 'c13', cat: 'Learning', name: 'AI Coach', desc: 'Chat với AI Coach 5 lần', days: 5, xp: 150, icon: '🤖' },
 ]
 
 // ── Radial Chart (arc rings × day segments, matches habit-planner.jsx) ─────────
@@ -496,7 +496,10 @@ function ChallengesView() {
                     <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">• {ch.days} Days</span>
                   </div>
                 </div>
-                <button className="px-4 py-2 rounded-xl bg-slate-900 text-white text-[10px] font-black hover:bg-slate-800 transition-all shadow-lg shadow-slate-100 uppercase tracking-widest">
+                <button 
+                  onClick={() => alert(`[SYNC] Đã kích hoạt giao thức: ${ch.name}\nHệ thống đang theo dõi tiến độ của bạn.`)}
+                  className="px-4 py-2 rounded-xl bg-slate-900 text-white text-[10px] font-black hover:bg-slate-800 transition-all shadow-lg shadow-slate-100 uppercase tracking-widest"
+                >
                   Deploy
                 </button>
               </div>

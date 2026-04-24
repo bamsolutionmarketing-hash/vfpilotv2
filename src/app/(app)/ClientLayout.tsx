@@ -46,6 +46,7 @@ export default function ClientLayout({
               <HeaderLink href="/home" active={pathname === '/home'}>Dashboard</HeaderLink>
               <HeaderLink href="/journal" active={pathname === '/journal'}>Journal</HeaderLink>
               <HeaderLink href="/arcade" active={pathname === '/arcade'}>Arcade</HeaderLink>
+              <HeaderLink href="/partner" active={pathname === '/partner'}>Partner</HeaderLink>
             </nav>
 
             <div className="flex items-center gap-6">

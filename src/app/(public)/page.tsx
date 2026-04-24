@@ -24,6 +24,7 @@ import {
   TrendingDown,
   Coins
 } from 'lucide-react'
+import AdPlacement from '@/components/AdPlacement'
 
 export default function LandingPage() {
   const { dict } = useLanguage()
@@ -164,6 +165,11 @@ export default function LandingPage() {
           </div>
         </motion.div>
       </section>
+
+      {/* Ad Placement: Public Top */}
+      <div className="max-w-7xl mx-auto px-6 mb-24">
+        <AdPlacement position="public_top" />
+      </div>
 
       {/* Dual Board Preview */}
       <section ref={containerRef} className="px-6 pb-48 relative">
@@ -559,6 +565,11 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Ad Placement: Public Bottom */}
+      <div className="max-w-7xl mx-auto px-6 mb-24">
+        <AdPlacement position="public_bottom" />
+      </div>
 
       {/* Final CTA */}
       <section className="py-48 px-6">

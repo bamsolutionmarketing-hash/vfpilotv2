@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import { LanguageProvider } from '@/lib/i18n/context'
+import { DevModeProvider } from '@/components/dev-mode'
 
 const inter = Inter({ 
   subsets: ['latin', 'latin-ext'],
@@ -21,9 +22,11 @@ export default function RootLayout({
   return (
     <html lang="vi">
       <body className={`${inter.className} antialiased selection:bg-blue-500/30`}>
-        <LanguageProvider>
-          {children}
-        </LanguageProvider>
+        <DevModeProvider>
+          <LanguageProvider>
+            {children}
+          </LanguageProvider>
+        </DevModeProvider>
       </body>
     </html>
   )

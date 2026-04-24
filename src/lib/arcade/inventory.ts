@@ -23,42 +23,42 @@ export interface InventoryItem extends ArcadeItem {
 // ── Item Database ─────────────────────────────────────────────────────────────
 export const LOOT_POOL: ArcadeItem[] = [
   { 
-    id: 'candle-fragment', 
-    name: 'Rare Candle Fragment', 
+    id: 'whale-map', 
+    name: 'Whale Liquidity Map', 
     rarity: 'Rare', 
-    icon: '🔥', 
-    description: 'Một mảnh nến từ đợt sóng Bull Run huyền thoại.',
-    basePrice: 4500,
+    icon: '🗺️', 
+    description: 'Bản đồ các vùng thanh khoản của cá mập. Giúp phát hiện bẫy giá.',
+    basePrice: 15000,
     color: 'text-blue-500',
     bg: 'bg-blue-50'
   },
   { 
-    id: 'psych-crystal', 
-    name: 'Psychology Crystal', 
+    id: 'alpha-report', 
+    name: 'Sentiment Alpha Report', 
     rarity: 'Epic', 
-    icon: '💎', 
-    description: 'Tinh thể giúp giữ bình tĩnh khi thị trường biến động mạnh.',
-    basePrice: 12000,
+    icon: '📊', 
+    description: 'Báo cáo tâm lý thị trường cực kỳ chi tiết, dự báo xu hướng tiếp theo.',
+    basePrice: 45000,
     color: 'text-purple-500',
     bg: 'bg-purple-50'
   },
   { 
-    id: 'neural-chip', 
-    name: 'Neural Link Chip', 
+    id: 'neural-signal', 
+    name: 'Neural Signal Direct', 
     rarity: 'Legendary', 
-    icon: '💾', 
-    description: 'Chip nâng cấp tốc độ xử lý của AI Coach.',
-    basePrice: 50000,
+    icon: '🧠', 
+    description: 'Tín hiệu trực tiếp từ lõi AI Core. Độ chính xác chiến thuật cao nhất.',
+    basePrice: 180000,
     color: 'text-amber-500',
     bg: 'bg-amber-50'
   },
   { 
-    id: 'journal-page', 
-    name: 'Journal Page #42', 
+    id: 'sector-intel', 
+    name: 'Sector Intelligence', 
     rarity: 'Common', 
-    icon: '📜', 
-    description: 'Trang nhật ký thất lạc của một huyền thoại Wall Street.',
-    basePrice: 800,
+    icon: '📂', 
+    description: 'Dữ liệu sơ cấp về các ngành hàng đang có dòng tiền chảy vào.',
+    basePrice: 2500,
     color: 'text-emerald-500',
     bg: 'bg-emerald-50'
   }
@@ -100,7 +100,7 @@ export function getDynamicPrice(basePrice: number, type: 'buy' | 'sell' = 'buy')
   if (type === 'buy') {
     finalPrice = marketPrice * 1.05
   } else {
-    finalPrice = marketPrice * 0.90
+    finalPrice = marketPrice * 0.85
   }
   
   // Clamp: Min 50% of base, Max 200% of base (Anti-inflation)

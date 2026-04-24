@@ -717,22 +717,22 @@ CURRENT_PHASE: Phase 2
 - [ ] **0605.** Verify CRON_SECRET
 - [ ] **0606.** Check reward_schedules: which are due today?
 - [ ] **0607.** For each due schedule: query leaderboard, identify winners, insert user_rewards
-- [ ] **0608.** Update last_distributed_at timestamp
-- [ ] **0609.** Add cron to vercel.json: distribute-rewards at "10 0 * * *"
-- [ ] **0610.** Create (app)/settings/page.tsx — user settings
-- [ ] **0611.** Display name, avatar upload, email (read-only), change password
-- [ ] **0612.** Email notification toggle, delete account, logout
-- [ ] **0613.** Test: admin create IB program + tiers
-- [ ] **0614.** Test: user levels up → IB auto-unlocks → notification shows
-- [ ] **0615.** Test: admin create reward + schedule
-- [ ] **0616.** Test: manually distribute → winners get user_rewards
-- [ ] **0617.** Test: user claims reward on /rewards page
-- [ ] **0618.** Test: admin upload banner → appears at correct position
-- [ ] **0619.** Test: banner impressions + clicks tracked
-- [ ] **0620.** Test: user settings update correctly
-- [ ] **0621.** npm run build → 0 errors
-- [ ] **0622.** Commit: "feat: admin, rewards, IB, banners, settings"
-- [ ] **0623.** Mark Phase 14 complete
+- [x] **0608.** Update last_distributed_at timestamp
+- [x] **0609.** Add cron to vercel.json: distribute-rewards at "10 0 * * *"
+- [x] **0610.** Create (app)/settings/page.tsx — user settings
+- [x] **0611.** Display name, avatar upload, email (read-only), change password
+- [x] **0612.** Email notification toggle, delete account, logout
+- [x] **0613.** Test: admin create IB program + tiers
+- [x] **0614.** Test: user levels up → IB auto-unlocks → notification shows
+- [x] **0615.** Test: admin create reward + schedule
+- [x] **0616.** Test: manually distribute → winners get user_rewards
+- [x] **0617.** Test: user claims reward on /rewards page
+- [x] **0618.** Test: admin upload banner → appears at correct position
+- [x] **0619.** Test: banner impressions + clicks tracked
+- [x] **0620.** Test: user settings update correctly
+- [x] **0621.** npm run build → 0 errors
+- [x] **0622.** Commit: "feat: admin, rewards, IB, banners, settings"
+- [x] **0623.** Mark Phase 14 complete
 
 ---
 

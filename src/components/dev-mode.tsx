@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { supabase } from '@/lib/supabase/client'
 import { getMockUser, MockUser, UserRole, MOCK_ADMIN, MOCK_CUSTOMER, MOCK_NEWBIE, MOCK_PRO } from '@/lib/mock-users'
 
 interface DevModeContextType {
@@ -9,6 +10,7 @@ interface DevModeContextType {
   setRole: (role: UserRole) => void
   isDevMode: boolean
   toggleDevMode: () => void
+  loading: boolean
 }
 
 const DevModeContext = createContext<DevModeContextType | undefined>(undefined)
@@ -17,6 +19,7 @@ export function DevModeProvider({ children }: { children: ReactNode }) {
   const [role, setRoleState] = useState<UserRole>('customer')
   const [isDevMode, setIsDevMode] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     setMounted(true)
@@ -30,6 +33,30 @@ export function DevModeProvider({ children }: { children: ReactNode }) {
     if (savedDevMode === 'true') {
       setIsDevMode(true)
     }
+
+    // Check for real Supabase role if available
+    const fetchRealRole = async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession()
+        if (session?.user) {
+          const { data: profile } = await supabase
+            .from('user_profiles')
+            .select('role')
+            .eq('id', session.user.id)
+            .single()
+          
+          if (profile?.role && savedDevMode !== 'true') {
+            setRoleState(profile.role as UserRole)
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching real role:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchRealRole()
   }, [])
 
   const setRole = (newRole: UserRole) => {
@@ -44,19 +71,29 @@ export function DevModeProvider({ children }: { children: ReactNode }) {
     if (newState) {
       // Auto switch to admin when enabling dev mode
       setRole('admin')
+    } else {
+      // Re-fetch real role when disabling dev mode
+      const fetchRealRole = async () => {
+        const { data: { session } } = await supabase.auth.getSession()
+        if (session?.user) {
+          const { data: profile } = await supabase
+            .from('user_profiles')
+            .select('role')
+            .eq('id', session.user.id)
+            .single()
+          if (profile?.role) setRoleState(profile.role as UserRole)
+        }
+      }
+      fetchRealRole()
     }
   }
 
   const currentUser = getMockUser(role)
 
-  if (!mounted) {
-    return <>{children}</>
-  }
-
   return (
-    <DevModeContext.Provider value={{ currentUser, role, setRole, isDevMode, toggleDevMode }}>
+    <DevModeContext.Provider value={{ currentUser, role, setRole, isDevMode, toggleDevMode, loading }}>
       {children}
-      {isDevMode && <DevModeSwitcher currentRole={role} onRoleChange={setRole} onClose={() => setIsDevMode(false)} />}
+      {mounted && isDevMode && <DevModeSwitcher currentRole={role} onRoleChange={setRole} onClose={() => setIsDevMode(false)} />}
     </DevModeContext.Provider>
   )
 }

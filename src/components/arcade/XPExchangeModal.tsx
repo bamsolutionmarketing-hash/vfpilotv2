@@ -104,7 +104,7 @@ export default function XPExchangeModal({ userId, isOpen, onClose, onSuccess }: 
                 <input 
                   type="range"
                   min="30"
-                  max={Math.max(30, Math.floor(availableXP / 10) * 10)}
+                  max={userId.startsWith('admin-') ? Math.max(1000, availableXP) : Math.max(30, Math.floor(availableXP / 10) * 10)}
                   step="10"
                   value={xpToExchange}
                   onChange={(e) => setXpToExchange(parseInt(e.target.value))}
@@ -112,7 +112,7 @@ export default function XPExchangeModal({ userId, isOpen, onClose, onSuccess }: 
                 />
                 <div className="flex justify-between text-[9px] font-bold text-slate-300 uppercase">
                   <span>Min: 30 XP</span>
-                  <span>Max: {availableXP} XP</span>
+                  <span>Max: {userId.startsWith('admin-') ? '∞ (Admin)' : `${availableXP} XP`}</span>
                 </div>
               </div>
 

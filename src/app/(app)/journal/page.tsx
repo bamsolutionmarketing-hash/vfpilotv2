@@ -34,6 +34,7 @@ import EmotionChart from '@/components/EmotionChart'
 import WinLossChart from '@/components/WinLossChart'
 import PlanAdherenceChart, { type PlanData } from '@/components/PlanAdherenceChart'
 import JournalTimeline from '@/components/JournalTimeline'
+import AdPlacement from '@/components/AdPlacement'
 
 // Convert mock journals to JournalEntry format
 const sampleJournals: JournalEntry[] = MOCK_JOURNALS.map(j => ({
@@ -281,6 +282,9 @@ export default function JournalDashboard() {
               </div>
             ))}
           </div>
+
+          {/* Ad Placement: Journal Sidebar */}
+          <AdPlacement position="journal_sidebar" className="mt-8 mx-auto" />
         </div>
 
         <div className="lg:col-span-8 j-card space-y-10 bg-white border-slate-100 shadow-sm">
@@ -309,6 +313,9 @@ export default function JournalDashboard() {
           />
         </div>
       </div>
+
+      {/* Ad Placement: Journal Bottom */}
+      <AdPlacement position="journal_bottom" />
 
       {/* Primary Actions Footer */}
       <div className="flex flex-wrap items-center justify-center gap-6 py-12 border-t border-slate-200">

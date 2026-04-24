@@ -22,17 +22,21 @@ import {
   History as LucideHistory,
   BarChart3,
   ShoppingBag,
-  Gift
+  Gift,
+  RefreshCw
 } from 'lucide-react'
 import { getWallet, formatVFC, isBankrupt, VFC_STARTING_BALANCE, type ArcadeWallet } from '@/lib/arcade/arcade-wallet'
 import BankruptScreen from '@/components/arcade/BankruptScreen'
+import XPExchangeModal from '@/components/arcade/XPExchangeModal'
 import { useMockUser } from '@/components/dev-mode'
+import AdPlacement from '@/components/AdPlacement'
 
 export default function ArcadePage() {
   const user = useMockUser()
   const userId = user.id
   const [wallet, setWallet] = useState<ArcadeWallet | null>(null)
   const [showBankrupt, setShowBankrupt] = useState(false)
+  const [showExchange, setShowExchange] = useState(false)
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
@@ -114,6 +118,17 @@ export default function ArcadePage() {
           />
         )}
 
+        {/* XP Exchange Modal */}
+        <XPExchangeModal
+          userId={userId}
+          isOpen={showExchange}
+          onClose={() => setShowExchange(false)}
+          onSuccess={async () => {
+            const w = await getWallet(userId)
+            setWallet(w)
+          }}
+        />
+
         {/* Live Economy Ticker */}
         <div className="absolute top-0 left-0 w-full h-8 bg-slate-900 overflow-hidden flex items-center border-b border-white/10 z-50">
           <div className="flex items-center gap-8 animate-marquee whitespace-nowrap text-[9px] font-black uppercase tracking-widest text-slate-400">
@@ -182,6 +197,8 @@ export default function ArcadePage() {
           </div>
         </div>
 
+        {/* Ad Placement: Arcade Header */}
+        <AdPlacement position="arcade_header" />
 
         {/* Category Bento Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -230,6 +247,59 @@ export default function ArcadePage() {
             </motion.div>
           ))}
         </div>
+
+        {/* Strategic Liquidity - XP Conversion Hub */}
+        <motion.section 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-[4rem] p-8 lg:p-12 text-white relative overflow-hidden shadow-2xl shadow-blue-200"
+        >
+          <div className="absolute top-0 right-0 p-12 opacity-10">
+            <RefreshCw size={180} />
+          </div>
+          <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12">
+            <div className="space-y-6 max-w-xl text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-[10px] font-black uppercase tracking-widest">
+                <Coins size={14} className="text-yellow-400" /> Economic Bridge
+              </div>
+              <h2 className="text-4xl lg:text-5xl font-black italic uppercase tracking-tighter leading-none">
+                Strategic <span className="text-blue-200">Liquidity Hub</span>
+              </h2>
+              <p className="text-blue-100 font-medium text-lg leading-relaxed">
+                Convert your professional discipline (XP) into virtual operational capital (VFC). 
+                Keep your syndicate account funded through consistent market activity.
+              </p>
+              <div className="flex flex-wrap justify-center lg:justify-start gap-8 pt-4">
+                <div className="flex items-center gap-3">
+                  <div className="text-3xl font-black italic">1:20</div>
+                  <div className="text-[10px] font-black uppercase tracking-widest text-blue-300">Conversion<br/>Ratio</div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="text-3xl font-black italic">50 <span className="text-sm">XP</span></div>
+                  <div className="text-[10px] font-black uppercase tracking-widest text-blue-300">Daily Cap<br/>Snapshot</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white/10 backdrop-blur-xl p-8 rounded-[3rem] border border-white/20 space-y-6 min-w-[320px]">
+              <div className="flex items-center justify-between">
+                <div className="text-[10px] font-black uppercase tracking-widest text-blue-200">Your Reserve</div>
+                <div className="text-2xl font-black flex items-center gap-2 text-yellow-400">
+                  <Zap size={20} /> {user.xp.toLocaleString()} XP
+                </div>
+              </div>
+              <button 
+                onClick={() => setShowExchange(true)}
+                className="w-full py-5 rounded-2xl bg-white text-blue-600 font-black uppercase tracking-[0.2em] text-xs hover:scale-[1.05] active:scale-95 transition-all shadow-xl shadow-blue-900/20 flex items-center justify-center gap-3"
+              >
+                <RefreshCw size={18} /> Convert XP to VFC
+              </button>
+              <p className="text-[9px] text-center font-bold text-blue-200/60 uppercase tracking-widest">
+                Automated Transaction via Syndicate Bank
+              </p>
+            </div>
+          </div>
+        </motion.section>
 
         {/* Missions Section */}
         <section className="bg-white rounded-[4rem] border border-slate-100 shadow-sm overflow-hidden lg:grid lg:grid-cols-12">
