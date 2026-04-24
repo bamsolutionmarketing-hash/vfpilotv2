@@ -4,8 +4,9 @@ import React, { useCallback, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
 import { Upload, FileText, X, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
 import Papa from 'papaparse'
+import * as XLSX from 'xlsx'
 import { motion, AnimatePresence } from 'framer-motion'
-import { detectFormat, normalizeMT4Row, normalizeBinanceSpotRow, normalizeBinanceFuturesRow } from '@/lib/capital/import-normalization'
+import { detectFormat, normalizeMT4Row, normalizeMT5Row, normalizeBinanceSpotRow, normalizeBinanceFuturesRow } from '@/lib/capital/import-normalization'
 
 interface ImportZoneProps {
   onDataParsed: (data: any[], format: string, filename: string) => void
@@ -20,8 +21,11 @@ export default function ImportZone({ onDataParsed }: ImportZoneProps) {
     const selectedFile = acceptedFiles[0]
     if (!selectedFile) return
 
-    if (!selectedFile.name.endsWith('.csv')) {
-      setError('Chỉ hỗ trợ định dạng file .csv')
+    const isExcel = selectedFile.name.endsWith('.xlsx') || selectedFile.name.endsWith('.xls')
+    const isCsv = selectedFile.name.endsWith('.csv')
+
+    if (!isCsv && !isExcel) {
+      setError('Chỉ hỗ trợ định dạng file .csv, .xlsx, .xls')
       return
     }
 
@@ -33,49 +37,90 @@ export default function ImportZone({ onDataParsed }: ImportZoneProps) {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: {
-      'text/csv': ['.csv']
+      'text/csv': ['.csv'],
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+      'application/vnd.ms-excel': ['.xls']
     },
     multiple: false
   })
 
-  const parseFile = (file: File) => {
+  const parseFile = async (file: File) => {
     setIsParsing(true)
-    Papa.parse(file, {
-      header: true,
-      skipEmptyLines: true,
-      complete: (results) => {
-        const headers = results.meta.fields || []
-        const format = detectFormat(headers)
-        
-        if (format === 'UNKNOWN') {
-          setError('Không nhận dạng được định dạng file. Vui lòng kiểm tra lại.')
+    
+    try {
+      if (file.name.endsWith('.csv')) {
+        // Handle CSV with PapaParse
+        Papa.parse(file, {
+          header: true,
+          skipEmptyLines: true,
+          complete: (results) => {
+            processParsedData(results.data, results.meta.fields || [], file.name)
+          },
+          error: (err) => {
+            setError(`Lỗi khi đọc file CSV: ${err.message}`)
+            setIsParsing(false)
+          }
+        })
+      } else {
+        // Handle Excel with XLSX
+        const reader = new FileReader()
+        reader.onload = (e) => {
+          const data = new Uint8Array(e.target?.result as ArrayBuffer)
+          const workbook = XLSX.read(data, { type: 'array' })
+          const firstSheetName = workbook.SheetNames[0]
+          const worksheet = workbook.Sheets[firstSheetName]
+          
+          // Convert to JSON with headers
+          const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' })
+          
+          if (jsonData.length > 0) {
+            const headers = Object.keys(jsonData[0] as object)
+            processParsedData(jsonData, headers, file.name)
+          } else {
+            setError('File Excel không có dữ liệu.')
+            setIsParsing(false)
+          }
+        }
+        reader.onerror = () => {
+          setError('Lỗi khi đọc file Excel.')
           setIsParsing(false)
-          return
         }
-
-        let normalizedData: any[] = []
-        if (format === 'MT4') {
-          normalizedData = results.data.map(normalizeMT4Row).filter(Boolean)
-        } else if (format === 'BINANCE_SPOT') {
-          normalizedData = results.data.map(normalizeBinanceSpotRow).filter(Boolean)
-        } else if (format === 'BINANCE_FUTURES') {
-          normalizedData = results.data.map(normalizeBinanceFuturesRow).filter(Boolean)
-        }
-
-        if (normalizedData.length === 0) {
-          setError('Không tìm thấy dữ liệu hợp lệ trong file.')
-          setIsParsing(false)
-          return
-        }
-
-        onDataParsed(normalizedData, format, file.name)
-        setIsParsing(false)
-      },
-      error: (err) => {
-        setError(`Lỗi khi đọc file: ${err.message}`)
-        setIsParsing(false)
+        reader.readAsArrayBuffer(file)
       }
-    })
+    } catch (err: any) {
+      setError(`Lỗi hệ thống: ${err.message}`)
+      setIsParsing(false)
+    }
+  }
+
+  const processParsedData = (data: any[], headers: string[], filename: string) => {
+    const format = detectFormat(headers)
+    
+    if (format === 'UNKNOWN') {
+      setError('Không nhận dạng được định dạng file. Vui lòng kiểm tra lại.')
+      setIsParsing(false)
+      return
+    }
+
+    let normalizedData: any[] = []
+    if (format === 'MT4') {
+      normalizedData = data.map(normalizeMT4Row).filter(Boolean)
+    } else if (format === 'MT5') {
+      normalizedData = data.map(normalizeMT5Row).filter(Boolean)
+    } else if (format === 'BINANCE_SPOT') {
+      normalizedData = data.map(normalizeBinanceSpotRow).filter(Boolean)
+    } else if (format === 'BINANCE_FUTURES') {
+      normalizedData = data.map(normalizeBinanceFuturesRow).filter(Boolean)
+    }
+
+    if (normalizedData.length === 0) {
+      setError('Không tìm thấy dữ liệu giao dịch hợp lệ. Vui lòng kiểm tra file xuất từ MetaTrader hoặc Binance.')
+      setIsParsing(false)
+      return
+    }
+
+    onDataParsed(normalizedData, format, filename)
+    setIsParsing(false)
   }
 
   const clearFile = () => {

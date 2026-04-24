@@ -18,7 +18,8 @@ import {
   Image as ImageIcon,
   HelpCircle,
   Clock,
-  Layout
+  Layout,
+  RefreshCw
 } from 'lucide-react'
 
 // Match DB Schema
@@ -26,7 +27,7 @@ interface Reward {
   id: string
   name: string
   description: string | null
-  reward_type: 'ea_license' | 'broker_bonus' | 'vfpilot_pro' | 'cash' | 'badge' | 'xp_boost'
+  reward_type: 'vfc' | 'xp' | 'asset' | 'badge' | 'perk' | 'ea_license' | 'broker_bonus' | 'vfpilot_pro' | 'cash' | 'xp_boost'
   value: any // { vfc?: number, xp?: number, text?: string }
   image_url: string | null
   unlock_condition: any | null
@@ -153,29 +154,34 @@ export default function RewardSystems() {
 
   const handleSave = async () => {
     try {
+      // Sanitize payload: remove id and created_at if they exist
+      const { id, created_at, ...rest } = formData as any
       const payload = {
-        ...formData,
+        ...rest,
         updated_at: new Date().toISOString()
       }
 
+      let error
       if (editingId) {
-        const { error } = await supabase
+        const { error: updateError } = await supabase
           .from('rewards')
           .update(payload)
           .eq('id', editingId)
-        if (error) throw error
+        error = updateError
       } else {
-        const { error } = await supabase
+        const { error: insertError } = await supabase
           .from('rewards')
           .insert([payload])
-        if (error) throw error
+        error = insertError
       }
+
+      if (error) throw error
 
       closeModal()
       loadRewards()
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error saving reward:', err)
-      alert('Failed to save reward')
+      alert(`Failed to save reward: ${err.message || 'Check console for details'}`)
     }
   }
 

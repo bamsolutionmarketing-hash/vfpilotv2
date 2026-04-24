@@ -1,52 +1,89 @@
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
+import { createServerClient, type CookieOptions } from '@supabase/ssr'
+import { NextResponse, type NextRequest } from 'next/server'
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
+  let response = NextResponse.next({
+    request: {
+      headers: request.headers,
+    },
+  })
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL || '',
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
+    {
+      cookies: {
+        get(name: string) {
+          return request.cookies.get(name)?.value
+        },
+        set(name: string, value: string, options: CookieOptions) {
+          request.cookies.set({
+            name,
+            value,
+            ...options,
+          })
+          response = NextResponse.next({
+            request: {
+              headers: request.headers,
+            },
+          })
+          response.cookies.set({
+            name,
+            value,
+            ...options,
+          })
+        },
+        remove(name: string, options: CookieOptions) {
+          request.cookies.set({
+            name,
+            value: '',
+            ...options,
+          })
+          response = NextResponse.next({
+            request: {
+              headers: request.headers,
+            },
+          })
+          response.cookies.set({
+            name,
+            value: '',
+            ...options,
+          })
+        },
+      },
+    }
+  )
+
+  const { data: { user } } = await supabase.auth.getUser()
   const { pathname } = request.nextUrl
-  
-  // Auth routes - allow access
-  if (pathname.startsWith('/login') || pathname.startsWith('/register')) {
-    return NextResponse.next()
+
+  // Protected admin routes - redirect to login if not authenticated
+  if (pathname.startsWith('/admin')) {
+    // Check for dev mode bypass
+    const isDevMode = process.env.NEXT_PUBLIC_DEV_MODE === 'true' || 
+                     process.env.NODE_ENV === 'development' ||
+                     request.nextUrl.hostname === 'localhost'
+    
+    if (!user && !isDevMode) {
+      return NextResponse.redirect(new URL('/login', request.url))
+    }
   }
   
-  // Public routes - allow access
-  if (pathname === '/' || pathname.startsWith('/about')) {
-    return NextResponse.next()
+  // Protected app routes
+  if (pathname.startsWith('/home') || 
+      pathname.startsWith('/journal') || 
+      pathname.startsWith('/arcade') ||
+      pathname.startsWith('/settings')) {
+    const isDevMode = process.env.NEXT_PUBLIC_DEV_MODE === 'true' || 
+                     process.env.NODE_ENV === 'development' ||
+                     request.nextUrl.hostname === 'localhost'
+
+    if (!user && !isDevMode) {
+      return NextResponse.redirect(new URL('/login', request.url))
+    }
   }
-  
-  // API routes - allow access
-  if (pathname.startsWith('/api')) {
-    return NextResponse.next()
-  }
-  
-  // Static files - allow access
-  if (pathname.startsWith('/_next') || pathname.startsWith('/favicon')) {
-    return NextResponse.next()
-  }
-  
-  // TODO: Enable auth when Phase 5 is complete
-  // For now, allow all routes in local development
-  // const authToken = request.cookies.get('auth-token')?.value
-  //
-  // Protected app routes - redirect to login if not authenticated
-  // if (pathname.startsWith('/home') || 
-  //     pathname.startsWith('/journal') || 
-  //     pathname.startsWith('/arcade') ||
-  //     pathname.startsWith('/settings')) {
-  //   if (!authToken) {
-  //     return NextResponse.redirect(new URL('/login', request.url))
-  //   }
-  // }
-  //
-  // Admin routes - check admin role
-  // if (pathname.startsWith('/admin')) {
-  //   const userRole = request.cookies.get('user-role')?.value
-  //   if (userRole !== 'admin') {
-  //     return NextResponse.redirect(new URL('/home', request.url))
-  //   }
-  // }
-  
-  return NextResponse.next()
+
+  return response
 }
 
 export const config = {

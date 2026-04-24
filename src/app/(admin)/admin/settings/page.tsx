@@ -59,50 +59,144 @@ export default function AdminSettings() {
       {loading ? (
         <div className="p-20 text-center j-data-label animate-pulse">Synchronizing system data...</div>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-12">
           {[
-            { id: 'general', label: 'General Settings', icon: Globe, items: ['platform_name', 'base_currency', 'maintenance_mode'] },
-            { id: 'gamification', label: 'Economy Settings', icon: Database, items: ['vfc_exchange_rate', 'xp_multiplier', 'daily_login_reward'] },
-            { id: 'security', label: 'Access Control', icon: Lock, items: ['max_login_attempts', 'jwt_expiry'] },
-          ].map(group => (
-            <div key={group.id} className="j-card !p-0">
-              <div className="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
-                <group.icon size={20} className="text-blue-600" />
-                <h3 className="j-heading text-sm">{group.label}</h3>
-              </div>
-              <div className="p-8 space-y-8">
-                {settings.filter(s => group.items.includes(s.key)).map(setting => (
-                  <div key={setting.key} className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                    <div className="space-y-1">
-                      <div className="j-data-label text-slate-800">{setting.key.replace(/_/g, ' ')}</div>
-                      <div className="text-[9px] text-slate-400 font-bold uppercase">Last Updated: {new Date(setting.updated_at).toLocaleDateString()}</div>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <div className="relative group">
-                        <Terminal className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-blue-500 transition-colors" size={14} />
-                        <input 
-                          type="text"
-                          defaultValue={typeof setting.value === 'object' ? JSON.stringify(setting.value) : setting.value}
-                          className="bg-slate-50 border border-slate-200 rounded-lg pl-10 pr-4 py-3 text-xs font-mono text-slate-700 focus:border-blue-500 outline-none w-72 transition-all shadow-inner"
-                          onBlur={(e) => {
-                            try {
-                              const val = JSON.parse(e.target.value)
-                              updateSetting(setting.key, val)
-                            } catch {
-                              updateSetting(setting.key, e.target.value)
-                            }
-                          }}
-                        />
-                      </div>
-                      <button className="p-3 text-slate-300 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all">
-                        <Save size={18} />
-                      </button>
-                    </div>
+            { 
+              id: 'general', 
+              label: 'General & Security', 
+              icon: Globe, 
+              items: ['platform_name', 'base_currency', 'maintenance_mode', 'max_login_attempts', 'jwt_expiry'] 
+            },
+            { 
+              id: 'gamification', 
+              label: 'Economy & Gamification', 
+              icon: Database, 
+              items: ['vfc_exchange_rate', 'xp_multiplier', 'daily_login_reward'] 
+            },
+            { 
+              id: 'landing', 
+              label: 'Landing Page Content', 
+              icon: Settings, 
+              items: ['hero', 'about', 'partners', 'contact', 'footer'] 
+            },
+          ].map(group => {
+            const groupSettings = settings.filter(s => group.items.includes(s.key))
+            if (groupSettings.length === 0) return null
+
+            return (
+              <div key={group.id} className="j-card !p-0 overflow-hidden border border-slate-200">
+                <div className="p-6 bg-slate-50 border-b border-slate-200 flex items-center gap-3">
+                  <div className="p-2 bg-white rounded-lg shadow-sm">
+                    <group.icon size={20} className="text-blue-600" />
                   </div>
-                ))}
+                  <h3 className="j-heading text-lg text-slate-900">{group.label}</h3>
+                </div>
+                
+                <div className="divide-y divide-slate-100">
+                  {groupSettings.map(setting => (
+                    <div key={setting.key} className="p-8 hover:bg-slate-50/50 transition-colors">
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                        <div>
+                          <h4 className="j-heading text-base text-slate-800 capitalize tracking-wide">{setting.key.replace(/_/g, ' ')}</h4>
+                          <p className="text-[10px] text-slate-400 font-medium uppercase tracking-widest mt-1">
+                            Configuration Parameter
+                          </p>
+                        </div>
+                        <div className="text-[10px] text-slate-400 bg-white border border-slate-200 px-3 py-1 rounded-full font-bold uppercase tracking-widest shadow-sm">
+                          Updated: {new Date(setting.updated_at).toLocaleDateString()}
+                        </div>
+                      </div>
+
+                      {/* Handle Object Values */}
+                      {setting.value && typeof setting.value === 'object' && !Array.isArray(setting.value) ? (
+                        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                            {Object.keys(setting.value).map(subKey => {
+                              const isLongText = typeof setting.value[subKey] === 'string' && setting.value[subKey].length > 40;
+                              return (
+                                <div key={subKey} className={`space-y-2 ${isLongText ? 'md:col-span-2' : ''}`}>
+                                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                                    <div className="w-1.5 h-1.5 rounded-full bg-blue-400"></div>
+                                    {subKey.replace(/_/g, ' ')}
+                                  </label>
+                                  <div className="relative group">
+                                    <Terminal className="absolute left-4 top-3.5 text-slate-300 group-focus-within:text-blue-500 transition-colors" size={16} />
+                                    {isLongText ? (
+                                      <textarea 
+                                        className="bg-slate-50 border border-slate-200 rounded-xl pl-12 pr-4 py-3 text-sm text-slate-700 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 outline-none w-full transition-all h-28 resize-none leading-relaxed"
+                                        defaultValue={setting.value[subKey]}
+                                        onBlur={(e) => {
+                                          const newValue = { ...setting.value, [subKey]: e.target.value }
+                                          updateSetting(setting.key, newValue)
+                                        }}
+                                      />
+                                    ) : (
+                                      <input 
+                                        type="text"
+                                        className="bg-slate-50 border border-slate-200 rounded-xl pl-12 pr-4 py-3 text-sm text-slate-700 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 outline-none w-full transition-all"
+                                        defaultValue={setting.value[subKey]}
+                                        onBlur={(e) => {
+                                          const newValue = { ...setting.value, [subKey]: e.target.value }
+                                          updateSetting(setting.key, newValue)
+                                        }}
+                                      />
+                                    )}
+                                  </div>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      ) : Array.isArray(setting.value) ? (
+                        // Handle Array Values
+                        <div className="space-y-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                          <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                            <div className="w-1.5 h-1.5 rounded-full bg-blue-400"></div>
+                            List Items (Comma separated)
+                          </label>
+                          <div className="relative group mt-2">
+                            <Terminal className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-blue-500 transition-colors" size={16} />
+                            <input 
+                              type="text"
+                              className="bg-slate-50 border border-slate-200 rounded-xl pl-12 pr-4 py-3 text-sm text-slate-700 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 outline-none w-full transition-all"
+                              defaultValue={setting.value.join(', ')}
+                              onBlur={(e) => {
+                                const newValue = e.target.value.split(',').map((s: string) => s.trim()).filter(Boolean)
+                                updateSetting(setting.key, newValue)
+                              }}
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        // Handle Primitive Values
+                        <div className="space-y-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm max-w-2xl">
+                          <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400"></div>
+                            Current Value
+                          </label>
+                          <div className="relative group mt-2">
+                            <Terminal className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-blue-500 transition-colors" size={16} />
+                            <input 
+                              type="text"
+                              className="bg-slate-50 border border-slate-200 rounded-xl pl-12 pr-4 py-3 text-sm font-mono text-slate-700 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 outline-none w-full transition-all font-bold"
+                              defaultValue={setting.value}
+                              onBlur={(e) => {
+                                let val: any = e.target.value
+                                if (val === 'true') val = true
+                                else if (val === 'false') val = false
+                                else if (!isNaN(Number(val)) && val !== '') val = Number(val)
+                                updateSetting(setting.key, val)
+                              }}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
 

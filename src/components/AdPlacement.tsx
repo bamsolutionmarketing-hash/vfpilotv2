@@ -56,12 +56,16 @@ export default function AdPlacement({ position, className = '' }: AdPlacementPro
           const randomAd = data[Math.floor(Math.random() * data.length)]
           setAd(randomAd)
           
-          // Register impression asynchronously
-          supabase.rpc('increment_banner_impression', { banner_id_param: randomAd.id })
-            .then(() => {})
-            .catch(console.error)
+          // Register impression asynchronously (don't await to avoid blocking UI)
+          ;(async () => {
+            try {
+              await supabase.rpc('increment_banner_impression', { banner_id_param: randomAd.id })
+            } catch (e) {
+              console.error('Impression track failed', e)
+            }
+          })()
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error('Error fetching ad:', err)
       } finally {
         if (mounted) setLoading(false)
@@ -72,20 +76,19 @@ export default function AdPlacement({ position, className = '' }: AdPlacementPro
     return () => { mounted = false }
   }, [position])
 
-  const handleClick = (e: React.MouseEvent) => {
+  const handleClick = async (e: React.MouseEvent) => {
     if (!ad) return
     e.preventDefault()
 
-    // Register click asynchronously
-    supabase.rpc('increment_banner_click', { banner_id_param: ad.id })
-      .then(() => {
-        if (ad.click_url) window.open(ad.click_url, '_blank', 'noopener,noreferrer')
-      })
-      .catch((err) => {
-        console.error('Error tracking click:', err)
-        // Still navigate even if tracking fails
-        if (ad.click_url) window.open(ad.click_url, '_blank', 'noopener,noreferrer')
-      })
+    try {
+      // Register click
+      await supabase.rpc('increment_banner_click', { banner_id_param: ad.id })
+      if (ad.click_url) window.open(ad.click_url, '_blank', 'noopener,noreferrer')
+    } catch (err: any) {
+      console.error('Error tracking click:', err)
+      // Still navigate even if tracking fails
+      if (ad.click_url) window.open(ad.click_url, '_blank', 'noopener,noreferrer')
+    }
   }
 
   if (loading) {

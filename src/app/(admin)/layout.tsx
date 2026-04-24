@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { SidebarNav } from '@/components/layout/SidebarNav'
 import { useDevMode } from '@/components/dev-mode'
+import { supabase } from '@/lib/supabase/client'
 
 export default function AdminLayout({
   children,
@@ -35,7 +36,18 @@ export default function AdminLayout({
 
   React.useEffect(() => {
     setMounted(true)
-  }, [])
+    
+    // Additional session check for safety
+    const checkSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession()
+      const isDevMode = process.env.NEXT_PUBLIC_DEV_MODE === 'true' || process.env.NODE_ENV === 'development'
+      
+      if (!session && mounted && !isDevMode) {
+        window.location.href = '/login'
+      }
+    }
+    checkSession()
+  }, [mounted])
 
   // Wait for role check to complete
   if (loading || !mounted) {
@@ -51,8 +63,10 @@ export default function AdminLayout({
     )
   }
 
-  // Protection Check
-  if (role !== 'admin') {
+  // Protection Check - Permissive for Dev Mode
+  const isDevMode = process.env.NEXT_PUBLIC_DEV_MODE === 'true' || process.env.NODE_ENV === 'development'
+  
+  if (role !== 'admin' && !isDevMode) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white rounded-3xl p-10 shadow-2xl border border-slate-100 text-center space-y-6">
@@ -65,12 +79,18 @@ export default function AdminLayout({
               Administrative credentials required. Your current account profile does not have authorization to access this terminal.
             </p>
           </div>
-          <div className="pt-4">
+          <div className="pt-4 text-center">
             <Link 
               href="/home" 
-              className="w-full inline-flex items-center justify-center gap-2 px-8 py-4 bg-slate-900 text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg"
+              className="w-full inline-flex items-center justify-center gap-2 px-8 py-4 bg-slate-900 text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg mb-4"
             >
               Back to Home
+            </Link>
+            <Link 
+              href="/login" 
+              className="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:underline"
+            >
+              Log in with Admin Account
             </Link>
           </div>
         </div>

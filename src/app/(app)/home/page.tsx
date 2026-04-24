@@ -32,8 +32,10 @@ import { calculateProgress } from '@/lib/mock-users'
 import { MOCK_JOURNALS, MOCK_HABITS } from '@/lib/mock-data'
 import { supabase } from '@/lib/supabase/client'
 import XPExchangeModal from '@/components/arcade/XPExchangeModal'
+import RewardClaimModal from '@/components/RewardClaimModal'
 import Image from 'next/image'
 import AdPlacement from '@/components/AdPlacement'
+import IntelligenceBoard from '@/components/dashboard/IntelligenceBoard'
 
 interface MarketPrice {
   symbol: string
@@ -185,6 +187,8 @@ export default function HomePage() {
         isOpen={isExchangeOpen} 
         onClose={() => setIsExchangeOpen(false)} 
       />
+
+      <RewardClaimModal userId={user.id} />
 
       <motion.div 
         variants={containerVariants}
@@ -374,93 +378,10 @@ export default function HomePage() {
               </div>
             </section>
 
-            {/* Global Bounty Board - The Hunter Syndicate */}
-            <section className="bg-slate-900 rounded-[2.5rem] p-8 text-white relative overflow-hidden group shadow-2xl shadow-blue-900/20 border border-white/5">
-              <div className="absolute -right-12 -top-12 w-48 h-48 bg-blue-600/10 blur-3xl rounded-full animate-pulse" />
-              
-              <div className="flex items-center justify-between relative z-10 mb-8">
-                <div className="space-y-1">
-                  <h3 className="text-[10px] font-black uppercase tracking-[0.5em] text-blue-400 flex items-center gap-2">
-                    <Zap size={14} /> Global Bounty Board
-                  </h3>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[9px] font-black bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded border border-blue-500/30 uppercase">
-                      Hunter Rank: {user.level > 10 ? 'Elite Mercenary' : 'Novice Hunter'}
-                    </span>
-                    <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">
-                      Global Rank: #1,402
-                    </span>
-                  </div>
-                </div>
-                <button className="px-5 py-2 rounded-xl bg-blue-600 text-white text-[10px] font-black uppercase tracking-widest hover:bg-blue-500 transition-all shadow-lg shadow-blue-900/40 border border-blue-400/50">
-                  Post Contract
-                </button>
-              </div>
-              
-              <div className="space-y-6 relative z-10">
-                {/* Single Prime Contract Focus */}
-                <div className="p-8 rounded-[2.5rem] bg-gradient-to-br from-blue-600/20 to-slate-800 border border-blue-500/30 group/item hover:border-blue-400 hover:shadow-[0_0_50px_rgba(37,99,235,0.2)] transition-all cursor-pointer relative overflow-hidden">
-                  <div className="absolute -right-4 -top-4 w-24 h-24 bg-blue-600/10 blur-2xl rounded-full" />
-                  
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-slate-950 flex items-center justify-center text-blue-400 border border-white/5 shadow-inner">
-                        <Zap size={20} />
-                      </div>
-                      <div>
-                        <div className="text-[10px] font-black text-blue-400 uppercase tracking-widest leading-none mb-1">Prime Contract</div>
-                        <div className="text-[9px] font-black text-slate-500 uppercase tracking-tighter">Requested by @ZenTrader</div>
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-end">
-                      <div className="px-3 py-1 rounded-full bg-red-500/10 text-red-500 border border-red-500/20 text-[8px] font-black uppercase tracking-[0.2em] animate-pulse">
-                        High Priority
-                      </div>
-                      <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-2 flex items-center gap-1">
-                        <Clock size={10} /> 1h 45m Expiration
-                      </span>
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-4">
-                    <h4 className="text-2xl font-black text-white leading-tight group-hover/item:text-blue-400 transition-colors tracking-tight">
-                      Operation: XAU/USD Fractal Hunt
-                    </h4>
-                    
-                    <p className="text-slate-400 text-[11px] font-medium leading-relaxed line-clamp-2">
-                      Strategic analysis required for H4 Gold market structure. Detect hidden institutional fractals and provide a 48h projection.
-                    </p>
-                    
-                    <div className="flex items-center justify-between pt-6 border-t border-white/5">
-                      <div className="space-y-1">
-                        <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Syndicate Payout</div>
-                        <div className="text-2xl font-black text-blue-400">15,000 VFC</div>
-                      </div>
-                      <Link href="/arcade/bazaar" className="px-8 py-4 rounded-2xl bg-blue-600 text-white text-[10px] font-black uppercase tracking-[0.2em] hover:bg-blue-500 transition-all shadow-[0_15px_30px_rgba(37,99,235,0.3)]">
-                        Accept Contract
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              {/* Syndicate Leaderboard Preview */}
-              <div className="mt-8 pt-6 border-t border-white/5 space-y-4">
-                <div className="flex justify-between items-center text-[9px] font-black text-slate-500 uppercase tracking-[0.3em]">
-                  <span>Top Bounty Hunters</span>
-                  <Link href="/arcade/ranking" className="text-blue-400 hover:underline">Full Syndicate Rankings</Link>
-                </div>
-                <div className="flex gap-4">
-                  {[1,2,3,4].map(i => (
-                    <div key={i} className="flex-1 bg-white/5 p-3 rounded-2xl border border-white/5 text-center group hover:bg-blue-600/20 transition-all">
-                      <div className="w-8 h-8 rounded-full bg-slate-800 mx-auto mb-2 border border-white/10 group-hover:border-blue-400 transition-colors" />
-                      <div className="text-[8px] font-black text-white truncate">HUNT_{i}02</div>
-                      <div className="text-[7px] font-bold text-blue-400">12k VFC</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
+            {/* Intelligence Board Section */}
+            <motion.div variants={itemVariants}>
+              <IntelligenceBoard />
+            </motion.div>
           </motion.div>
 
           {/* Right Column */}

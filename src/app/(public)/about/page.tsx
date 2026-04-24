@@ -1,12 +1,26 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { useLanguage } from '@/lib/i18n/context'
 import { Activity, Brain, Target, Zap, Gamepad2, PenLine, Sparkles, ChevronRight, BarChart3, TrendingUp, ShieldCheck, ArrowRight } from 'lucide-react'
+import { supabase } from '@/lib/supabase/client'
 
 export default function AboutPage() {
   const { dict, language } = useLanguage()
+  const [settings, setSettings] = useState<any>({})
+
+  useEffect(() => {
+    const loadSettings = async () => {
+      const { data } = await supabase.from('site_settings').select('*')
+      if (data) {
+        const mapped = data.reduce((acc: any, curr: any) => ({ ...acc, [curr.key]: curr.value }), {})
+        setSettings(mapped)
+      }
+    }
+    loadSettings()
+  }, [])
 
   // Simplified translations for About Page within the component for now to save time,
   // but pulling core nav from dict.
@@ -62,13 +76,13 @@ export default function AboutPage() {
             animate={{ opacity: 1, y: 0 }} 
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-100 text-blue-600 text-[10px] font-black uppercase tracking-[0.3em] shadow-sm relative z-10"
           >
-            <Sparkles size={12} className="animate-pulse" /> {t.badge}
+            <Sparkles size={12} className="animate-pulse" /> {settings.about?.badge || t.badge}
           </motion.div>
           
-          <h1 className="text-6xl md:text-8xl j-heading tracking-tight text-slate-900 relative z-10">{t.title}</h1>
+          <h1 className="text-6xl md:text-8xl j-heading tracking-tight text-slate-900 relative z-10">{settings.about?.title || t.title}</h1>
           
           <p className="text-2xl md:text-4xl text-blue-600 font-black leading-tight max-w-4xl mx-auto italic relative z-10">
-            {t.quote}
+            {settings.about?.quote || t.quote}
           </p>
         </div>
 
@@ -84,10 +98,10 @@ export default function AboutPage() {
           </div>
           <div className="max-w-3xl relative z-10 space-y-10">
             <h2 className="text-[12px] font-black text-slate-400 uppercase tracking-[0.5em] flex items-center gap-4">
-              <ShieldCheck size={20} className="text-blue-600" /> {t.mission}
+              <ShieldCheck size={20} className="text-blue-600" /> {settings.about?.mission || t.mission}
             </h2>
             <p className="text-2xl md:text-4xl text-slate-900 j-heading leading-tight">
-              {t.mission_desc}
+              {settings.about?.mission_desc || t.mission_desc}
             </p>
           </div>
         </motion.div>

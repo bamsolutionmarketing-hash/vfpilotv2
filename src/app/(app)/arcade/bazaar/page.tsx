@@ -23,13 +23,15 @@ import {
   UserCheck
 } from 'lucide-react'
 import Link from 'next/link'
+import { generateSystemBounties, submitBounty } from '@/app/actions/ai-bounty'
 import { supabase } from '@/lib/supabase/client'
 import { useMockUser } from '@/components/dev-mode'
 import { getWallet, formatVFC, type ArcadeWallet } from '@/lib/arcade/arcade-wallet'
 import { getInventory, addItemToInventory, type InventoryItem, fetchBTCVolatility, getDynamicPrice } from '@/lib/arcade/inventory'
 
+type TabType = 'contracts' | 'marketplace'
+type FilterType = 'all' | 'request' | 'service'
 type JobType = 'request' | 'service'
-type TabType = 'hiring' | 'offering' | 'marketplace'
 
 interface Bounty {
   id: string
@@ -56,8 +58,9 @@ export default function BazaarPage() {
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false)
   const [selectedBounty, setSelectedBounty] = useState<Bounty | null>(null)
   
-  // New Tab State
-  const [activeTab, setActiveTab] = useState<TabType>('hiring')
+  // New Unified State
+  const [activeTab, setActiveTab] = useState<TabType>('contracts')
+  const [activeFilter, setActiveFilter] = useState<FilterType>('all')
 
   const handleAccept = (id: string) => {
     setAcceptedBounties(prev => [...prev, id])
@@ -68,30 +71,6 @@ export default function BazaarPage() {
     setIsSubmitModalOpen(true)
   }
 
-  const generateSystemBounties = useCallback((): Bounty[] => {
-    const assets = ['BTCUSDT', 'ETHUSDT', 'XAUUSD', 'SOLUSDT', 'EURUSD', 'GBPUSD', 'NDX100']
-    const actions = ['Volatility Scan', 'Resistance Probe', 'Liquidity Analysis', 'Order Flow Brief', 'Trend Mapping']
-    const systemBounties: Bounty[] = []
-
-    for (let i = 0; i < 20; i++) {
-      const asset = assets[Math.floor(Math.random() * assets.length)]
-      const action = actions[Math.floor(Math.random() * actions.length)]
-      const reward = Math.floor(Math.random() * 301) + 400
-
-      systemBounties.push({
-        id: `sys-${i}`,
-        creator_id: 'system',
-        title: `Dispatch: ${asset} ${action}`,
-        description: `Automated reconnaissance required for ${asset}. Perform a technical sweep of current ${action.toLowerCase()} and submit your thesis.`,
-        reward_vfc: reward,
-        status: 'open',
-        created_at: new Date().toISOString(),
-        job_type: 'request',
-        creator_name: `Syndicate Dispatch #${1000 + i}`
-      })
-    }
-    return systemBounties
-  }, [])
 
   const DEFAULT_BOUNTIES: Bounty[] = [
     {
@@ -99,7 +78,7 @@ export default function BazaarPage() {
       creator_id: 'admin',
       title: 'Operation: XAU/USD Fractal Hunt',
       description: 'Strategic analysis required for H4 Gold market structure. Detect hidden fractals and provide a 48h projection.\n\n[STRATEGIC DATA]\nTarget: XAUUSD\nTimeframe: H4\nRequired: Chart + Thesis',
-      reward_vfc: 15000,
+      reward_vfc: 1500,
       status: 'open',
       created_at: new Date().toISOString(),
       job_type: 'request',
@@ -110,7 +89,7 @@ export default function BazaarPage() {
       creator_id: 'admin',
       title: 'Intel: BTC/USDT Liquidity Gap',
       description: 'Identify institutional liquidity traps near $68k. Map the order book imbalance and provide a tactical entry map.\n\n[STRATEGIC DATA]\nTarget: BTCUSDT\nTimeframe: M15\nRequired: Volume Profile Proof',
-      reward_vfc: 25000,
+      reward_vfc: 2500,
       status: 'open',
       created_at: new Date().toISOString(),
       job_type: 'request',
@@ -144,22 +123,24 @@ export default function BazaarPage() {
   const fetchBounties = async () => {
     setLoading(true)
     try {
+      // Trigger system generation
+      await generateSystemBounties()
+
       const { data, error } = await supabase
         .from('bazaar_bounties')
         .select('*, creator:user_profiles(display_name)')
-        .eq('status', 'open')
+        .in('status', ['open', 'verified'])
         .order('created_at', { ascending: false })
       
-      const systemBounties = generateSystemBounties()
-      let combinedBounties = [...DEFAULT_BOUNTIES, ...systemBounties]
+      let combinedBounties = [...DEFAULT_BOUNTIES]
 
       if (data && data.length > 0) {
         const dbBounties = data.map((b: any) => ({
           ...b,
-          job_type: b.job_type || 'request', // Default to request for old data
-          creator_name: b.creator?.display_name || 'Anonymous'
+          job_type: b.job_type || 'request',
+          creator_name: b.is_system ? 'Syndicate System' : (b.creator?.display_name || 'Anonymous')
         }))
-        combinedBounties = [...dbBounties, ...DEFAULT_BOUNTIES, ...systemBounties]
+        combinedBounties = [...dbBounties, ...DEFAULT_BOUNTIES]
       }
       
       setBounties(combinedBounties)
@@ -185,9 +166,8 @@ export default function BazaarPage() {
     const matchesSearch = b.title.toLowerCase().includes(searchQuery.toLowerCase()) || b.description.toLowerCase().includes(searchQuery.toLowerCase())
     if (!matchesSearch) return false
     
-    if (activeTab === 'hiring') return b.job_type === 'request'
-    if (activeTab === 'offering') return b.job_type === 'service'
-    return false // Marketplace handles its own display
+    if (activeFilter === 'all') return true
+    return b.job_type === activeFilter
   })
 
   return (
@@ -226,14 +206,12 @@ export default function BazaarPage() {
             </div>
             
             {/* Dynamic CTA Button */}
-            {activeTab !== 'marketplace' && (
+            {activeTab === 'contracts' && (
               <button
                 onClick={() => setIsCreateModalOpen(true)}
-                className={`flex items-center gap-3 px-8 py-6 rounded-[2.5rem] text-white font-black uppercase tracking-widest hover:scale-[1.05] transition-all shadow-xl active:scale-95 ${
-                  activeTab === 'hiring' ? 'bg-blue-600 shadow-blue-200' : 'bg-emerald-600 shadow-emerald-200'
-                }`}
+                className="flex items-center gap-3 px-8 py-6 rounded-[2.5rem] bg-blue-600 text-white font-black uppercase tracking-widest hover:scale-[1.05] transition-all shadow-xl shadow-blue-500/20 active:scale-95"
               >
-                <Plus size={24} /> {activeTab === 'hiring' ? 'Post Bounty' : 'Offer Service'}
+                <Plus size={24} /> Issue New Contract
               </button>
             )}
           </div>
@@ -242,28 +220,20 @@ export default function BazaarPage() {
         {/* Navigation Tabs */}
         <div className="flex flex-wrap items-center gap-4 p-2 bg-slate-200/50 rounded-full w-fit">
           <button 
-            onClick={() => setActiveTab('hiring')}
-            className={`flex items-center gap-2 px-8 py-4 rounded-full text-sm font-black uppercase tracking-widest transition-all ${
-              activeTab === 'hiring' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
+            onClick={() => setActiveTab('contracts')}
+            className={`flex items-center gap-2 px-10 py-4 rounded-full text-sm font-black uppercase tracking-widest transition-all ${
+              activeTab === 'contracts' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
-            <Target size={18} /> Thuê (Hiring)
-          </button>
-          <button 
-            onClick={() => setActiveTab('offering')}
-            className={`flex items-center gap-2 px-8 py-4 rounded-full text-sm font-black uppercase tracking-widest transition-all ${
-              activeTab === 'offering' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
-            }`}
-          >
-            <Briefcase size={18} /> Nhận Việc (Offering)
+            <Briefcase size={18} /> Contract Board
           </button>
           <button 
             onClick={() => setActiveTab('marketplace')}
-            className={`flex items-center gap-2 px-8 py-4 rounded-full text-sm font-black uppercase tracking-widest transition-all ${
+            className={`flex items-center gap-2 px-10 py-4 rounded-full text-sm font-black uppercase tracking-widest transition-all ${
               activeTab === 'marketplace' ? 'bg-white text-purple-600 shadow-sm' : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
-            <ShoppingBag size={18} /> Chợ Đồ (Items)
+            <ShoppingBag size={18} /> Item Shop
           </button>
         </div>
 
@@ -271,17 +241,28 @@ export default function BazaarPage() {
           {/* Left: Main Content Section */}
           <div className="lg:col-span-8 space-y-12">
             
-            {activeTab !== 'marketplace' && (
+            {activeTab === 'contracts' && (
               <div className="bg-white/40 p-8 lg:p-12 rounded-[4rem] border border-white shadow-sm space-y-8">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] font-black uppercase tracking-[0.3em] ml-1 opacity-50 mb-1 block">
-                      {activeTab === 'hiring' ? 'Bounty Requests' : 'Available Services'}
-                    </span>
-                    <h2 className="text-3xl font-black text-slate-900 uppercase italic flex items-center gap-3">
-                      {activeTab === 'hiring' ? <Target size={28} className="text-red-500" /> : <UserCheck size={28} className="text-emerald-500" />} 
-                      {activeTab === 'hiring' ? 'Bounty Board' : 'Mercenary Hub'}
-                    </h2>
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                  <div className="flex items-center gap-6">
+                    <button 
+                      onClick={() => setActiveFilter('all')}
+                      className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all ${activeFilter === 'all' ? 'bg-slate-900 text-white' : 'text-slate-400 hover:bg-slate-100'}`}
+                    >
+                      All Contracts
+                    </button>
+                    <button 
+                      onClick={() => setActiveFilter('request')}
+                      className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all ${activeFilter === 'request' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:bg-blue-50'}`}
+                    >
+                      Bounties
+                    </button>
+                    <button 
+                      onClick={() => setActiveFilter('service')}
+                      className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all ${activeFilter === 'service' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:bg-emerald-50'}`}
+                    >
+                      Services
+                    </button>
                   </div>
                   <div className="relative w-64">
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
@@ -316,9 +297,9 @@ export default function BazaarPage() {
                   <div className="bg-white rounded-[3rem] p-20 text-center border border-slate-100 border-dashed space-y-4">
                     <div className="text-6xl grayscale opacity-50">🔭</div>
                     <h3 className="text-xl font-black text-slate-400 uppercase italic">
-                      {activeTab === 'hiring' ? 'No active bounties' : 'No services offered'}
+                      No contracts found matching your filter
                     </h3>
-                    <p className="text-slate-400 font-medium">Be the first to post here!</p>
+                    <p className="text-slate-400 font-medium">Be the first to post a contract!</p>
                   </div>
                 )}
               </div>
@@ -415,7 +396,7 @@ export default function BazaarPage() {
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         userId={userId}
-        jobType={activeTab === 'hiring' ? 'request' : 'service'}
+        jobType={activeFilter === 'service' ? 'service' : 'request'}
         onSuccess={fetchBounties}
       />
 
@@ -856,10 +837,18 @@ function SubmitProofModal({ isOpen, onClose, bounty }: { isOpen: boolean; onClos
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSubmitting(true)
-    await new Promise(r => setTimeout(r, 1000))
-    setSubmitting(false)
-    onClose()
-    alert(isRequest ? 'Proof submitted successfully! The creator will review it soon.' : 'Verification sent! Wait for the client to confirm.')
+    
+    try {
+      const result = await submitBounty(bounty.id, bounty.creator_id, proof, [])
+      if (result.error) throw new Error(result.error)
+      
+      onClose()
+      alert(isRequest ? 'Intel report submitted to Syndicate Command. AI Review in progress.' : 'Verification sent! Wait for the client to confirm.')
+    } catch (err: any) {
+      alert(`Submission failed: ${err.message}`)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (

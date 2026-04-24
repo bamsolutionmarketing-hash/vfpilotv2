@@ -25,6 +25,7 @@ import {
   Coins
 } from 'lucide-react'
 import AdPlacement from '@/components/AdPlacement'
+import { supabase } from '@/lib/supabase/client'
 
 export default function LandingPage() {
   const { dict } = useLanguage()
@@ -41,6 +42,7 @@ export default function LandingPage() {
   // Floating achievements state (mock)
   const [showAchievement, setShowAchievement] = useState(true)
   const [activeAchievement, setActiveAchievement] = useState(0)
+  const [settings, setSettings] = useState<any>({})
   
   const achievements = [
     { name: "Minh T.", action: "vừa đạt Level 15", award: "Discipline Master", icon: "🏆" },
@@ -53,6 +55,17 @@ export default function LandingPage() {
     const timer = setInterval(() => {
       setActiveAchievement((prev: number) => (prev + 1) % achievements.length)
     }, 5000)
+    
+    // Fetch site settings from DB
+    const loadSettings = async () => {
+      const { data } = await supabase.from('site_settings').select('*')
+      if (data) {
+        const mapped = data.reduce((acc: any, curr: any) => ({ ...acc, [curr.key]: curr.value }), {})
+        setSettings(mapped)
+      }
+    }
+    loadSettings()
+    
     return () => clearInterval(timer)
   }, [])
 
@@ -124,22 +137,22 @@ export default function LandingPage() {
           className="max-w-5xl mx-auto relative z-10 space-y-10"
         >
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 text-blue-600 text-[10px] font-black uppercase tracking-[0.2em] border border-blue-100 shadow-sm">
-            <Sparkles size={12} className="animate-pulse" /> {dict.hero.badge}
+            <Sparkles size={12} className="animate-pulse" /> {settings.hero?.badge || dict.hero.badge}
           </div>
           
           <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-[1.1] text-slate-900">
-            {dict.hero.title_1}<br />
-            <span className="text-blue-600">{dict.hero.title_2}</span>
+            {settings.hero?.title_1 || dict.hero.title_1}<br />
+            <span className="text-blue-600">{settings.hero?.title_2 || dict.hero.title_2}</span>
           </h1>
           
           <p className="text-slate-500 text-lg md:text-xl max-w-3xl mx-auto font-medium leading-relaxed">
-            {dict.hero.subtitle}
+            {settings.hero?.subtitle || dict.hero.subtitle}
           </p>
 
           <div className="flex flex-col md:flex-row items-center justify-center gap-6 pt-4">
-            <Link href="/register" className="group relative px-10 py-6 bg-blue-600 hover:bg-blue-700 text-white font-black text-sm uppercase tracking-[0.2em] rounded-2xl transition-all shadow-2xl shadow-blue-500/20 flex items-center gap-3 overflow-hidden">
+            <Link href={settings.hero?.cta1_url || "/register"} className="group relative px-10 py-6 bg-blue-600 hover:bg-blue-700 text-white font-black text-sm uppercase tracking-[0.2em] rounded-2xl transition-all shadow-2xl shadow-blue-500/20 flex items-center gap-3 overflow-hidden">
               <span className="relative z-10 flex items-center gap-3">
-                {dict.hero.cta} <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
+                {settings.hero?.cta1_text || dict.hero.cta} <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
               </span>
               <motion.div 
                 className="absolute inset-0 bg-white/20"
@@ -148,6 +161,13 @@ export default function LandingPage() {
                 transition={{ duration: 0.5 }}
               />
             </Link>
+            
+            {settings.hero?.cta2_text && (
+               <Link href={settings.hero?.cta2_url || "/login"} className="group relative px-10 py-6 bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 font-black text-sm uppercase tracking-[0.2em] rounded-2xl transition-all flex items-center gap-3">
+                 {settings.hero.cta2_text}
+               </Link>
+            )}
+            
             <div className="flex items-center gap-4 text-slate-400 text-xs font-bold uppercase tracking-widest">
               <div className="flex -space-x-2">
                 {[1,2,3,4].map(i => (
@@ -160,7 +180,7 @@ export default function LandingPage() {
                   </motion.div>
                 ))}
               </div>
-              {dict.hero.social}
+              {settings.hero?.title_3 || dict.hero.social}
             </div>
           </div>
         </motion.div>
