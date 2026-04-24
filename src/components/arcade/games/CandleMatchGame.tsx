@@ -38,7 +38,7 @@ const CANDLE_META: Record<CandleType, { icon: string, color: string, name: strin
     desc: 'Open and close are almost equal. Shows market indecision.'
   },
   hammer: { 
-    icon: '🔨', color: '#10b981', name: 'Hammer',
+    icon: '🔨', color: '#2563eb', name: 'Hammer',
     desc: 'Small body, long lower wick. Strong bullish reversal signal.'
   },
   shooting_star: { 
@@ -46,7 +46,7 @@ const CANDLE_META: Record<CandleType, { icon: string, color: string, name: strin
     desc: 'Small body, long upper wick. Strong bearish reversal signal.'
   },
   marubozu_bull: { 
-    icon: '🟩', color: '#10b981', name: 'Bull Marubozu',
+    icon: '🟩', color: '#2563eb', name: 'Bull Marubozu',
     desc: 'Long body, no wicks. Shows extreme buying pressure.'
   },
   marubozu_bear: { 
@@ -328,7 +328,7 @@ export default function CandleMatchGame({ onScore, onComplete, isPaused }: Candl
                 <div 
                   className={`w-[90%] h-[90%] rounded-2xl flex flex-col items-center justify-center relative transition-all duration-300
                     ${isSelected ? 'ring-4 ring-blue-100 bg-white shadow-xl' : 'bg-slate-50 border border-slate-100'}
-                    ${isMatched ? 'bg-emerald-500 border-none scale-110 shadow-2xl shadow-emerald-500/40' : ''}
+                    ${isMatched ? 'bg-blue-600 border-none scale-110 shadow-2xl shadow-blue-600/40' : ''}
                   `}
                 >
                   <div className="text-2xl" style={{ color: isMatched ? 'white' : meta.color }}>
@@ -432,7 +432,7 @@ export default function CandleMatchGame({ onScore, onComplete, isPaused }: Candl
             
             <button
               onClick={initializeGrid}
-              className="w-full py-5 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-2xl transition-all shadow-xl shadow-emerald-500/20 active:scale-95 uppercase tracking-widest"
+              className="w-full py-5 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-2xl transition-all shadow-xl shadow-blue-600/20 active:scale-95 uppercase tracking-widest"
             >
               REINVEST CAPITAL ↻
             </button>

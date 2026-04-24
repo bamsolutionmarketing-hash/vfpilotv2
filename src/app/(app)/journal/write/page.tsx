@@ -1,13 +1,14 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { getPrice } from '@/lib/price-api'
 import TagSelector from '@/components/journal/TagSelector'
 import ConfidenceSelector from '@/components/journal/ConfidenceSelector'
 import JournalChecklist from '@/components/journal/JournalChecklist'
 import XPResultModal from '@/components/journal/XPResultModal'
-import { XP_REWARDS, awardXP } from '@/lib/gamification'
+import { XP_REWARDS, awardXP, getJournalQuality, MIN_JOURNAL_CHARS } from '@/lib/gamification'
 import { useMockUser } from '@/components/dev-mode'
 import { ChevronLeft, Info, Sparkles, Target, Brain, Activity, PenLine, Smile } from 'lucide-react'
 import EmotionSelector from '@/components/journal/EmotionSelector'
@@ -134,6 +135,17 @@ export default function WriteJournalPage() {
         awardedAmount = XP_REWARDS.JOURNAL_DAILY
       }
 
+      // Quality Check Lock
+      const allText = Object.values(content)
+        .filter(v => typeof v === 'string')
+        .join(' ')
+      
+      const quality = getJournalQuality(allText)
+      
+      if (!quality.isEligible) {
+        awardedAmount = 0
+      }
+
       // Mock DB save delay
       await new Promise(resolve => setTimeout(resolve, 800))
       
@@ -201,14 +213,14 @@ export default function WriteJournalPage() {
           </div>
           <span className="text-xs font-bold uppercase tracking-widest">Back to Hub</span>
         </Link>
-        <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-100">
+        <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 text-blue-600 border border-blue-100">
           <Sparkles size={14} className="animate-pulse" />
-          <span className="text-[10px] font-black uppercase tracking-widest">Writing Journal V2</span>
+          <span className="text-[10px] font-black uppercase tracking-widest">Protocol V2.0 Active</span>
         </div>
       </div>
 
       <div className="space-y-4">
-        <h1 className="text-5xl md:text-6xl j-heading">Mission <span className="text-[#059669]">Log</span></h1>
+        <h1 className="text-5xl md:text-6xl j-heading">Operational <span className="text-blue-600">Log</span></h1>
         <p className="text-slate-600 font-medium text-lg">Documenting operational protocols for behavioral analysis.</p>
       </div>
 
@@ -230,20 +242,38 @@ export default function WriteJournalPage() {
                     : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                <Icon size={18} className={journalType === type ? 'text-emerald-500' : 'text-slate-400'} />
+                <Icon size={18} className={journalType === type ? 'text-blue-600' : 'text-slate-400'} />
                 {label}
               </button>
             ))}
           </div>
 
-          <div className="j-card p-6 bg-emerald-50/30 border-emerald-100/50">
-            <h4 className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-4 flex items-center gap-2">
+          <div className="j-card p-6 bg-blue-50/30 border-blue-100/50">
+            <h4 className="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-4 flex items-center gap-2">
               <Info size={14} />
               Journaling Protocol
             </h4>
             <p className="text-xs text-slate-600 leading-relaxed font-medium">
-              Writing a full Pre-Post trade cycle awards <span className="text-emerald-600 font-bold">40 XP</span> and significantly boosts your Discipline rating.
+              A full Pre-Post trade cycle synchronized to the database awards <span className="text-blue-600 font-bold">40 XP</span>.
             </p>
+            <div className="pt-4 mt-4 border-t border-emerald-100/50 space-y-3">
+              <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
+                <span className="text-slate-400">Data Density</span>
+                <span className={getJournalQuality([thesis, invalidation, lesson, wentWell, wouldChange, markets, tomorrowFocus].join(' ')).isEligible ? 'text-blue-600' : 'text-amber-500'}>
+                  {getJournalQuality([thesis, invalidation, lesson, wentWell, wouldChange, markets, tomorrowFocus].join(' ')).percent}% towards XP
+                </span>
+              </div>
+              <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <motion.div 
+                  initial={{ width: 0 }}
+                  animate={{ width: `${getJournalQuality([thesis, invalidation, lesson, wentWell, wouldChange, markets, tomorrowFocus].join(' ')).percent}%` }}
+                  className={`h-full transition-all duration-500 ${getJournalQuality([thesis, invalidation, lesson, wentWell, wouldChange, markets, tomorrowFocus].join(' ')).isEligible ? 'bg-blue-600 shadow-[0_0_10px_rgba(37,99,235,0.3)]' : 'bg-amber-400'}`}
+                />
+              </div>
+              {!getJournalQuality([thesis, invalidation, lesson, wentWell, wouldChange, markets, tomorrowFocus].join(' ')).isEligible && (
+                <p className="text-[9px] text-slate-400 font-medium leading-tight">Write at least {MIN_JOURNAL_CHARS} characters of analysis to unlock XP rewards.</p>
+              )}
+            </div>
           </div>
         </div>
 
@@ -263,7 +293,7 @@ export default function WriteJournalPage() {
                 options={SETUP_TAGS} 
                 selected={setupTags} 
                 onChange={setSetupTags}
-                color="emerald"
+                color="blue"
               />
 
               <div className="grid md:grid-cols-2 gap-8">
@@ -272,8 +302,8 @@ export default function WriteJournalPage() {
                   <textarea
                     value={thesis}
                     onChange={e => setThesis(e.target.value)}
-                    placeholder="Tại sao bạn muốn vào lệnh này?"
-                    className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-emerald-400 focus:bg-white focus:border-transparent transition-all resize-none h-32 text-sm font-medium"
+                    placeholder="Enter strategic rationale..."
+                    className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:bg-white focus:border-transparent transition-all resize-none h-32 text-sm font-medium"
                   />
                 </div>
                 <div className="space-y-2">
@@ -281,8 +311,8 @@ export default function WriteJournalPage() {
                   <textarea
                     value={invalidation}
                     onChange={e => setInvalidation(e.target.value)}
-                    placeholder="Điều gì sẽ làm luận điểm của bạn sai?"
-                    className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-emerald-400 focus:bg-white focus:border-transparent transition-all resize-none h-32 text-sm font-medium"
+                    placeholder="Define failure conditions..."
+                    className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:bg-white focus:border-transparent transition-all resize-none h-32 text-sm font-medium"
                   />
                 </div>
               </div>
@@ -331,7 +361,7 @@ export default function WriteJournalPage() {
                           onClick={() => setDirection(d)}
                           className={`flex-1 px-4 py-2 rounded-lg text-xs font-black transition-all ${
                             direction === d
-                              ? d === 'LONG' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' : 'bg-red-500 text-white shadow-lg shadow-red-500/20'
+                              ? d === 'LONG' ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20' : 'bg-red-500 text-white shadow-lg shadow-red-500/20'
                               : 'text-slate-400 hover:text-slate-600'
                           }`}
                         >
@@ -351,7 +381,7 @@ export default function WriteJournalPage() {
                     <div key={field} className="space-y-2">
                       <div className="flex items-center justify-between">
                         <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{label}</label>
-                        <button onClick={() => fetchTickerPrice(field)} className="text-[9px] font-black text-emerald-500 uppercase tracking-widest hover:underline">Live</button>
+                        <button onClick={() => fetchTickerPrice(field)} className="text-[9px] font-black text-blue-600 uppercase tracking-widest hover:underline">Live Sync</button>
                       </div>
                       <input
                         type="number"
@@ -369,13 +399,13 @@ export default function WriteJournalPage() {
                   <div className="pt-4 space-y-3">
                     <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-[0.2em]">
                       <span className="text-slate-400">Planned Reward/Risk</span>
-                      <span className={rrRatio >= 2 ? 'text-emerald-500' : rrRatio >= 1 ? 'text-amber-500' : 'text-red-500'}>
+                      <span className={rrRatio >= 2 ? 'text-blue-600' : rrRatio >= 1 ? 'text-amber-500' : 'text-red-500'}>
                         {rr}R Multiplier
                       </span>
                     </div>
                     <div className="h-2 rounded-full overflow-hidden bg-slate-200 flex">
                       <div className="bg-red-500 h-full transition-all duration-700" style={{ width: `${100 / (1 + rrRatio)}%` }} />
-                      <div className="bg-emerald-500 h-full transition-all duration-700 shadow-[0_0_15px_rgba(16,185,129,0.3)]" style={{ width: `${(rrRatio * 100) / (1 + rrRatio)}%` }} />
+                      <div className="bg-blue-600 h-full transition-all duration-700 shadow-[0_0_15px_rgba(37,99,235,0.3)]" style={{ width: `${(rrRatio * 100) / (1 + rrRatio)}%` }} />
                     </div>
                   </div>
                 )}
@@ -390,7 +420,7 @@ export default function WriteJournalPage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest">Connect with Pre-Trade Log</label>
-                  <span className="text-[10px] font-bold text-emerald-500 bg-emerald-50 px-2 py-1 rounded-md">{openTrades.length} OPEN TRADES</span>
+                  <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded-md">{openTrades.length} ACTIVE SEQUENCES</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {openTrades.map(trade => (
@@ -407,7 +437,7 @@ export default function WriteJournalPage() {
                         <span className="text-xs font-black">{trade.symbol}</span>
                         <span className={`text-[9px] font-bold px-2 py-0.5 rounded ${
                           trade.direction === 'LONG' 
-                            ? (selectedTradeId === trade.id ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-50 text-emerald-600')
+                            ? (selectedTradeId === trade.id ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-50 text-blue-600')
                             : (selectedTradeId === trade.id ? 'bg-red-500/20 text-red-400' : 'bg-red-50 text-red-600')
                         }`}>
                           {trade.direction}
@@ -435,7 +465,7 @@ export default function WriteJournalPage() {
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest">Trade Result</label>
                 <div className="grid grid-cols-3 gap-3">
                   {([
-                    ['win', 'WIN', 'text-emerald-500 bg-emerald-50 border-emerald-200'],
+                    ['win', 'POSITIVE', 'text-blue-600 bg-blue-50 border-blue-200'],
                     ['loss', 'LOSS', 'text-red-500 bg-red-50 border-red-200'],
                     ['be', 'BREAKEVEN', 'text-slate-600 bg-slate-50 border-slate-200'],
                   ] as [TradeResult, string, string][]).map(([val, label, activeClass]) => (
@@ -465,7 +495,7 @@ export default function WriteJournalPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Exit Price</label>
-                    <button onClick={() => fetchTickerPrice('close')} className="text-[9px] font-black text-emerald-500 uppercase tracking-widest">Live</button>
+                    <button onClick={() => fetchTickerPrice('close')} className="text-[9px] font-black text-blue-600 uppercase tracking-widest">Sync</button>
                   </div>
                   <input type="number" step="any" value={closePrice} onChange={e => setClosePrice(e.target.value)} placeholder="0.00" className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 text-slate-900 text-sm font-bold focus:ring-2 focus:ring-emerald-400" />
                 </div>
@@ -474,7 +504,7 @@ export default function WriteJournalPage() {
                   <input type="number" step="any" value={pnl} onChange={e => setPnl(e.target.value)} placeholder="0.00" className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 text-slate-900 text-sm font-bold focus:ring-2 focus:ring-emerald-400" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Actual RR {autoRR !== null && <span className="text-emerald-500">(Auto)</span>}</label>
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Actual RR {autoRR !== null && <span className="text-blue-600">(Sync)</span>}</label>
                   <input type="text" value={actualRR} onChange={e => setActualRR(e.target.value)} placeholder="e.g. 2.5" className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 text-slate-900 text-sm font-bold focus:ring-2 focus:ring-emerald-400" />
                 </div>
               </div>
@@ -494,7 +524,7 @@ export default function WriteJournalPage() {
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest">Plan Adherence</label>
                 <div className="grid grid-cols-3 gap-3">
                   {([
-                    ['yes', 'FULL PROTOCOL', 'text-emerald-600 bg-emerald-50 border-emerald-200'],
+                    ['yes', 'FULL COMPLIANCE', 'text-blue-600 bg-blue-50 border-blue-200'],
                     ['partial', 'PARTIAL COMPLIANCE', 'text-amber-600 bg-amber-50 border-amber-200'],
                     ['no', 'NON-COMPLIANT', 'text-red-600 bg-red-50 border-red-200'],
                   ] as [PlanFollowed, string, string][]).map(([val, label, activeClass]) => (
@@ -526,7 +556,7 @@ export default function WriteJournalPage() {
                 </div>
                 <div className="space-y-2">
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest">Critical Lesson Learned</label>
-                  <textarea value={lesson} onChange={e => setLesson(e.target.value)} placeholder="Bài học rút ra..." className="w-full px-6 py-4 rounded-2xl bg-emerald-50/20 border border-emerald-100/50 text-slate-900 text-sm font-medium h-24" />
+                  <textarea value={lesson} onChange={e => setLesson(e.target.value)} placeholder="Extract key insight..." className="w-full px-6 py-4 rounded-2xl bg-blue-50/20 border border-blue-100/50 text-slate-900 text-sm font-medium h-24" />
                 </div>
               </div>
 
@@ -567,7 +597,7 @@ export default function WriteJournalPage() {
             <button
               onClick={handleSubmit}
               disabled={submitting}
-              className="w-full py-5 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-3xl transition-all shadow-2xl shadow-emerald-500/30 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 uppercase tracking-widest active:scale-95"
+              className="w-full py-5 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-3xl transition-all shadow-2xl shadow-blue-500/30 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 uppercase tracking-widest active:scale-95"
             >
               {submitting ? (
                 <>

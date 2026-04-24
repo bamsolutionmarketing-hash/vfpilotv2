@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LayoutDashboard, PenLine, History, Bot, CalendarCheck, FlaskConical, GraduationCap } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 const navItems = [
   { href: '/journal', label: 'Intelligence', icon: LayoutDashboard },
@@ -24,28 +25,38 @@ export default function JournalLayout({
   return (
     <div className="flex h-[calc(100vh-6rem)]">
       {/* Sidebar */}
-      <aside className="hidden md:flex w-64 flex-col bg-white border-r border-slate-100 p-4 shrink-0">
-        <div className="mb-8 px-4">
-          <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Journal Module</h2>
+      <aside className="hidden md:flex w-56 flex-col bg-white border-r border-slate-50 p-3 shrink-0 overflow-y-auto">
+        <div className="mb-8 px-4 mt-2">
+          <h2 className="text-[9px] font-black text-slate-300 uppercase tracking-[0.4em]">Protocol</h2>
         </div>
         <nav className="flex-1 space-y-2">
           {navItems.map(({ href, label, icon: Icon }) => {
             const isActive = pathname === href || (href !== '/journal' && pathname.startsWith(href))
             return (
-              <Link
+              <motion.div
                 key={href}
-                href={href}
-                className={`flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all ${
-                  isActive
-                    ? 'bg-slate-900 text-white shadow-xl shadow-slate-200'
-                    : 'text-slate-400 hover:bg-slate-50 hover:text-slate-600'
-                }`}
+                whileHover={{ scale: 1.05, x: 4 }}
+                whileTap={{ scale: 0.95 }}
+                className="relative"
               >
-                <div className={`p-1.5 rounded-lg ${isActive ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}`}>
-                  <Icon size={16} />
-                </div>
-                {label}
-              </Link>
+                <Link
+                  href={href}
+                  className={`flex items-center gap-4 px-4 py-3 rounded-2xl text-[12px] font-black uppercase tracking-widest transition-all duration-300 ${
+                    isActive
+                      ? 'bg-slate-900 text-white shadow-2xl shadow-blue-500/10'
+                      : 'text-slate-400 hover:text-slate-900'
+                  }`}
+                >
+                  <div className={`p-2 rounded-xl shrink-0 transition-all duration-300 ${
+                    isActive 
+                      ? 'bg-blue-600 text-white shadow-[0_0_15px_rgba(37,99,235,0.4)]' 
+                      : 'bg-slate-50 text-slate-400 group-hover:bg-white'
+                  }`}>
+                    <Icon size={18} />
+                  </div>
+                  <span className="whitespace-nowrap">{label}</span>
+                </Link>
+              </motion.div>
             )
           })}
         </nav>
@@ -61,7 +72,7 @@ export default function JournalLayout({
                 key={href}
                 href={href}
                 className={`flex flex-col items-center gap-1 px-3 py-1 text-[9px] font-black uppercase tracking-widest ${
-                  isActive ? 'text-emerald-500' : 'text-slate-400'
+                  isActive ? 'text-blue-600' : 'text-slate-400'
                 }`}
               >
                 <Icon size={20} />

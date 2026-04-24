@@ -8,9 +8,11 @@ interface RadarChartProps {
   }[]
   size?: number
   className?: string
+  centerLabel?: string
+  centerValue?: string | number
 }
 
-export default function RadarChart({ data, size = 280, className = '' }: RadarChartProps) {
+export default function RadarChart({ data, size = 280, className = '', centerLabel, centerValue }: RadarChartProps) {
   const center = size / 2
   const radius = size * 0.35
   const levels = 5
@@ -89,8 +91,8 @@ export default function RadarChart({ data, size = 280, className = '' }: RadarCh
         {/* Data area */}
         <polygon
           points={dataPolygon}
-          fill="rgba(5, 150, 105, 0.1)"
-          stroke="#059669"
+          fill="rgba(37, 99, 235, 0.1)"
+          stroke="#2563eb"
           strokeWidth="2.5"
           className="transition-all duration-700"
         />
@@ -102,7 +104,7 @@ export default function RadarChart({ data, size = 280, className = '' }: RadarCh
             cx={point.x}
             cy={point.y}
             r="4.5"
-            fill="#059669"
+            fill="#2563eb"
             stroke="#FFFFFF"
             strokeWidth="2.5"
             className="transition-all duration-700 shadow-sm"
@@ -140,8 +142,12 @@ export default function RadarChart({ data, size = 280, className = '' }: RadarCh
       {/* Center Score - adjusted for light mode */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
         <div className="text-center">
-          <div className="text-3xl font-extrabold text-[#059669] tracking-tighter">{avgScore}</div>
-          <div className="text-[8px] text-slate-400 font-bold uppercase tracking-widest">Pilot Score</div>
+          <div className="text-3xl font-extrabold text-[#2563eb] tracking-tighter">
+            {centerValue ?? avgScore}
+          </div>
+          <div className="text-[8px] text-slate-400 font-bold uppercase tracking-widest">
+            {centerLabel ?? 'Pilot Score'}
+          </div>
         </div>
       </div>
     </div>

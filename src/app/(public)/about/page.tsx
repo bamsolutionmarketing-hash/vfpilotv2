@@ -49,65 +49,84 @@ export default function AboutPage() {
   const t = language === 'vi' ? aboutDict.vi : aboutDict.en
 
   return (
-    <main className="min-h-screen py-24 px-6 bg-[#fafafa] text-slate-900">
-      <div className="max-w-5xl mx-auto space-y-24">
+    <main className="min-h-screen pb-48 px-6 bg-[#fafafa] text-slate-900 overflow-x-hidden">
+      <div className="max-w-6xl mx-auto space-y-32">
         
         {/* Hero Section */}
-        <div className="text-center space-y-8 pt-20">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-100 text-emerald-600 text-[10px] font-black uppercase tracking-[0.2em]">
-            <Sparkles size={12} /> {t.badge}
+        <div className="text-center space-y-10 pt-48 relative">
+          {/* Background Decorative Blurs */}
+          <div className="absolute top-20 left-1/2 -translate-x-1/2 w-96 h-96 bg-blue-500/5 blur-[120px] rounded-full pointer-events-none" />
+          
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }} 
+            animate={{ opacity: 1, y: 0 }} 
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-100 text-blue-600 text-[10px] font-black uppercase tracking-[0.3em] shadow-sm relative z-10"
+          >
+            <Sparkles size={12} className="animate-pulse" /> {t.badge}
           </motion.div>
-          <h1 className="text-6xl md:text-7xl font-black tracking-tight text-slate-900">{t.title}</h1>
-          <p className="text-2xl md:text-3xl text-emerald-600 font-bold leading-tight max-w-3xl mx-auto italic">
+          
+          <h1 className="text-6xl md:text-8xl j-heading tracking-tight text-slate-900 relative z-10">{t.title}</h1>
+          
+          <p className="text-2xl md:text-4xl text-blue-600 font-black leading-tight max-w-4xl mx-auto italic relative z-10">
             {t.quote}
           </p>
         </div>
 
         {/* Mission Statement */}
-        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} className="bg-white border border-slate-100 rounded-[3rem] p-12 md:p-16 shadow-2xl shadow-slate-200/50 relative overflow-hidden group">
-          <div className="absolute -right-20 -top-20 p-20 opacity-[0.02] text-slate-900">
-            <Target size={300} />
+        <motion.div 
+          initial={{ opacity: 0, y: 30 }} 
+          whileInView={{ opacity: 1, y: 0 }} 
+          viewport={{ once: true }}
+          className="bg-white border border-slate-100 rounded-[4rem] p-12 md:p-20 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.05)] relative overflow-hidden group"
+        >
+          <div className="absolute -right-20 -top-20 p-20 opacity-[0.03] text-slate-900 pointer-events-none">
+            <Target size={400} />
           </div>
-          <div className="max-w-3xl relative z-10 space-y-6">
-            <h2 className="text-[12px] font-black text-slate-400 uppercase tracking-[0.4em] flex items-center gap-3">
-              <ShieldCheck size={16} className="text-emerald-500" /> {t.mission}
+          <div className="max-w-3xl relative z-10 space-y-10">
+            <h2 className="text-[12px] font-black text-slate-400 uppercase tracking-[0.5em] flex items-center gap-4">
+              <ShieldCheck size={20} className="text-blue-600" /> {t.mission}
             </h2>
-            <p className="text-2xl text-slate-500 font-medium leading-relaxed">
+            <p className="text-2xl md:text-4xl text-slate-900 j-heading leading-tight">
               {t.mission_desc}
             </p>
           </div>
         </motion.div>
 
         {/* Differences Grid */}
-        <div className="space-y-12">
-          <div className="text-center">
-            <h2 className="text-[12px] font-black text-slate-400 uppercase tracking-[0.4em] mb-4">{t.diff}</h2>
-            <h3 className="text-4xl font-black text-slate-900">{t.diff_title}</h3>
+        <div className="space-y-20">
+          <div className="text-center space-y-6">
+            <h2 className="text-[12px] font-black text-blue-600 uppercase tracking-[0.5em]">{t.diff}</h2>
+            <h3 className="text-4xl md:text-6xl j-heading tracking-tight text-slate-900">{t.diff_title}</h3>
           </div>
-
+          
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              { title: dict.features.journal.title, icon: BarChart3, color: 'emerald', desc: dict.features.journal.desc },
+              { title: dict.features.journal.title, icon: BarChart3, color: 'blue', desc: dict.features.journal.desc },
               { title: dict.features.ai.title, icon: Brain, color: 'blue', desc: dict.features.ai.desc },
               { title: dict.features.arcade.title, icon: Gamepad2, color: 'purple', desc: dict.features.arcade.desc },
             ].map((item, i) => (
-              <motion.div key={i} whileHover={{ y: -10 }} className="bg-white border border-slate-100 rounded-[2.5rem] p-10 shadow-sm transition-all group">
-                <div className={`w-16 h-16 rounded-3xl bg-${item.color}-50 flex items-center justify-center mb-8`}>
-                  <item.icon size={28} className={`text-${item.color}-500`} />
+              <motion.div 
+                key={i} 
+                whileHover={{ y: -15, scale: 1.02 }} 
+                className="bg-white border border-slate-100 rounded-[3rem] p-12 shadow-sm transition-all group relative overflow-hidden"
+              >
+                <div className={`w-16 h-16 rounded-[1.5rem] bg-${item.color}-50 flex items-center justify-center mb-10 group-hover:scale-110 transition-transform`}>
+                  <item.icon size={32} className={`text-${item.color === 'emerald' ? 'blue' : item.color}-600`} />
                 </div>
-                <h4 className="text-xl font-black text-slate-900 mb-4">{item.title}</h4>
-                <p className="text-slate-500 text-sm leading-relaxed font-medium">{item.desc}</p>
+                <h4 className="text-2xl font-black text-slate-900 mb-6 group-hover:text-blue-600 transition-colors">{item.title}</h4>
+                <p className="text-slate-500 text-sm leading-relaxed font-medium italic">{item.desc}</p>
+                <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-slate-100 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
               </motion.div>
             ))}
           </div>
         </div>
 
         {/* Values Section */}
-        <div className="grid md:grid-cols-2 gap-12 items-center pt-12">
-          <div className="space-y-8 px-6">
-            <div className="space-y-2">
-              <h3 className="text-4xl font-black text-slate-900">{t.values}</h3>
-              <p className="text-slate-500 font-medium">{t.values_subtitle}</p>
+        <div className="grid md:grid-cols-2 gap-20 items-center pt-12">
+          <div className="space-y-12 px-6">
+            <div className="space-y-4">
+              <h2 className="text-[12px] font-black text-blue-600 uppercase tracking-[0.5em]">{t.values}</h2>
+              <h3 className="text-4xl md:text-5xl j-heading text-slate-900 tracking-tight">{t.values_subtitle}</h3>
             </div>
             
             <div className="space-y-6">
@@ -147,42 +166,56 @@ export default function AboutPage() {
             </div>
           </div>
           
-          <div className="bg-slate-900 border border-slate-800 rounded-[3rem] p-12 text-white relative overflow-hidden shadow-2xl">
-            <div className="absolute top-0 right-0 p-8 opacity-[0.05]">
-              <TrendingUp size={200} />
+          <motion.div 
+            whileHover={{ scale: 1.02 }}
+            className="bg-slate-900 border border-slate-800 rounded-[4rem] p-16 text-white relative overflow-hidden shadow-2xl transition-all"
+          >
+            <div className="absolute top-0 right-0 p-8 opacity-[0.04]">
+              <TrendingUp size={250} />
             </div>
-            <div className="relative z-10 space-y-8">
-              <div className="text-[10px] font-black text-emerald-400 uppercase tracking-[0.4em]">{t.philosophy}</div>
-              <p className="text-3xl font-medium leading-tight">
+            <div className="relative z-10 space-y-10">
+              <div className="text-[10px] font-black text-blue-500 uppercase tracking-[0.5em]">{t.philosophy}</div>
+              <p className="text-3xl md:text-4xl font-medium leading-tight italic">
                 {t.philosophy_quote}
               </p>
-              <div className="pt-8 flex items-center gap-4">
-                <div className="w-12 h-px bg-slate-800" />
-                <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">VFPilot Official</div>
+              <div className="pt-8 flex items-center gap-6">
+                <div className="w-16 h-px bg-slate-700" />
+                <div className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">VFPilot Operational Ethos</div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
 
         {/* Final CTA */}
-        <div className="pt-12">
-          <div className="bg-emerald-500 rounded-[3rem] p-16 text-center text-white shadow-2xl shadow-emerald-500/20 relative overflow-hidden">
-            <div className="absolute top-0 left-0 p-20 opacity-10">
-              <PenLine size={250} />
+        <div className="pt-24">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            className="bg-slate-900 rounded-[5rem] p-24 text-center relative overflow-hidden shadow-2xl shadow-slate-900/30"
+          >
+            <div className="absolute top-0 right-0 p-24 opacity-[0.03] text-white">
+              <Zap size={400} />
             </div>
-            <div className="relative z-10 space-y-8">
-              <h2 className="text-4xl md:text-5xl font-black">{t.cta_title}</h2>
-              <p className="text-emerald-50 text-lg font-medium max-w-xl mx-auto italic">
-                {t.cta_subtitle}
-              </p>
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-3 px-10 py-5 rounded-3xl bg-white text-emerald-600 font-black text-lg uppercase tracking-widest transition-all hover:scale-105 shadow-xl"
-              >
-                {t.cta_button} <ChevronRight size={20} />
-              </Link>
+            <div className="relative z-10 space-y-12">
+              <div className="space-y-6">
+                <h2 className="text-5xl md:text-7xl j-heading text-white tracking-tight leading-tight">
+                  {t.cta_title} <span className="text-blue-600 italic">Today.</span>
+                </h2>
+                <p className="text-slate-400 text-xl max-w-2xl mx-auto font-medium">
+                  {t.cta_subtitle}
+                </p>
+              </div>
+              <div className="flex flex-col md:flex-row items-center justify-center gap-8">
+                <Link
+                  href="/register"
+                  className="group px-16 py-8 bg-blue-600 text-white font-black text-sm uppercase tracking-[0.2em] rounded-3xl shadow-2xl shadow-blue-500/40 flex items-center gap-4 hover:scale-105 transition-all"
+                >
+                  {t.cta_button} <ArrowRight size={24} className="group-hover:translate-x-2 transition-transform" />
+                </Link>
+                <div className="text-slate-500 text-xs font-black uppercase tracking-[0.3em]">No credit card required.</div>
+              </div>
             </div>
-          </div>
+          </motion.div>
         </div>
 
       </div>

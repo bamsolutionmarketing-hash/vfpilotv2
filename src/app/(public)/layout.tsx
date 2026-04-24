@@ -24,7 +24,7 @@ export default function PublicLayout({
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 group-hover:scale-110 transition-transform">
+              <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20 group-hover:scale-110 transition-transform">
                 <ArrowRight size={20} className="-rotate-45" />
               </div>
               <span className="text-xl font-black tracking-tighter text-slate-900">
@@ -34,23 +34,23 @@ export default function PublicLayout({
 
             {/* Desktop Nav */}
             <div className="hidden md:flex items-center gap-10">
-              <Link href="/about" className="text-sm font-black uppercase tracking-widest text-slate-400 hover:text-emerald-500 transition-colors">
+              <Link href="/about" className="text-sm font-black uppercase tracking-widest text-slate-400 hover:text-blue-600 transition-colors">
                 {dict.nav.about}
               </Link>
               <div className="flex items-center gap-6">
                 {/* Language Switcher */}
                 <button 
                   onClick={toggleLanguage}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-emerald-500 hover:border-emerald-100 transition-all bg-slate-50/50"
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-blue-600 hover:border-blue-100 transition-all bg-slate-50/50"
                 >
                   <Languages size={14} />
                   {language === 'vi' ? 'VN' : 'EN'}
                 </button>
 
-                <Link href="/login" className="text-sm font-black uppercase tracking-widest text-slate-400 hover:text-emerald-500 transition-colors">
+                <Link href="/login" className="text-sm font-black uppercase tracking-widest text-slate-400 hover:text-blue-600 transition-colors">
                   {dict.nav.login}
                 </Link>
-                <Link href="/register" className="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-black uppercase tracking-[0.2em] transition-all shadow-lg shadow-emerald-500/20">
+                <Link href="/register" className="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black uppercase tracking-[0.2em] transition-all shadow-lg shadow-blue-500/20">
                   {dict.nav.register}
                 </Link>
               </div>
@@ -75,9 +75,9 @@ export default function PublicLayout({
           {mobileMenuOpen && (
             <div className="md:hidden py-8 border-t border-slate-100 bg-white animate-in fade-in slide-in-from-top-4 duration-300 rounded-b-3xl">
               <div className="flex flex-col gap-6 px-4">
-                <Link href="/about" className="text-lg font-bold text-slate-600 hover:text-emerald-500 transition-colors" onClick={() => setMobileMenuOpen(false)}>{dict.nav.about}</Link>
-                <Link href="/login" className="text-lg font-bold text-slate-600 hover:text-emerald-500 transition-colors" onClick={() => setMobileMenuOpen(false)}>{dict.nav.login}</Link>
-                <Link href="/register" className="px-6 py-4 rounded-2xl bg-emerald-500 text-white font-black uppercase tracking-widest text-center shadow-xl shadow-emerald-500/20" onClick={() => setMobileMenuOpen(false)}>{dict.nav.register}</Link>
+                <Link href="/about" className="text-lg font-bold text-slate-600 hover:text-blue-600 transition-colors" onClick={() => setMobileMenuOpen(false)}>{dict.nav.about}</Link>
+                <Link href="/login" className="text-lg font-bold text-slate-600 hover:text-blue-600 transition-colors" onClick={() => setMobileMenuOpen(false)}>{dict.nav.login}</Link>
+                <Link href="/register" className="px-6 py-4 rounded-2xl bg-blue-600 text-white font-black uppercase tracking-widest text-center shadow-xl shadow-blue-500/20" onClick={() => setMobileMenuOpen(false)}>{dict.nav.register}</Link>
               </div>
             </div>
           )}
@@ -92,7 +92,7 @@ export default function PublicLayout({
           <div className="grid md:grid-cols-4 gap-12 mb-16">
             <div className="md:col-span-2 space-y-6">
               <Link href="/" className="flex items-center gap-2 group">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-white">
+                <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
                   <ArrowRight size={18} className="-rotate-45" />
                 </div>
                 <span className="text-xl font-black text-slate-900">VFPilot</span>
@@ -104,16 +104,16 @@ export default function PublicLayout({
             <div>
               <h4 className="text-[10px] font-black text-slate-900 uppercase tracking-[0.3em] mb-6">{dict.footer.platform}</h4>
               <ul className="space-y-4 text-sm font-medium text-slate-500">
-                <li><Link href="/journal" className="hover:text-emerald-500 transition-colors">Journal Intelligence</Link></li>
-                <li><Link href="/arcade" className="hover:text-emerald-500 transition-colors">Trade Arcade</Link></li>
-                <li><Link href="/about" className="hover:text-emerald-500 transition-colors">{dict.nav.about}</Link></li>
+                <li><Link href="/journal" className="hover:text-blue-600 transition-colors">Journal Intelligence</Link></li>
+                <li><Link href="/arcade" className="hover:text-blue-600 transition-colors">Trade Arcade</Link></li>
+                <li><Link href="/about" className="hover:text-blue-600 transition-colors">{dict.nav.about}</Link></li>
               </ul>
             </div>
             <div>
               <h4 className="text-[10px] font-black text-slate-900 uppercase tracking-[0.3em] mb-6">{dict.footer.ops}</h4>
               <ul className="space-y-4 text-sm font-medium text-slate-500">
-                <li><Link href="/settings" className="hover:text-emerald-500 transition-colors">{dict.footer.settings}</Link></li>
-                <li><Link href="/terms" className="hover:text-emerald-500 transition-colors">{dict.footer.terms}</Link></li>
+                <li><Link href="/settings" className="hover:text-blue-600 transition-colors">{dict.footer.settings}</Link></li>
+                <li><Link href="/terms" className="hover:text-blue-600 transition-colors">{dict.footer.terms}</Link></li>
               </ul>
             </div>
           </div>

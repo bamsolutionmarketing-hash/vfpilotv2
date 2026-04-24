@@ -60,7 +60,7 @@ const PATTERN_INFO: Record<PatternType, {
     name: 'Inv Head & Shoulders',
     direction: 'up',
     desc: 'Bullish Reversal - Break UP',
-    color: '#10b981',
+    color: '#2563eb',
     points: [
       { x: 0, y: 0 }, { x: 0.15, y: 0.6 }, { x: 0.3, y: 0 }, { x: 0.5, y: 1.2 },
       { x: 0.7, y: 0 }, { x: 0.85, y: 0.6 }, { x: 1, y: 0 }
@@ -79,7 +79,7 @@ const PATTERN_INFO: Record<PatternType, {
     name: 'Double Bottom (W)',
     direction: 'up',
     desc: 'Bullish Reversal - Break UP',
-    color: '#10b981',
+    color: '#2563eb',
     points: [
       { x: 0, y: 0 }, { x: 0.25, y: 1 }, { x: 0.5, y: 0 }, { x: 0.75, y: 1 }, { x: 1, y: 0 }
     ]
@@ -98,7 +98,7 @@ const PATTERN_INFO: Record<PatternType, {
     name: 'Triple Bottom',
     direction: 'up',
     desc: 'Bullish Reversal - Break UP',
-    color: '#10b981',
+    color: '#2563eb',
     points: [
       { x: 0, y: 0 }, { x: 0.15, y: 1 }, { x: 0.3, y: 0 }, { x: 0.5, y: 1 },
       { x: 0.7, y: 0 }, { x: 0.85, y: 1 }, { x: 1, y: 0 }
@@ -108,7 +108,7 @@ const PATTERN_INFO: Record<PatternType, {
     name: 'Ascending Triangle',
     direction: 'up',
     desc: 'Bullish Accumulation - Break UP',
-    color: '#10b981',
+    color: '#2563eb',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: -1.2 }, { x: 0.4, y: -0.4 },
       { x: 0.6, y: -1.2 }, { x: 0.8, y: -0.6 }, { x: 1, y: -1.2 }
@@ -128,7 +128,7 @@ const PATTERN_INFO: Record<PatternType, {
     name: 'Bullish Triangle',
     direction: 'up',
     desc: 'Bullish Continuation - Break UP',
-    color: '#10b981',
+    color: '#2563eb',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: -1.2 }, { x: 0.4, y: -0.2 },
       { x: 0.6, y: -0.8 }, { x: 0.8, y: -0.4 }, { x: 1, y: -0.6 }
@@ -148,7 +148,7 @@ const PATTERN_INFO: Record<PatternType, {
     name: 'Bull Flag',
     direction: 'up',
     desc: 'Bullish Continuation - Break UP',
-    color: '#10b981',
+    color: '#2563eb',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: -1.2 }, { x: 0.4, y: -0.8 },
       { x: 0.6, y: -1.1 }, { x: 0.8, y: -0.7 }, { x: 1, y: -1 }
@@ -168,7 +168,7 @@ const PATTERN_INFO: Record<PatternType, {
     name: 'Bullish Pennant',
     direction: 'up',
     desc: 'Bullish Continuation - Break UP',
-    color: '#10b981',
+    color: '#2563eb',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: -1.2 }, { x: 0.4, y: -0.6 },
       { x: 0.6, y: -1.0 }, { x: 0.8, y: -0.7 }, { x: 1, y: -0.9 }
@@ -188,7 +188,7 @@ const PATTERN_INFO: Record<PatternType, {
     name: 'Falling Wedge',
     direction: 'up',
     desc: 'Bullish Breakout Potential - Break UP',
-    color: '#10b981',
+    color: '#2563eb',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: 1.0 }, { x: 0.4, y: 0.5 },
       { x: 0.6, y: 1.2 }, { x: 0.8, y: 0.8 }, { x: 1, y: 1.3 }
@@ -208,7 +208,7 @@ const PATTERN_INFO: Record<PatternType, {
     name: 'Cup & Handle',
     direction: 'up',
     desc: 'Bullish Continuation - Break UP',
-    color: '#10b981',
+    color: '#2563eb',
     points: [
       { x: 0, y: 0 }, { x: 0.15, y: 0.8 }, { x: 0.3, y: 1.5 }, { x: 0.5, y: 1.8 },
       { x: 0.7, y: 1.5 }, { x: 0.85, y: 0.5 }, { x: 0.95, y: 0.8 }, { x: 1, y: 0.6 }
@@ -228,7 +228,7 @@ const PATTERN_INFO: Record<PatternType, {
     name: 'Bullish Rectangle',
     direction: 'up',
     desc: 'Bullish Consolidation - Break UP',
-    color: '#10b981',
+    color: '#2563eb',
     points: [
       { x: 0, y: 0 }, { x: 0.2, y: -1.2 }, { x: 0.4, y: -0.2 },
       { x: 0.6, y: -1.2 }, { x: 0.8, y: -0.2 }, { x: 1, y: -1.2 }
@@ -360,7 +360,7 @@ export default function TrendRiderGame({
     const junctionX = absolutePoints[absolutePoints.length - 1].x
     const junctionY = absolutePoints[absolutePoints.length - 1].y
     
-    const themeColors = ['#10b981', '#f43f5e', '#3b82f6', '#f59e0b', '#8b5cf6', '#475569']
+    const themeColors = ['#2563eb', '#f43f5e', '#3b82f6', '#f59e0b', '#8b5cf6', '#475569']
     const randomColor = type === 'chart' 
       ? themeColors[Math.floor(Math.random() * themeColors.length)]
       : '#cbd5e1'
@@ -654,7 +654,7 @@ export default function TrendRiderGame({
             <span className="text-xl font-black text-blue-600 font-mono">{state.passedChartCount}/{state.targetScore}</span>
           </div>
           {state.streak > 1 && (
-            <div className="bg-emerald-500 text-white px-4 py-1.5 rounded-full text-[11px] font-black shadow-lg animate-bounce">
+            <div className="bg-blue-600 text-white px-4 py-1.5 rounded-full text-[11px] font-black shadow-lg animate-bounce">
               🔥 {state.streak} STREAK
             </div>
           )}
@@ -662,7 +662,7 @@ export default function TrendRiderGame({
       </div>
       {showFeedback && (
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 animate-in fade-in zoom-in duration-300">
-          <div className={`px-10 py-5 rounded-[2rem] border-4 shadow-2xl ${showFeedback.type === 'correct' ? 'bg-emerald-500 border-white text-white' : 'bg-red-500 border-white text-white'}`}>
+          <div className={`px-10 py-5 rounded-[2rem] border-4 shadow-2xl ${showFeedback.type === 'correct' ? 'bg-blue-600 border-white text-white' : 'bg-red-500 border-white text-white'}`}>
             <p className="text-2xl font-black italic uppercase tracking-tighter">{showFeedback.text}</p>
           </div>
         </div>
@@ -685,7 +685,7 @@ export default function TrendRiderGame({
                 <p className="text-[9px] text-slate-400">Bearish Breakout</p>
               </div>
             </div>
-            <button onClick={startGame} className="w-full py-5 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-2xl transition-all shadow-xl shadow-emerald-500/20 active:scale-95 uppercase tracking-widest">OPEN TRADE →</button>
+            <button onClick={startGame} className="w-full py-5 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-2xl transition-all shadow-xl shadow-blue-500/20 active:scale-95 uppercase tracking-widest">OPEN TRADE →</button>
           </div>
         </div>
       )}
@@ -713,7 +713,7 @@ export default function TrendRiderGame({
         <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-8 md:hidden">
           <button 
             onTouchStart={(e) => { e.preventDefault(); makeChoice('up') }} 
-            className="w-20 h-20 rounded-full bg-emerald-500/90 shadow-xl text-white text-3xl flex items-center justify-center active:scale-90"
+            className="w-20 h-20 rounded-full bg-blue-600/90 shadow-xl text-white text-3xl flex items-center justify-center active:scale-90"
           >
             ↑
           </button>

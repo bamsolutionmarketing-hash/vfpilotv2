@@ -13,7 +13,7 @@ export interface PlanAdherenceChartProps {
 }
 
 const STATUS_COLORS = {
-  yes: '#10b981',     // emerald
+  yes: '#2563eb',     // Tech Blue
   partial: '#f59e0b', // amber
   no: '#ef4444',      // red
 }
@@ -97,14 +97,14 @@ export default function PlanAdherenceChart({ data, size = 140, className = '' }:
               <path
                 d={createArc(center, center, radius, segment.startAngle, segment.endAngle)}
                 fill={STATUS_COLORS[segment.status]}
-                stroke="#1e293b"
+                stroke="#f8fafc"
                 strokeWidth="2"
                 className="transition-all duration-500 hover:opacity-80 cursor-pointer"
               />
               {/* Inner arc (donut hole) */}
               <path
                 d={createArc(center, center, innerRadius, segment.startAngle, segment.endAngle)}
-                fill="#1e293b"
+                fill="#f8fafc"
               />
             </g>
           ))}
@@ -115,7 +115,7 @@ export default function PlanAdherenceChart({ data, size = 140, className = '' }:
             y={center}
             textAnchor="middle"
             dominantBaseline="middle"
-            className="fill-white text-sm font-bold"
+            className="fill-slate-900 text-sm font-black"
             transform={`rotate(90 ${center} ${center})`}
           >
             {segments.find(s => s.status === 'yes')?.percentage || 0}%

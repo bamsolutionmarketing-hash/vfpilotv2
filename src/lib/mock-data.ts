@@ -276,12 +276,12 @@ export const MOCK_JOURNALS = [
 ]
 
 export const MOCK_HABITS = [
-  { id: 'h1', name: 'Pre-trade Checklist', streak: 12, completed: true, today: true },
-  { id: 'h2', name: 'Journal Post-Trade', streak: 8, completed: true, today: true },
-  { id: 'h3', name: 'Risk Calculate', streak: 15, completed: true, today: true },
-  { id: 'h4', name: 'Daily Review', streak: 7, completed: false, today: false },
-  { id: 'h5', name: 'HTF Analysis', streak: 20, completed: true, today: true },
-  { id: 'h6', name: 'No Overtrading', streak: 5, completed: true, today: true },
+  { id: 'h1', name: 'Pre-trade Checklist', streak: 12, completed: true, today: true, xp: 10 },
+  { id: 'h2', name: 'Journal Post-Trade', streak: 8, completed: true, today: true, xp: 15 },
+  { id: 'h3', name: 'Risk Calculate', streak: 15, completed: true, today: true, xp: 10 },
+  { id: 'h4', name: 'Daily Review', streak: 7, completed: false, today: false, xp: 20 },
+  { id: 'h5', name: 'HTF Analysis', streak: 20, completed: true, today: true, xp: 15 },
+  { id: 'h6', name: 'No Overtrading', streak: 5, completed: true, today: true, xp: 25 },
 ]
 
 export const MOCK_STATS = {

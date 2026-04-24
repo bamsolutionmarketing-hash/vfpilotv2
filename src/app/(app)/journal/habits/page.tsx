@@ -113,7 +113,7 @@ function RadialChart({ habits, comps, month, year, onToggle }: {
     return out
   }, [habits, comps, DIM, month, year, RW, cx, cy])
 
-  const F: Record<string, string> = { green: '#10b981', red: '#ef4444', skip: '#94a3b8' }
+  const F: Record<string, string> = { green: '#2563eb', red: '#ef4444', skip: '#94a3b8' }
 
   return (
     <svg viewBox={`0 0 ${SZ} ${SZ}`} style={{ width: '100%', maxWidth: 440 }}>
@@ -153,7 +153,7 @@ function RadialChart({ habits, comps, month, year, onToggle }: {
           <text key={di}
             x={cx + lr * Math.cos(a)} y={cy + lr * Math.sin(a)}
             textAnchor="middle" dominantBaseline="central" fontSize="10"
-            fill={isT ? '#10b981' : '#475569'} fontWeight={isT ? '800' : '400'}
+            fill={isT ? '#2563eb' : '#475569'} fontWeight={isT ? '800' : '400'}
             style={{ pointerEvents: 'none' }}>{di + 1}</text>
         )
       })}
@@ -185,14 +185,14 @@ function TodayView({ habits, comps, onToggle }: {
     <div className="space-y-8">
       <div className="flex items-start justify-between">
         <div className="space-y-1">
-          <div className="text-[10px] font-black text-emerald-500 uppercase tracking-[0.2em]">Daily Check-in</div>
+          <div className="text-[10px] font-black text-blue-600 uppercase tracking-[0.2em]">Daily Diagnostic</div>
           <h2 className="text-4xl j-heading text-slate-900 tracking-tight">Today's Protocol</h2>
           <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">
             {new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
         </div>
-        <div className={`w-20 h-20 rounded-3xl border flex flex-col items-center justify-center shrink-0 shadow-sm ${allDone ? 'bg-emerald-50 border-emerald-100' : 'bg-white border-slate-100'}`}>
-          <span className={`text-2xl font-black ${allDone ? 'text-emerald-600' : 'text-slate-900'}`}>{done}/{todayH.length}</span>
+        <div className={`w-20 h-20 rounded-3xl border flex flex-col items-center justify-center shrink-0 shadow-sm ${allDone ? 'bg-blue-50 border-blue-100' : 'bg-white border-slate-100'}`}>
+          <span className={`text-2xl font-black ${allDone ? 'text-blue-600' : 'text-slate-900'}`}>{done}/{todayH.length}</span>
           <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Tasks</span>
         </div>
       </div>
@@ -220,7 +220,7 @@ function TodayView({ habits, comps, onToggle }: {
                 <div key={h.id} className="flex items-center gap-4 px-6 py-5 hover:bg-slate-50/30 transition-colors group">
                   <div className="flex gap-1.5 shrink-0">
                     {([
-                      { s: 'green' as CS, l: '✓', active: 'bg-emerald-500 border-emerald-500 text-white', idle: 'border-slate-200 text-slate-300 hover:border-emerald-400 hover:text-emerald-500' },
+                      { s: 'green' as CS, l: '✓', active: 'bg-blue-600 border-blue-600 text-white', idle: 'border-slate-200 text-slate-300 hover:border-blue-400 hover:text-blue-600' },
                       { s: 'red' as CS, l: '✗', active: 'bg-red-500 border-red-500 text-white', idle: 'border-slate-200 text-slate-300 hover:border-red-400 hover:text-red-500' },
                     ] as const).map(btn => (
                       <button key={btn.s}
@@ -235,7 +235,7 @@ function TodayView({ habits, comps, onToggle }: {
                   </span>
                   {sr > 0 && (
                     <div className="flex flex-col items-end">
-                      <span className="text-[10px] font-black text-amber-500 bg-amber-50 px-2 py-1 rounded-lg shrink-0">🔥 {sr}D STREAK</span>
+                      <span className="text-[10px] font-black text-blue-600 bg-blue-50 px-2 py-1 rounded-lg shrink-0">🔥 {sr}D STREAK</span>
                     </div>
                   )}
                 </div>
@@ -296,14 +296,14 @@ function MonthlyView({ habits, comps, month, year, onToggle, onAdd, onRemove, on
                     ? <input autoFocus defaultValue={h.name}
                         onBlur={e => { onRename(h.id, e.target.value); setEditing(null) }}
                         onKeyDown={e => { if (e.key === 'Enter') { onRename(h.id, (e.target as HTMLInputElement).value); setEditing(null) } }}
-                        className="flex-1 bg-white text-xs font-bold px-3 py-1.5 rounded-xl outline-none border border-emerald-500 shadow-sm" />
-                    : <span onClick={() => setEditing(h.id)} className="flex-1 text-sm font-bold cursor-pointer hover:text-emerald-500 transition-colors text-slate-700">
+                        className="flex-1 bg-white text-xs font-bold px-3 py-1.5 rounded-xl outline-none border border-blue-600 shadow-sm" />
+                    : <span onClick={() => setEditing(h.id)} className="flex-1 text-sm font-bold cursor-pointer hover:text-blue-600 transition-colors text-slate-700">
                         <span className="text-lg mr-2 inline-block transition-transform group-hover:scale-110">{h.icon}</span> {h.name}
                       </span>
                   }
                   <button
                     onClick={() => setSchedOpen(schedOpen === h.id ? null : h.id)}
-                    className={`text-[9px] font-black border rounded-lg px-2 py-1 transition-all uppercase tracking-widest ${schedOpen === h.id ? 'bg-emerald-500 border-emerald-500 text-white shadow-md shadow-emerald-100' : 'border-slate-200 text-slate-400 hover:text-slate-600 hover:border-slate-300'}`}>
+                    className={`text-[9px] font-black border rounded-lg px-2 py-1 transition-all uppercase tracking-widest ${schedOpen === h.id ? 'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-100' : 'border-slate-200 text-slate-400 hover:text-slate-600 hover:border-slate-300'}`}>
                     {h.daysOfWeek.length === 7 ? 'Daily' : `${h.daysOfWeek.length}D/WK`}
                   </button>
                   <button onClick={() => onRemove(h.id)} className="opacity-0 group-hover:opacity-100 text-slate-300 hover:text-red-500 transition-all ml-1 p-1">
@@ -323,7 +323,7 @@ function MonthlyView({ habits, comps, month, year, onToggle, onAdd, onRemove, on
               </div>
             ))}
           </div>
-          <button onClick={onAdd} className="flex items-center gap-2 text-[10px] font-black text-emerald-500 hover:text-emerald-600 mt-4 transition-all uppercase tracking-widest bg-emerald-50 px-4 py-2 rounded-xl">
+          <button onClick={onAdd} className="flex items-center gap-2 text-[10px] font-black text-blue-600 hover:text-blue-700 mt-4 transition-all uppercase tracking-widest bg-blue-50 px-4 py-2 rounded-xl">
             <Plus size={14} /> Create Protocol
           </button>
         </div>
@@ -331,7 +331,7 @@ function MonthlyView({ habits, comps, month, year, onToggle, onAdd, onRemove, on
         <div className="flex flex-col items-center pt-8 border-t border-slate-100">
           <RadialChart habits={habits} comps={comps} month={month} year={year} onToggle={onToggle} />
           <div className="flex items-center gap-6 text-[10px] font-black text-slate-400 mt-8 uppercase tracking-widest">
-            {[['#10b981','Done'],['#ef4444','Missed'],['#94a3b8','Skip']].map(([c,l]) => (
+            {[['#2563eb','Done'],['#ef4444','Missed'],['#94a3b8','Skip']].map(([c,l]) => (
               <span key={l} className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full inline-block" style={{ background: c }} />{l}
               </span>
@@ -353,7 +353,7 @@ function MonthlyView({ habits, comps, month, year, onToggle, onAdd, onRemove, on
           <div className="bg-slate-50/50 px-5 py-4 text-[10px] font-black tracking-[0.2em] text-center text-slate-400 uppercase">Executive Summary</div>
           <div className="p-6 space-y-3 font-bold text-xs">
             {[
-              { label: 'Completed', val: stats.green, c: 'text-emerald-500', bg: 'bg-emerald-50' },
+              { label: 'Completed', val: stats.green, c: 'text-blue-600', bg: 'bg-blue-50' },
               { label: 'Missed', val: stats.red, c: 'text-red-500', bg: 'bg-red-50' },
               { label: 'Skipped', val: stats.skip, c: 'text-slate-400', bg: 'bg-slate-50' },
             ].map(r => (
@@ -365,7 +365,7 @@ function MonthlyView({ habits, comps, month, year, onToggle, onAdd, onRemove, on
             <div className="pt-4 border-t border-slate-50 flex justify-between items-end px-2">
               <div className="space-y-1">
                 <span className="text-[10px] text-slate-400 uppercase block tracking-widest">Efficiency</span>
-                <span className={`text-4xl j-heading ${rate !== null && rate >= 70 ? 'text-emerald-500' : rate !== null && rate >= 40 ? 'text-amber-500' : 'text-red-500'}`}>
+                <span className={`text-4xl j-heading ${rate !== null && rate >= 70 ? 'text-blue-600' : rate !== null && rate >= 40 ? 'text-amber-500' : 'text-red-500'}`}>
                   {rate !== null ? `${rate}%` : 'N/A'}
                 </span>
               </div>
@@ -393,7 +393,7 @@ function MonthlyView({ habits, comps, month, year, onToggle, onAdd, onRemove, on
                   </div>
                   <div className="h-2 bg-slate-50 rounded-full overflow-hidden border border-slate-100">
                     <div className="h-full rounded-full transition-all duration-700"
-                      style={{ width: `${pct}%`, background: pct === 100 ? '#10b981' : pct >= 50 ? '#f59e0b' : '#ef4444' }} />
+                      style={{ width: `${pct}%`, background: pct === 100 ? '#2563eb' : pct >= 50 ? '#f59e0b' : '#ef4444' }} />
                   </div>
                 </div>
               )
@@ -429,7 +429,7 @@ function WeeklyView({ habits, comps, month, year }: { habits: Habit[]; comps: Co
     <div className="space-y-8">
       <div className="flex items-start justify-between">
         <div className="space-y-1">
-          <div className="text-[10px] font-black text-emerald-500 uppercase tracking-[0.2em]">Efficiency Analysis</div>
+          <div className="text-[10px] font-black text-blue-600 uppercase tracking-[0.2em]">Efficiency Analysis</div>
           <h2 className="text-4xl j-heading text-slate-900 tracking-tight">Weekly Audit</h2>
           <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">
             {new Date(year, month).toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' })}
@@ -448,7 +448,7 @@ function WeeklyView({ habits, comps, month, year }: { habits: Habit[]; comps: Co
               {weeks.map((w, wi) => {
                 const st = status(h, w)
                 const cls = {
-                  green: 'bg-emerald-500 text-white shadow-lg shadow-emerald-100',
+                  green: 'bg-blue-600 text-white shadow-lg shadow-blue-100',
                   partial: 'bg-amber-400 text-white shadow-lg shadow-amber-100',
                   empty: 'bg-slate-50 text-slate-200 border-slate-100',
                   na: 'bg-slate-50/50 text-slate-100 border-slate-50',
@@ -492,7 +492,7 @@ function ChallengesView() {
                   <div className="text-sm font-black text-slate-900 truncate">{ch.name}</div>
                   <div className="text-xs text-slate-400 line-clamp-1">{ch.desc}</div>
                   <div className="flex items-center gap-3 mt-2">
-                    <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">+{ch.xp} XP</span>
+                    <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest">+{ch.xp} XP</span>
                     <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">• {ch.days} Days</span>
                   </div>
                 </div>
@@ -582,12 +582,12 @@ export default function HabitsPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
-            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest border border-emerald-100">
+            <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest border border-blue-100">
               Protocol Manager
             </span>
           </div>
           <h1 className="text-5xl j-heading text-slate-900">
-            Discipline <span className="text-emerald-500">Protocols</span>
+            Operational <span className="text-blue-600">Protocols</span>
           </h1>
           <p className="text-slate-500 text-lg font-medium max-w-xl">
             Track adherence to trading systems and behavioral habits.

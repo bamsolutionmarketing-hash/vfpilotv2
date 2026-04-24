@@ -268,7 +268,7 @@ export default function MarginSweeperGame({ onScore, onComplete, isPaused }: Mar
   }
 
   const getNumberColor = (val: number) => {
-    const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#475569']
+    const colors = ['#2563eb', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#475569']
     return colors[val - 1] || '#0f172a'
   }
 
@@ -286,7 +286,7 @@ export default function MarginSweeperGame({ onScore, onComplete, isPaused }: Mar
             {marketEvent ? (
               <div className="animate-in slide-in-from-left duration-500 flex flex-col gap-5">
                 <div className={`p-4 rounded-2xl border-2 ${
-                  marketEvent.type === 'bull' ? 'bg-emerald-50 border-emerald-100' : 'bg-red-50 border-red-100'
+                  marketEvent.type === 'bull' ? 'bg-blue-50 border-blue-100' : 'bg-red-50 border-red-100'
                 }`}>
                   <div className="flex items-center gap-3 mb-2">
                     <span className="text-2xl">{marketEvent.type === 'bull' ? '🐂' : '🐻'}</span>
@@ -297,7 +297,7 @@ export default function MarginSweeperGame({ onScore, onComplete, isPaused }: Mar
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={() => handleMarketChoice('buy')}
-                    className="py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-black rounded-xl transition-all shadow-lg shadow-emerald-500/10 active:scale-95"
+                    className="py-3 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-black rounded-xl transition-all shadow-lg shadow-blue-500/10 active:scale-95"
                   >
                     BUY
                   </button>
@@ -311,7 +311,7 @@ export default function MarginSweeperGame({ onScore, onComplete, isPaused }: Mar
               </div>
             ) : lastChoiceResult ? (
               <div className={`p-5 rounded-2xl border text-center animate-in zoom-in duration-300 ${
-                lastChoiceResult.success ? 'bg-emerald-50 border-emerald-100 text-emerald-600' : 'bg-red-50 border-red-100 text-red-600'
+                lastChoiceResult.success ? 'bg-blue-50 border-blue-100 text-blue-600' : 'bg-red-50 border-red-100 text-red-600'
               }`}>
                 <p className="text-3xl mb-3">{lastChoiceResult.success ? '✅' : '❌'}</p>
                 <p className="text-[11px] font-black leading-tight uppercase mb-2">{lastChoiceResult.success ? 'Success' : 'Failed'}</p>
@@ -362,7 +362,7 @@ export default function MarginSweeperGame({ onScore, onComplete, isPaused }: Mar
                 onClick={() => setLeverage(lev)}
                 className={`px-4 py-2 rounded-xl text-[10px] font-black transition-all ${
                   leverage === lev 
-                    ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' 
+                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' 
                     : 'bg-transparent text-slate-400 hover:text-slate-600 disabled:opacity-50'
                 }`}
               >
@@ -385,7 +385,7 @@ export default function MarginSweeperGame({ onScore, onComplete, isPaused }: Mar
             </div>
             <div className="text-center border-l border-slate-100 pl-8">
               <p className="text-[9px] uppercase tracking-[0.2em] text-slate-400 font-black mb-1">Profit</p>
-              <p className="text-xl font-mono font-bold text-emerald-500 tabular-nums">
+              <p className="text-xl font-mono font-bold text-blue-600 tabular-nums">
                 ${score.toLocaleString()}
               </p>
             </div>
@@ -396,7 +396,7 @@ export default function MarginSweeperGame({ onScore, onComplete, isPaused }: Mar
         <div className="relative">
           {gameState === 'playing' && (
             <div className={`absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-[9px] font-black z-30 border shadow-sm transition-all duration-500 ${
-              leverage >= 50 ? 'bg-red-500 text-white border-red-600 animate-pulse' : 'bg-emerald-50 text-emerald-600 border-emerald-100'
+              leverage >= 50 ? 'bg-red-500 text-white border-red-600 animate-pulse' : 'bg-blue-50 text-blue-600 border-blue-100'
             }`}>
               {leverage >= 50 ? '⚠️ HIGH VOLATILITY' : 'LOW VOLATILITY'}
             </div>
@@ -404,7 +404,7 @@ export default function MarginSweeperGame({ onScore, onComplete, isPaused }: Mar
 
           {gameState === 'idle' ? (
             <div className="w-full max-w-[500px] aspect-square bg-white rounded-[3rem] border border-slate-100 shadow-sm flex flex-col items-center justify-center p-12 text-center">
-              <div className="w-24 h-24 bg-emerald-50 rounded-full flex items-center justify-center border border-emerald-100 mb-6">
+              <div className="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center border border-blue-100 mb-6">
                 <span className="text-5xl">🏦</span>
               </div>
               <h2 className="text-2xl font-black text-slate-900 mb-3">Margin Sweeper</h2>
@@ -413,7 +413,7 @@ export default function MarginSweeperGame({ onScore, onComplete, isPaused }: Mar
               </p>
               <button
                 onClick={() => initBoard(leverage)}
-                className="group relative px-10 py-5 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-2xl transition-all shadow-xl shadow-emerald-500/20 active:scale-95"
+                className="group relative px-10 py-5 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-2xl transition-all shadow-xl shadow-blue-600/20 active:scale-95"
               >
                 OPEN POSITION
               </button>
@@ -487,7 +487,7 @@ export default function MarginSweeperGame({ onScore, onComplete, isPaused }: Mar
                     <p className="text-slate-500 font-medium text-sm mb-8 leading-relaxed">Market conquered with significant profits!</p>
                     <button
                       onClick={() => initBoard(leverage)}
-                      className="w-full py-5 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-2xl transition-all shadow-lg shadow-emerald-500/20"
+                      className="w-full py-5 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-2xl transition-all shadow-lg shadow-blue-500/20"
                     >
                       CONTINUE
                     </button>

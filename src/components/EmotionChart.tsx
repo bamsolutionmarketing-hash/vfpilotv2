@@ -28,9 +28,9 @@ const EMOTION_SCORES: Record<string, number> = {
 
 // Map emotions to colors - positive=emerald, neutral=slate, negative=red
 const getEmotionColor = (score: number): string => {
-  if (score > 50) return '#10b981' // emerald-500 (very positive)
-  if (score > 20) return '#34d399' // emerald-400 (positive)
-  if (score > 0) return '#6ee7b7' // emerald-300 (slightly positive)
+  if (score > 50) return '#2563eb' // blue-600 (very positive)
+  if (score > 20) return '#3b82f6' // blue-500 (positive)
+  if (score > 0) return '#60a5fa' // blue-400 (slightly positive)
   if (score === 0) return '#64748b' // slate-500 (neutral)
   if (score > -30) return '#fb923c' // orange-400 (slightly negative)
   if (score > -60) return '#f87171' // red-400 (negative)
@@ -114,8 +114,8 @@ export default function EmotionChart({ data, height = 180, className = '' }: Emo
         {/* Gradient definitions */}
         <defs>
           <linearGradient id="positiveGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#10b981" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#10b981" stopOpacity="0.05" />
+            <stop offset="0%" stopColor="#2563eb" stopOpacity="0.3" />
+            <stop offset="100%" stopColor="#2563eb" stopOpacity="0.05" />
           </linearGradient>
           <linearGradient id="negativeGradient" x1="0%" y1="100%" x2="0%" y2="0%">
             <stop offset="0%" stopColor="#dc2626" stopOpacity="0.3" />
@@ -142,9 +142,9 @@ export default function EmotionChart({ data, height = 180, className = '' }: Emo
             y1={getY(score)}
             x2={svgWidth - padding.right}
             y2={getY(score)}
-            stroke="#334155"
-            strokeWidth="0.5"
-            opacity="0.3"
+            stroke="#e2e8f0"
+            strokeWidth="1"
+            opacity="0.5"
           />
         ))}
 
@@ -172,7 +172,7 @@ export default function EmotionChart({ data, height = 180, className = '' }: Emo
           const x2 = getX(idx)
           const y2 = getY(currScore)
           const isNegative = currScore < 0 || prevScore < 0
-          const strokeColor = isNegative ? '#dc2626' : '#10b981'
+          const strokeColor = isNegative ? '#dc2626' : '#2563eb'
           
           return (
             <line
@@ -222,8 +222,8 @@ export default function EmotionChart({ data, height = 180, className = '' }: Emo
         })}
 
         {/* Y-axis labels */}
-        <text x={padding.left - 8} y={getY(100) + 3} textAnchor="end" className="fill-emerald-400" style={{ fontSize: '9px' }}>+100</text>
-        <text x={padding.left - 8} y={getY(50) + 3} textAnchor="end" className="fill-emerald-300" style={{ fontSize: '9px' }}>+50</text>
+        <text x={padding.left - 8} y={getY(100) + 3} textAnchor="end" className="fill-blue-600 font-black" style={{ fontSize: '9px' }}>+100</text>
+        <text x={padding.left - 8} y={getY(50) + 3} textAnchor="end" className="fill-blue-400 font-bold" style={{ fontSize: '9px' }}>+50</text>
         <text x={padding.left - 8} y={getY(0) + 3} textAnchor="end" className="fill-slate-400" style={{ fontSize: '9px' }}>0</text>
         <text x={padding.left - 8} y={getY(-50) + 3} textAnchor="end" className="fill-red-300" style={{ fontSize: '9px' }}>-50</text>
         <text x={padding.left - 8} y={getY(-100) + 3} textAnchor="end" className="fill-red-400" style={{ fontSize: '9px' }}>-100</text>
@@ -236,7 +236,7 @@ export default function EmotionChart({ data, height = 180, className = '' }: Emo
           const score = EMOTION_SCORES[item.emotion] || 0
           return (
             <div key={idx} className="text-xs" title={`${emoji} ${score}`}>
-              <span className={score > 0 ? 'text-emerald-400' : score < 0 ? 'text-red-400' : 'text-slate-400'}>
+              <span className={score > 0 ? 'text-blue-500' : score < 0 ? 'text-red-400' : 'text-slate-400'}>
                 {emoji}
               </span>
             </div>
@@ -245,18 +245,18 @@ export default function EmotionChart({ data, height = 180, className = '' }: Emo
       </div>
 
       {/* Legend */}
-      <div className="flex justify-center gap-4 mt-3 text-[10px] text-surface-400">
+      <div className="flex justify-center gap-4 mt-3 text-[9px] font-black uppercase tracking-widest text-slate-400">
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-          Tích cực (+)
+          <span className="w-2 h-2 rounded-full bg-blue-600"></span>
+          Positive (+)
         </span>
         <span className="flex items-center gap-1">
           <span className="w-2 h-2 rounded-full bg-slate-500"></span>
-          Trung lập (0)
+          Neutral (0)
         </span>
         <span className="flex items-center gap-1">
           <span className="w-2 h-2 rounded-full bg-red-500"></span>
-          Tiêu cực (-)
+          Negative (-)
         </span>
       </div>
     </div>

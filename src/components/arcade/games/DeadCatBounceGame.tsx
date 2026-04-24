@@ -65,10 +65,10 @@ const PATTERN_INFO: Record<CandlePattern, { name: string; meaning: string; color
   spinning_top: { name: 'Spinning Top', meaning: 'Consolidation, neutral', color: '#f97316' },
   doji: { name: 'Doji', meaning: 'Market indecision', color: '#8b5cf6' },
   long_legged_doji: { name: 'Long-Legged Doji', meaning: 'High volatility indecision', color: '#a855f7' },
-  dragonfly_doji: { name: 'Dragonfly Doji', meaning: 'Bullish rejection', color: '#22c55e' },
+  dragonfly_doji: { name: 'Dragonfly Doji', meaning: 'Bullish rejection', color: '#2563eb' },
   gravestone_doji: { name: 'Gravestone Doji', meaning: 'Bearish rejection', color: '#dc2626' },
   marubozu: { name: 'Marubozu', meaning: 'Strong trend momentum', color: '#06b6d4' },
-  engulfing: { name: 'Engulfing', meaning: 'Strong reversal signal!', color: '#10b981' },
+  engulfing: { name: 'Engulfing', meaning: 'Strong reversal signal!', color: '#3b82f6' },
 }
 
 // Fixed pixel dimensions from reference table
@@ -596,8 +596,8 @@ export default function DeadCatBounceGame({
           const bodyY = topY + upperWickHeight
           const bottomWickY = bodyY + bodyHeight
 
-          const color = isGreen ? '#10b981' : '#ef4444'
-          const darkColor = isGreen ? '#059669' : '#dc2626'
+          const color = isGreen ? '#2563eb' : '#ef4444'
+          const darkColor = isGreen ? '#1d4ed8' : '#dc2626'
 
           return (
             <g key={i}>
@@ -619,7 +619,7 @@ export default function DeadCatBounceGame({
               )}
 
               {/* Direction indicator */}
-              <text x={centerX} y={plat.y + plat.height + 12} textAnchor="middle" fontSize="10" fill={isGreen ? '#10b981' : '#ef4444'} fontWeight="bold">
+              <text x={centerX} y={plat.y + plat.height + 12} textAnchor="middle" fontSize="10" fill={isGreen ? '#2563eb' : '#ef4444'} fontWeight="bold">
                 {isGreen ? '▲' : '▼'}
               </text>
             </g>
@@ -675,7 +675,7 @@ export default function DeadCatBounceGame({
 
         <div className="bg-white/90 backdrop-blur-sm border border-slate-100 shadow-sm px-4 py-2 rounded-2xl flex items-center gap-3">
           <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Trend</span>
-          <span className="font-black text-emerald-500">+{Math.floor(state.distance / 10)}%</span>
+          <span className="font-black text-blue-600">+{Math.floor(state.distance / 10)}%</span>
         </div>
       </div>
 
@@ -719,8 +719,8 @@ export default function DeadCatBounceGame({
                   <span className="text-[9px] text-violet-500 font-bold">Long-Leg</span>
                 </div>
                 <div className="flex flex-col items-center gap-1">
-                  <svg width="20" height="44" viewBox="0 0 20 44"><rect x="9" y="2" width="2" height="2" fill="#22c55e" /><rect x="8" y="4" width="4" height="2" fill="#4ade80" /><rect x="9" y="6" width="2" height="36" fill="#22c55e" /></svg>
-                  <span className="text-[9px] text-green-500 font-bold">Dragon</span>
+                  <svg width="20" height="44" viewBox="0 0 20 44"><rect x="9" y="2" width="2" height="2" fill="#2563eb" /><rect x="8" y="4" width="4" height="2" fill="#3b82f6" /><rect x="9" y="6" width="2" height="36" fill="#2563eb" /></svg>
+                  <span className="text-[9px] text-blue-600 font-bold">Dragon</span>
                 </div>
                 <div className="flex flex-col items-center gap-1">
                   <svg width="20" height="44" viewBox="0 0 20 44"><rect x="9" y="2" width="2" height="36" fill="#dc2626" /><rect x="8" y="38" width="4" height="2" fill="#f87171" /><rect x="9" y="40" width="2" height="2" fill="#dc2626" /></svg>
@@ -731,8 +731,8 @@ export default function DeadCatBounceGame({
                   <span className="text-[9px] text-cyan-500 font-bold">Marubozu</span>
                 </div>
                 <div className="flex flex-col items-center gap-1">
-                  <svg width="20" height="44" viewBox="0 0 20 44"><rect x="9" y="2" width="2" height="2" fill="#10b981" /><rect x="4" y="4" width="12" height="34" fill="#34d399" rx="1" /><rect x="9" y="38" width="2" height="4" fill="#10b981" /></svg>
-                  <span className="text-[9px] text-emerald-500 font-bold">Engulfing</span>
+                  <svg width="20" height="44" viewBox="0 0 20 44"><rect x="9" y="2" width="2" height="2" fill="#2563eb" /><rect x="4" y="4" width="12" height="34" fill="#3b82f6" rx="1" /><rect x="9" y="38" width="2" height="4" fill="#2563eb" /></svg>
+                  <span className="text-[9px] text-blue-600 font-bold">Engulfing</span>
                 </div>
               </div>
 
@@ -748,7 +748,7 @@ export default function DeadCatBounceGame({
 
             <button
               onClick={startGame}
-              className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-2xl transition-all shadow-xl shadow-emerald-500/30 active:scale-95 uppercase tracking-widest"
+              className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-2xl transition-all shadow-xl shadow-blue-600/30 active:scale-95 uppercase tracking-widest"
             >
               START →
             </button>
@@ -766,7 +766,7 @@ export default function DeadCatBounceGame({
           </button>
           <button
             onTouchStart={(e) => { e.preventDefault(); handleJump() }}
-            className="w-20 h-20 rounded-full bg-emerald-500/90 shadow-xl shadow-emerald-500/30 text-sm font-black text-white active:bg-emerald-600 flex items-center justify-center"
+            className="w-20 h-20 rounded-full bg-blue-600/90 shadow-xl shadow-blue-600/30 text-sm font-black text-white active:bg-blue-700 flex items-center justify-center"
           >
             JUMP
           </button>

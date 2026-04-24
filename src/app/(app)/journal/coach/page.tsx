@@ -206,11 +206,11 @@ export default function CoachPage() {
           <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Clearance Level</span>
-              <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">Target: LVL 2</span>
+              <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Target: LVL 2</span>
             </div>
             <div className="h-2 bg-white rounded-full overflow-hidden border border-slate-100">
               <div 
-                className="h-full bg-emerald-500 rounded-full transition-all duration-1000" 
+                className="h-full bg-blue-600 rounded-full transition-all duration-1000" 
                 style={{ width: `${(userLevel / 2) * 100}%` }}
               />
             </div>
@@ -230,12 +230,12 @@ export default function CoachPage() {
     <div className="max-w-3xl mx-auto space-y-10 py-10">
       <div className="space-y-2">
         <div className="flex items-center gap-3">
-          <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest border border-emerald-100">
+          <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest border border-blue-100">
             Neural Intelligence
           </span>
         </div>
         <h1 className="text-5xl j-heading text-slate-900">
-          AI <span className="text-emerald-500">Coach</span>
+          Neural <span className="text-blue-600">Coach</span>
         </h1>
         <p className="text-slate-500 text-lg font-medium max-w-xl">
           Deep behavioral analysis and strategic guidance powered by your trading data.
@@ -274,9 +274,9 @@ export default function CoachPage() {
             const smartConfig = insight.smartConfig
             
             return (
-              <div key={insight.id} className={`bg-white rounded-[2rem] p-8 border shadow-sm transition-all hover:shadow-md ${config.color.includes('emerald') ? 'border-emerald-100' : config.color.includes('cyan') ? 'border-blue-100' : 'border-purple-100'}`}>
+              <div key={insight.id} className={`bg-white rounded-[2rem] p-8 border shadow-sm transition-all hover:shadow-md ${config.color.includes('emerald') || config.color.includes('cyan') ? 'border-blue-100' : 'border-purple-100'}`}>
                 <div className="flex items-start gap-6">
-                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shrink-0 ${config.color.includes('emerald') ? 'bg-emerald-50' : config.color.includes('cyan') ? 'bg-blue-50' : 'bg-purple-50'}`}>
+                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shrink-0 ${config.color.includes('emerald') || config.color.includes('cyan') ? 'bg-blue-50' : 'bg-purple-50'}`}>
                     {config.pill}
                   </div>
                   <div className="flex-1 space-y-4">
@@ -361,7 +361,7 @@ export default function CoachPage() {
               <div className="flex justify-start">
                 <div className="max-w-[85%] rounded-[1.5rem] px-6 py-4 text-sm font-medium leading-relaxed bg-white border border-slate-100 text-slate-700 shadow-sm italic">
                   {streamContent}
-                  <span className="inline-block w-1 h-4 bg-emerald-500 animate-pulse ml-1 align-middle" />
+                  <span className="inline-block w-1 h-4 bg-blue-600 animate-pulse ml-1 align-middle" />
                 </div>
               </div>
             )}
@@ -375,7 +375,7 @@ export default function CoachPage() {
               onKeyDown={e => e.key === 'Enter' && sendChat()}
               placeholder="Query the Coach..."
               disabled={streaming}
-              className="flex-1 px-6 py-3.5 rounded-2xl bg-slate-50 border-none text-slate-900 placeholder-slate-300 text-xs font-bold focus:ring-2 focus:ring-emerald-400 disabled:opacity-50 transition-all"
+              className="flex-1 px-6 py-3.5 rounded-2xl bg-slate-50 border-none text-slate-900 placeholder-slate-300 text-xs font-bold focus:ring-2 focus:ring-blue-500 disabled:opacity-50 transition-all"
             />
             <button
               onClick={() => sendChat()}
@@ -410,13 +410,13 @@ export default function CoachPage() {
             <div className="bg-white border border-slate-100 rounded-[2rem] p-10 shadow-sm animate-in fade-in zoom-in-95 duration-500">
               <div className="flex items-center justify-between mb-8 pb-6 border-b border-slate-50">
                 <h3 className="text-[10px] font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                  <BarChart3 size={14} className="text-emerald-500" /> Intelligence Report 
+                  <BarChart3 size={14} className="text-blue-600" /> Intelligence Report 
                 </h3>
                 <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest">Protocol 7-Day Sync</span>
               </div>
               <div className="text-sm text-slate-700 font-medium leading-relaxed whitespace-pre-wrap italic bg-slate-50 rounded-2xl p-6 border border-slate-100">
                 {streamContent}
-                {streaming && <span className="inline-block w-1 h-4 bg-emerald-500 animate-pulse ml-1 align-middle" />}
+                {streaming && <span className="inline-block w-1 h-4 bg-blue-600 animate-pulse ml-1 align-middle" />}
               </div>
             </div>
           )}
@@ -431,7 +431,7 @@ export default function CoachPage() {
           </div>
           <div className="relative z-10 space-y-6">
             <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <Brain size={32} className="text-emerald-500" />
+              <Brain size={32} className="text-blue-600" />
             </div>
             <h3 className="text-2xl j-heading text-slate-900">Psychological Protocol</h3>
             <p className="text-slate-500 text-sm font-medium max-w-xs mx-auto leading-relaxed italic">
@@ -476,7 +476,7 @@ export default function CoachPage() {
             {streamContent && (
               <div className="mt-10 text-left text-sm text-slate-700 italic bg-slate-50 rounded-2xl p-6 border border-slate-100 animate-in fade-in slide-in-from-top-4">
                 {streamContent}
-                {streaming && <span className="animate-pulse ml-1 text-emerald-500">▌</span>}
+                {streaming && <span className="animate-pulse ml-1 text-blue-600">▌</span>}
               </div>
             )}
           </div>
@@ -494,11 +494,11 @@ export default function CoachPage() {
                 setTab('chat')
                 setTimeout(() => sendChat(prompt), 100)
               }}
-              className="w-full text-left bg-white border border-slate-100 rounded-2xl p-5 hover:bg-slate-50 hover:border-emerald-200 hover:shadow-md transition-all group"
+              className="w-full text-left bg-white border border-slate-100 rounded-2xl p-5 hover:bg-slate-50 hover:border-blue-200 hover:shadow-md transition-all group"
             >
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-slate-700 group-hover:text-emerald-600 transition-colors">{prompt}</span>
-                <ChevronRight size={16} className="text-slate-200 group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
+                <span className="text-sm font-bold text-slate-700 group-hover:text-blue-600 transition-colors">{prompt}</span>
+                <ChevronRight size={16} className="text-slate-200 group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
               </div>
             </button>
           ))}

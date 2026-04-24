@@ -17,7 +17,12 @@ import {
   Dices,
   Crown,
   Coins,
-  AlertTriangle
+  AlertTriangle,
+  Clock,
+  History as LucideHistory,
+  BarChart3,
+  ShoppingBag,
+  Gift
 } from 'lucide-react'
 import { getWallet, formatVFC, isBankrupt, VFC_STARTING_BALANCE, type ArcadeWallet } from '@/lib/arcade/arcade-wallet'
 import BankruptScreen from '@/components/arcade/BankruptScreen'
@@ -32,16 +37,19 @@ export default function ArcadePage() {
 
   useEffect(() => {
     setMounted(true)
-    const w = getWallet(userId)
-    setWallet(w)
-    if (isBankrupt(userId)) setShowBankrupt(true)
+    const init = async () => {
+      const w = await getWallet(userId)
+      setWallet(w)
+      const bankrupt = await isBankrupt(userId)
+      if (bankrupt) setShowBankrupt(true)
+    }
+    init()
   }, [userId])
 
   const missions = [
-    { id: 1, title: 'Viết nhật ký', xp: 20, icon: '📝', completed: true },
-    { id: 2, title: 'Check thói quen', xp: 5, icon: '✅', completed: false },
-    { id: 3, title: 'Chơi 1 game', xp: 10, icon: '🎮', completed: false },
-    { id: 4, title: 'Dự đoán giá', xp: 20, icon: '📊', completed: false },
+    { id: 1, title: 'Viết nhật ký', xp: 20, icon: '📝', completed: user.journalsWritten > 0 },
+    { id: 2, title: 'Check thói quen', xp: 5, icon: '✅', completed: user.habitsCompleted > 0 },
+    { id: 3, title: 'Chơi 1 game', xp: 10, icon: '🎮', completed: user.gamesPlayed > 0 },
   ]
 
   const categories = [
@@ -56,36 +64,46 @@ export default function ArcadePage() {
       bgIcon: Sword
     },
     {
-      id: 'predict',
-      title: 'Price Oracle',
-      subtitle: 'BTC, ETH, XAU, Forex Daily',
-      icon: TrendingUp,
-      href: '/arcade/predict',
-      color: 'from-emerald-400 to-cyan-500',
-      badge: 'NEW',
-      bgIcon: Target
-    },
-    {
       id: 'leaderboard',
-      title: 'Champions League',
+      title: 'Global Rankings',
       subtitle: 'Top Predictors & Game Masters',
       icon: Trophy,
       href: '/arcade/board',
       color: 'from-orange-400 to-red-500',
       bgIcon: Crown
+    },
+    {
+      id: 'challenge',
+      title: 'Champion League',
+      subtitle: 'Predict BTC & Gold Daily Close',
+      icon: Target,
+      href: '/arcade/challenge',
+      color: 'from-blue-500 to-cyan-600',
+      badge: 'LIVE',
+      bgIcon: BarChart3
+    },
+    {
+      id: 'bazaar',
+      title: 'VF Bazaar',
+      subtitle: 'Bounty Board & Booster Shop',
+      icon: ShoppingBag,
+      href: '/arcade/bazaar',
+      color: 'from-emerald-500 to-teal-600',
+      badge: 'NEW',
+      bgIcon: Gift
     }
   ]
 
   return (
     <div className="min-h-screen bg-[#fafafa] relative overflow-hidden">
       {/* Background Decor */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/5 blur-[120px] rounded-full -translate-y-1/2 translate-x-1/3" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-500/5 blur-[120px] rounded-full translate-y-1/2 -translate-x-1/3" />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-500/5 blur-[120px] rounded-full -translate-y-1/2 translate-x-1/3" />
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-indigo-500/5 blur-[120px] rounded-full translate-y-1/2 -translate-x-1/3" />
 
       <main className="max-w-7xl mx-auto px-6 py-12 lg:py-20 relative z-10 space-y-16">
 
         {/* Bankrupt Overlay */}
-        {showBankrupt && mounted && (
+        {showBankrupt && mounted && !userId.startsWith('admin-') && (
           <BankruptScreen
             userId={userId}
             currentBalance={wallet?.balance ?? 0}
@@ -95,45 +113,58 @@ export default function ArcadePage() {
             }}
           />
         )}
+
+        {/* Live Economy Ticker */}
+        <div className="absolute top-0 left-0 w-full h-8 bg-slate-900 overflow-hidden flex items-center border-b border-white/10 z-50">
+          <div className="flex items-center gap-8 animate-marquee whitespace-nowrap text-[9px] font-black uppercase tracking-widest text-slate-400">
+            <span className="flex items-center gap-2"><div className="w-1 h-1 rounded-full bg-emerald-500" /> User_X42 just converted 500 XP to VFC</span>
+            <span className="flex items-center gap-2"><div className="w-1 h-1 rounded-full bg-blue-500" /> New Challenge: BTC Price Prediction Live</span>
+            <span className="flex items-center gap-2"><div className="w-1 h-1 rounded-full bg-purple-500" /> Bazaar Update: Double XP Boosters available</span>
+            <span className="flex items-center gap-2"><div className="w-1 h-1 rounded-full bg-emerald-500" /> Trader_Zero won 250 VFC in Trend Rider</span>
+            {/* Repeat for loop effect */}
+            <span className="flex items-center gap-2"><div className="w-1 h-1 rounded-full bg-emerald-500" /> User_X42 just converted 500 XP to VFC</span>
+            <span className="flex items-center gap-2"><div className="w-1 h-1 rounded-full bg-blue-500" /> New Challenge: BTC Price Prediction Live</span>
+          </div>
+        </div>
         
         {/* Top HUD */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest">
-              <Zap size={12} className="text-yellow-400" /> Operational Status: Active
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest border border-white/10">
+              <Zap size={12} className="text-yellow-400" /> Zone: Training Ground 01
             </div>
-            <h1 className="text-5xl lg:text-7xl font-black text-slate-900 tracking-tighter italic uppercase">
-              Trade <span className="text-emerald-500">Arcade</span>
+            <h1 className="text-6xl lg:text-8xl font-black text-slate-900 tracking-tighter italic uppercase leading-none">
+              Trade <span className="text-blue-600">Arcade</span>
             </h1>
-            <p className="text-slate-500 font-medium text-lg max-w-xl">
-              Gamified trading psychology. Sharpen your focus, discipline, and prediction skills.
+            <p className="text-slate-500 font-medium text-lg max-w-xl border-l-4 border-blue-600 pl-6">
+              Turn your discipline into capital. Sharpen your pattern recognition and emotional control.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-4">
-            <StatHUD label="Level" value="7" icon={Sparkles} color="text-purple-500" bg="bg-purple-50" />
-            <StatHUD label="Streak" value="12D" icon={Flame} color="text-orange-500" bg="bg-orange-50" />
-            <StatHUD label="XP Points" value="2,840" icon={Zap} color="text-yellow-500" bg="bg-yellow-50" />
+            <StatHUD label="Level" value={String(user.level)} icon={Sparkles} color="text-purple-500" bg="bg-purple-50" />
+            <StatHUD label="Streak" value={`${user.streak}D`} icon={Flame} color="text-orange-500" bg="bg-orange-50" />
+            <StatHUD label="XP Points" value={user.xp.toLocaleString()} icon={Zap} color="text-yellow-500" bg="bg-yellow-50" />
             {/* VFC Wallet Card */}
             {mounted && wallet && (
               <div className={`flex items-center gap-4 px-6 py-4 rounded-[2rem] border shadow-sm ${
                 userId.startsWith('admin-') 
                   ? 'bg-purple-50 border-purple-100'
-                  : isBankrupt(userId) 
+                  : wallet.balance < 100 
                   ? 'bg-red-50 border-red-200' 
                   : wallet.balance < 500 
                   ? 'bg-amber-50 border-amber-200' 
-                  : 'bg-emerald-50 border-emerald-100'
+                  : 'bg-blue-50 border-blue-100'
               }`}>
                 <div className={`w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm ${
-                  userId.startsWith('admin-') ? 'text-purple-600' : isBankrupt(userId) ? 'text-red-500' : 'text-emerald-600'
+                  userId.startsWith('admin-') ? 'text-purple-600' : wallet.balance < 100 ? 'text-red-500' : 'text-blue-600'
                 }`}>
                   <Coins size={20} />
                 </div>
                 <div>
                   <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Ví VFC</div>
                   <div className={`text-xl font-black tracking-tight ${
-                    userId.startsWith('admin-') ? 'text-purple-700' : isBankrupt(userId) ? 'text-red-600' : wallet.balance < 500 ? 'text-amber-600' : 'text-emerald-700'
+                    userId.startsWith('admin-') ? 'text-purple-700' : wallet.balance < 100 ? 'text-red-600' : wallet.balance < 500 ? 'text-amber-600' : 'text-blue-700'
                   }`}>
                     {userId.startsWith('admin-') ? '∞ VFC' : `${formatVFC(wallet.balance)} VFC`}
                   </div>
@@ -151,8 +182,9 @@ export default function ArcadePage() {
           </div>
         </div>
 
+
         {/* Category Bento Grid */}
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
           {categories.map((cat, idx) => (
             <motion.div
               key={cat.id}
@@ -190,7 +222,7 @@ export default function ArcadePage() {
                       {cat.subtitle}
                     </p>
                     <div className="pt-4 flex items-center gap-2 text-slate-900 font-black text-[10px] uppercase tracking-widest group-hover:gap-4 transition-all">
-                      Enter Zone <ChevronRight size={14} className="text-emerald-500" />
+                      Enter Zone <ChevronRight size={14} className="text-blue-500" />
                     </div>
                   </div>
                 </div>
@@ -206,11 +238,11 @@ export default function ArcadePage() {
               <Dices size={120} />
             </div>
             <div className="relative z-10 space-y-6">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center">
                 <Target size={24} />
               </div>
               <h2 className="text-4xl font-black tracking-tight leading-none uppercase italic">
-                Daily <span className="text-emerald-500">Quests</span>
+                Daily <span className="text-blue-400">Quests</span>
               </h2>
               <p className="text-slate-400 font-medium">
                 Complete daily operations to earn XP and maintain your psychological streak.
@@ -221,7 +253,7 @@ export default function ArcadePage() {
                   <motion.div 
                     initial={{ width: 0 }}
                     animate={{ width: '25%' }}
-                    className="h-full bg-emerald-500"
+                    className="h-full bg-blue-500"
                   />
                 </div>
                 <div className="mt-3 text-xs font-bold text-slate-400">1 of 4 Objectives Cleared</div>
@@ -236,18 +268,18 @@ export default function ArcadePage() {
                 whileHover={{ x: 10 }}
                 className={`group flex items-center justify-between p-6 rounded-[2rem] border transition-all ${
                   mission.completed 
-                  ? 'bg-emerald-50/50 border-emerald-100' 
+                  ? 'bg-blue-50/50 border-blue-100' 
                   : 'bg-white border-slate-100 hover:border-slate-200 shadow-sm'
                 }`}
               >
                 <div className="flex items-center gap-6">
                   <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shadow-sm ${
-                    mission.completed ? 'bg-white text-emerald-500' : 'bg-slate-50 text-slate-400'
+                    mission.completed ? 'bg-white text-blue-600' : 'bg-slate-50 text-slate-400'
                   }`}>
                     {mission.icon}
                   </div>
                   <div>
-                    <h4 className={`font-black text-lg ${mission.completed ? 'text-emerald-900' : 'text-slate-900'}`}>
+                    <h4 className={`font-black text-lg ${mission.completed ? 'text-blue-900' : 'text-slate-900'}`}>
                       {mission.title}
                     </h4>
                     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
@@ -258,7 +290,7 @@ export default function ArcadePage() {
                 
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all ${
                   mission.completed 
-                  ? 'bg-emerald-500 border-emerald-500 text-white' 
+                  ? 'bg-blue-600 border-blue-600 text-white' 
                   : 'border-slate-100 text-transparent group-hover:border-slate-200'
                 }`}>
                   <CheckCircle size={18} />

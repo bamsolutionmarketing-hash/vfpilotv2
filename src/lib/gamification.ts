@@ -45,7 +45,20 @@ export const XP_REWARDS = {
   STREAK_BONUS_7: 50,
   STREAK_BONUS_30: 200,
   TEST_COMPLETE: 30,
+  TEST_RESET_COST: 1000,
 } as const
+
+export const MIN_JOURNAL_CHARS = 100
+
+export function getJournalQuality(text: string): { length: number; percent: number; isEligible: boolean } {
+  const length = text.trim().length
+  const percent = Math.min(100, Math.round((length / MIN_JOURNAL_CHARS) * 100))
+  return {
+    length,
+    percent,
+    isEligible: length >= MIN_JOURNAL_CHARS
+  }
+}
 
 // Get level info from XP
 export function getLevelFromXP(xp: number): Level {

@@ -92,7 +92,7 @@ export default function GamesListPage() {
                       {game.emoji}
                     </div>
                     <div className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest ${
-                      game.difficulty === 'easy' ? 'bg-emerald-50 text-emerald-600' :
+                      game.difficulty === 'easy' ? 'bg-blue-50 text-blue-600' :
                       game.difficulty === 'medium' ? 'bg-amber-50 text-amber-600' :
                       'bg-red-50 text-red-600'
                     }`}>

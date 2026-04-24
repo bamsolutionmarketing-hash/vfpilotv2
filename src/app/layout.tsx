@@ -20,7 +20,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="vi">
-      <body className={`${inter.className} antialiased selection:bg-emerald-500/30`}>
+      <body className={`${inter.className} antialiased selection:bg-blue-500/30`}>
         <LanguageProvider>
           {children}
         </LanguageProvider>

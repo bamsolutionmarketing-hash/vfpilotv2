@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { FileText, TrendingUp, Target, Clock, ArrowRight } from 'lucide-react'
 
 interface JournalEntry {
@@ -23,26 +24,26 @@ const TYPE_CONFIG = {
   pre_trade: {
     icon: Target,
     label: 'TRƯỚC',
-    bg: 'bg-amber-500/10',
-    border: 'border-amber-500/30',
-    text: 'text-amber-400',
-    color: '#f59e0b',
+    bg: 'bg-amber-50',
+    border: 'border-amber-100',
+    text: 'text-amber-600',
+    color: '#d97706',
   },
   post_trade: {
     icon: TrendingUp,
     label: 'SAU',
-    bg: 'bg-emerald-500/10',
-    border: 'border-emerald-500/30',
-    text: 'text-emerald-400',
-    color: '#10b981',
+    bg: 'bg-blue-50',
+    border: 'border-blue-100',
+    text: 'text-blue-600',
+    color: '#2563eb',
   },
   daily_review: {
     icon: FileText,
     label: 'HÀNG NGÀY',
-    bg: 'bg-blue-500/10',
-    border: 'border-blue-500/30',
-    text: 'text-blue-400',
-    color: '#3b82f6',
+    bg: 'bg-blue-50',
+    border: 'border-blue-100',
+    text: 'text-blue-600',
+    color: '#2563eb',
   },
 }
 
@@ -63,7 +64,7 @@ export default function JournalTimeline({ entries, className = '' }: JournalTime
   
   if (recentEntries.length === 0) {
     return (
-      <div className={`text-center py-8 text-surface-500 ${className}`}>
+      <div className={`text-center py-8 text-slate-400 ${className}`}>
         <FileText size={32} className="mx-auto mb-2 opacity-50" />
         <p className="text-sm">Chưa có nhật ký</p>
       </div>
@@ -75,7 +76,7 @@ export default function JournalTimeline({ entries, className = '' }: JournalTime
       {/* Timeline */}
       <div className="relative">
         {/* Connecting line */}
-        <div className="absolute left-6 top-8 bottom-8 w-0.5 bg-gradient-to-b from-amber-500/50 via-emerald-500/50 to-blue-500/50" />
+        <div className="absolute left-6 top-8 bottom-8 w-0.5 bg-slate-100" />
         
         {recentEntries.map((entry, idx) => {
           const config = TYPE_CONFIG[entry.type]
@@ -88,30 +89,30 @@ export default function JournalTimeline({ entries, className = '' }: JournalTime
             <div key={entry.id} className="relative flex gap-4 mb-4 last:mb-0 group">
               {/* Timeline node */}
               <div className="relative z-10">
-                <div className={`w-12 h-12 rounded-xl ${config.bg} border ${config.border} flex items-center justify-center transition-transform group-hover:scale-110`}>
+                <div className={`w-12 h-12 rounded-xl ${config.bg} border ${config.border} flex items-center justify-center transition-transform group-hover:scale-110 shadow-sm`}>
                   <Icon size={20} className={config.text} />
                 </div>
                 {/* Connector dot */}
                 {idx < recentEntries.length - 1 && (
-                  <div className="absolute top-12 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-surface-600" />
+                  <div className="absolute top-12 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-slate-200" />
                 )}
               </div>
               
               {/* Card content */}
-              <div className="flex-1 glass rounded-xl p-3 border border-surface-700/50 hover:border-surface-600 transition-all group-hover:bg-surface-800/50">
+              <div className="flex-1 bg-white rounded-xl p-3 border border-slate-100 hover:border-blue-200 transition-all hover:shadow-sm">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     {/* Header */}
                     <div className="flex items-center gap-2 mb-1">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${config.bg} ${config.text}`}>
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-black tracking-widest ${config.bg} ${config.text}`}>
                         {config.label}
                       </span>
                       {entry.symbol && (
-                        <span className="font-mono text-sm text-surface-200 truncate">
+                        <span className="font-black text-sm text-slate-900 truncate tracking-tight">
                           {entry.symbol}
                         </span>
                       )}
-                      <span className="text-[10px] text-surface-500 ml-auto flex items-center gap-1">
+                      <span className="text-[10px] font-bold text-slate-400 ml-auto flex items-center gap-1">
                         <Clock size={10} />
                         {new Date(entry.createdAt).toLocaleDateString('vi-VN', { 
                           day: 'numeric', 
@@ -125,14 +126,14 @@ export default function JournalTimeline({ entries, className = '' }: JournalTime
                     {/* Stats row */}
                     <div className="flex items-center gap-3 text-xs">
                       {/* Emotion */}
-                      <span className="flex items-center gap-1 text-surface-400" title="Cảm xúc">
+                      <span className="flex items-center gap-1 text-slate-600 font-medium" title="Cảm xúc">
                         <span>{emotionIcon}</span>
                         <span className="capitalize">{entry.emotion.replace(/_/g, ' ')}</span>
                       </span>
                       
                       {/* Result */}
                       {entry.result && (
-                        <span className={`flex items-center gap-1 font-medium ${isWin ? 'text-emerald-400' : 'text-red-400'}`}>
+                        <span className={`flex items-center gap-1 font-medium ${isWin ? 'text-blue-600' : 'text-red-400'}`}>
                           {isWin ? '✓' : '✗'} {entry.actualRR}R
                         </span>
                       )}
@@ -140,7 +141,7 @@ export default function JournalTimeline({ entries, className = '' }: JournalTime
                       {/* Plan adherence */}
                       {entry.planFollowed && (
                         <span className={`flex items-center gap-1 ${
-                          entry.planFollowed === 'yes' ? 'text-emerald-400' :
+                          entry.planFollowed === 'yes' ? 'text-blue-600' :
                           entry.planFollowed === 'partial' ? 'text-amber-400' :
                           'text-red-400'
                         }`}>
@@ -161,7 +162,7 @@ export default function JournalTimeline({ entries, className = '' }: JournalTime
                   </div>
                   
                   {/* Arrow indicator */}
-                  <ArrowRight size={16} className="text-surface-600 group-hover:text-surface-400 transition-colors flex-shrink-0 mt-1" />
+                  <ArrowRight size={16} className="text-slate-300 group-hover:text-blue-500 transition-colors flex-shrink-0 mt-1" />
                 </div>
               </div>
             </div>
@@ -171,10 +172,13 @@ export default function JournalTimeline({ entries, className = '' }: JournalTime
       
       {/* View all link */}
       <div className="mt-4 text-center">
-        <button className="text-xs text-surface-500 hover:text-surface-300 transition-colors flex items-center gap-1 mx-auto">
+        <Link 
+          href="/journal/history"
+          className="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-blue-600 transition-colors flex items-center gap-2 mx-auto w-fit"
+        >
           Xem tất cả nhật ký
           <ArrowRight size={12} />
-        </button>
+        </Link>
       </div>
     </div>
   )

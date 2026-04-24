@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { ARTICLES, CATEGORY_LABELS, markLessonAsRead, isLessonRead } from '@/lib/learning-articles'
-import { CheckCircle, ChevronLeft, BookOpen, Clock, TrendingUp, Sparkles, Target, ChevronRight } from 'lucide-react'
+import { CheckCircle, ChevronLeft, BookOpen, Clock, TrendingUp, Sparkles, Target, ChevronRight, Lock } from 'lucide-react'
+import { useInView } from 'react-intersection-observer'
 
 export default function ArticleDetailPage() {
   const params = useParams()
@@ -13,13 +14,39 @@ export default function ArticleDetailPage() {
   const [isRead, setIsRead] = useState(false)
   const [xpAwarded, setXpAwarded] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [timer, setTimer] = useState(0)
+  const [hasScrolled, setHasScrolled] = useState(false)
+  
+  const { ref: footerRef, inView } = useInView({
+    threshold: 0.5,
+    triggerOnce: true
+  })
 
   useEffect(() => {
     setMounted(true)
     if (article) {
-      setIsRead(isLessonRead(article.slug))
+      const readStatus = isLessonRead(article.slug)
+      setIsRead(readStatus)
+      
+      if (!readStatus) {
+        // Set timer based on reading time (10s per minute of reading time)
+        setTimer(article.readingTime * 10)
+      }
     }
   }, [article])
+
+  useEffect(() => {
+    if (timer > 0) {
+      const interval = setInterval(() => setTimer(t => t - 1), 1000)
+      return () => clearInterval(interval)
+    }
+  }, [timer])
+
+  useEffect(() => {
+    if (inView && !isRead) {
+      setHasScrolled(true)
+    }
+  }, [inView, isRead])
 
   if (!article) {
     return (
@@ -56,13 +83,14 @@ export default function ArticleDetailPage() {
       if (line.startsWith('- ')) return (
         <li key={i} className="flex items-start gap-3 text-sm text-slate-600 mb-3 ml-4 leading-relaxed font-medium">
           <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-2 shrink-0" />
+          <div className="w-1.5 h-1.5 rounded-full bg-emerald-700 mt-2 shrink-0" />
           {renderInline(line.slice(2))}
         </li>
       )
       if (line.startsWith('1. ') || line.startsWith('2. ') || line.startsWith('3. ') || line.startsWith('4. ') || line.startsWith('5. ')) {
         return (
           <li key={i} className="flex items-start gap-3 text-sm text-slate-600 mb-3 ml-4 leading-relaxed font-medium">
-            <span className="font-black text-emerald-500">{line.split('.')[0]}.</span>
+            <span className="font-black text-emerald-700">{line.split('.')[0]}.</span>
             {renderInline(line.slice(3))}
           </li>
         )
@@ -124,7 +152,7 @@ export default function ArticleDetailPage() {
               {article.difficulty}
             </span>
             {isRead && (
-              <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-[9px] font-black uppercase tracking-widest rounded-full border border-emerald-100 flex items-center gap-1">
+              <span className="px-3 py-1 bg-emerald-50 text-[#064e3b] text-[9px] font-black uppercase tracking-widest rounded-full border border-emerald-100 flex items-center gap-1">
                 <CheckCircle size={10} /> Analyzed
               </span>
             )}
@@ -133,7 +161,7 @@ export default function ArticleDetailPage() {
           <div className="space-y-4">
             <div className="flex items-center gap-4 text-[10px] font-black text-slate-300 uppercase tracking-widest">
               <span className="flex items-center gap-1.5">
-                <Target size={12} className="text-emerald-500" />
+                <Target size={12} className="text-emerald-800" />
                 {CATEGORY_LABELS[article.category]}
               </span>
               <span className="w-1 h-1 bg-slate-100 rounded-full" />
@@ -158,7 +186,7 @@ export default function ArticleDetailPage() {
         {/* Tactical Completion CTA */}
         <div className="mt-16 pt-10 border-t border-slate-50 flex flex-col items-center text-center">
           <div className={`w-16 h-16 rounded-full mb-6 flex items-center justify-center transition-all ${
-            isRead ? 'bg-emerald-50 text-emerald-500' : 'bg-slate-50 text-slate-200'
+            isRead ? 'bg-emerald-50 text-[#064e3b]' : 'bg-slate-50 text-slate-200'
           }`}>
             {isRead ? <CheckCircle size={32} /> : <Sparkles size={32} />}
           </div>
@@ -173,25 +201,61 @@ export default function ArticleDetailPage() {
           </p>
 
           {!isRead && mounted ? (
-            <button 
-              onClick={handleMarkRead}
-              className="j-btn-primary px-10 py-4 flex items-center gap-3 group"
-            >
-              <span>Engage Completion</span>
-              <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
-            </button>
+            <div className="space-y-4">
+              <button 
+                onClick={handleMarkRead}
+                disabled={timer > 0 || !hasScrolled}
+                className={`
+                  px-10 py-4 flex items-center gap-3 group rounded-2xl font-black transition-all
+                  ${(timer > 0 || !hasScrolled) 
+                    ? 'bg-slate-100 text-slate-300 cursor-not-allowed' 
+                    : 'bg-[#064e3b] text-white shadow-xl shadow-emerald-900/20 active:scale-95'}
+                `}
+              >
+                {timer > 0 ? (
+                  <>
+                    <Clock size={18} className="animate-pulse" />
+                    <span>Analyzing... ({timer}s)</span>
+                  </>
+                ) : !hasScrolled ? (
+                  <>
+                    <Lock size={18} />
+                    <span>Scroll to bottom to complete</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Engage Completion</span>
+                    <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                  </>
+                )}
+              </button>
+              
+              <div className="flex gap-4 items-center justify-center">
+                <div className="flex items-center gap-2">
+                  <div className={`w-2 h-2 rounded-full ${timer === 0 ? 'bg-emerald-700 shadow-[0_0_8px_rgba(6,78,59,0.5)]' : 'bg-slate-200'}`} />
+                  <span className={timer === 0 ? 'text-[#064e3b] text-[9px] font-black uppercase tracking-widest' : 'text-slate-400 text-[9px] font-black uppercase tracking-widest'}>Time Lock</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className={`w-2 h-2 rounded-full ${hasScrolled ? 'bg-emerald-700 shadow-[0_0_8px_rgba(6,78,59,0.5)]' : 'bg-slate-200'}`} />
+                  <span className={hasScrolled ? 'text-[#064e3b] text-[9px] font-black uppercase tracking-widest' : 'text-slate-400 text-[9px] font-black uppercase tracking-widest'}>Scroll Lock</span>
+                </div>
+              </div>
+            </div>
           ) : isRead && (
-            <div className="px-6 py-2 bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest rounded-xl border border-emerald-100">
+            <div className="px-6 py-2 bg-emerald-50 text-emerald-800 text-[10px] font-black uppercase tracking-widest rounded-xl border border-emerald-100">
               +10 XP Operational Bonus Credited
             </div>
           )}
         </div>
+        
+        {/* Intersection marker for scroll detection */}
+        <div ref={footerRef} className="h-1" />
       </div>
 
       {/* Related Operations */}
       <div className="space-y-6 pt-10">
         <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-3 ml-2">
-          <TrendingUp size={14} className="text-emerald-500" />
+          <TrendingUp size={14} className="text-emerald-700" />
           Related Intelligence
         </h3>
         <div className="grid gap-3">
@@ -202,10 +266,10 @@ export default function ArticleDetailPage() {
                 className="bg-white border border-slate-100 rounded-2xl p-6 hover:border-emerald-200 hover:shadow-md transition-all group">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <span className="text-[10px] font-black text-emerald-500 bg-emerald-50 px-2 py-1 rounded-lg">#{a.lessonNumber}</span>
-                    <span className="text-sm font-bold text-slate-700 group-hover:text-emerald-600 transition-colors">{a.nameVi}</span>
+                    <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg">#{a.lessonNumber}</span>
+                    <span className="text-sm font-bold text-slate-700 group-hover:text-emerald-800 transition-colors">{a.nameVi}</span>
                   </div>
-                  <ChevronRight size={16} className="text-slate-200 group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
+                  <ChevronRight size={16} className="text-slate-200 group-hover:text-emerald-700 group-hover:translate-x-1 transition-all" />
                 </div>
               </Link>
             ))}

@@ -9,6 +9,7 @@ import ShortSqueezeJumperGame from '@/components/arcade/games/ShortSqueezeJumper
 import TrendRiderGame from '@/components/arcade/games/TrendRiderGame'
 import CandleMatchGame from '@/components/arcade/games/CandleMatchGame'
 import MarginSweeperGame from '@/components/arcade/games/MarginSweeperGame'
+import TimeTravelerGame from '@/components/arcade/games/TimeTravelerGame'
 import { generateSimulatedCandles } from '@/lib/arcade/market-engine'
 import CandleChart from '@/components/arcade/CandleChart'
 import { useState, useMemo } from 'react'
@@ -86,6 +87,8 @@ export default function GameDetailPage() {
         return <CandleMatchGame {...props} />
       case 'margin-sweeper':
         return <MarginSweeperGame {...props} />
+      case 'time-traveler':
+        return <TimeTravelerGame {...props} />
       default:
         return <PlaceholderGameContent {...props} />
     }

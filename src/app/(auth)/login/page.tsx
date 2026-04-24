@@ -29,7 +29,7 @@ export default function LoginPage() {
 
       <div className="relative z-10 space-y-8">
         <div className="text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 mx-auto mb-6">
+          <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20 mx-auto mb-6">
             <ArrowRight size={28} className="-rotate-45" />
           </div>
           <h1 className="text-3xl j-heading text-slate-900">VFPilot Access</h1>
@@ -39,13 +39,13 @@ export default function LoginPage() {
         <form onSubmit={handleLogin} className="space-y-6">
           <div className="space-y-2">
             <label className="flex items-center gap-2 text-xs font-black text-slate-900 uppercase tracking-widest ml-1">
-              <Mail size={12} className="text-emerald-500" /> Email Address
+              <Mail size={12} className="text-blue-600" /> Email Address
             </label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-100 text-slate-900 font-medium focus:bg-white focus:border-emerald-500/50 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all placeholder:text-slate-300"
+              className="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-100 text-slate-900 font-medium focus:bg-white focus:border-blue-500/50 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all placeholder:text-slate-300"
               placeholder="operator@vfpilot.com"
               required
             />
@@ -53,13 +53,13 @@ export default function LoginPage() {
 
           <div className="space-y-2">
             <label className="flex items-center gap-2 text-xs font-black text-slate-900 uppercase tracking-widest ml-1">
-              <Lock size={12} className="text-emerald-500" /> Access Protocol
+              <Lock size={12} className="text-blue-600" /> Access Protocol
             </label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-100 text-slate-900 font-medium focus:bg-white focus:border-emerald-500/50 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all placeholder:text-slate-300"
+              className="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-100 text-slate-900 font-medium focus:bg-white focus:border-blue-500/50 focus:ring-4 focus:ring-blue-500/5 outline-none transition-all placeholder:text-slate-300"
               placeholder="••••••••"
               required
             />
@@ -104,7 +104,7 @@ export default function LoginPage() {
         <div className="pt-6 border-t border-slate-50 text-center space-y-4">
           <p className="text-xs font-bold text-slate-400">
             Chưa có tài khoản?{' '}
-            <Link href="/register" className="text-emerald-600 hover:text-emerald-700 transition-colors">
+            <Link href="/register" className="text-blue-600 hover:text-blue-700 transition-colors">
               Đăng ký Protocol
             </Link>
           </p>

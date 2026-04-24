@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { GameConfig, getHighScore } from '@/lib/arcade/registry'
 import { recordGameScore } from '@/lib/arcade/progression'
+import { rollForDrop, addItemToInventory, type ArcadeItem } from '@/lib/arcade/inventory'
 import TradingHUD from './TradingHUD'
 import { triggerFeedback } from '@/lib/arcade/feedback'
 import {
@@ -65,6 +66,7 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
     outcome: 'win' | 'partial' | 'loss'
     vfcLabel: string
     newBalance: number
+    droppedItem?: ArcadeItem | null
   } | null>(null)
 
   const difficulty = gameConfig.difficulty as GameDifficulty
@@ -72,8 +74,9 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
   const highScore = getHighScore(userId, gameConfig.slug)
 
   // Refresh wallet state
-  const refreshWallet = useCallback(() => {
-    setWallet(getWallet(userId))
+  const refreshWallet = useCallback(async () => {
+    const w = await getWallet(userId)
+    setWallet(w)
   }, [userId])
 
   useEffect(() => {
@@ -83,26 +86,32 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
 
   // ── Check Bankrupt ─────────────────────────────────────────────────────────
   useEffect(() => {
-    if (isBankrupt(userId)) {
-      setShowBankrupt(true)
+    const checkStatus = async () => {
+      if (userId.startsWith('admin-')) return
+      const bankrupt = await isBankrupt(userId)
+      if (bankrupt) {
+        setShowBankrupt(true)
+      }
     }
+    checkStatus()
   }, [userId, wallet])
 
-  const handleStart = useCallback(() => {
+  const handleStart = useCallback(async () => {
     setBetError(null)
 
-    if (isBankrupt(userId)) {
+    const bankrupt = await isBankrupt(userId)
+    if (bankrupt) {
       setShowBankrupt(true)
       return
     }
 
-    const result = deductBet(userId, difficulty)
+    const result = await deductBet(userId, difficulty)
     if (!result.success) {
       setBetError(`Không đủ VFC. Cần ${betConfig.bet} VFC, hiện có ${formatVFC(result.newBalance)} VFC.`)
       return
     }
 
-    refreshWallet()
+    await refreshWallet()
     setBetDeducted(true)
     setPhase('playing')
     setScore(0)
@@ -113,12 +122,12 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
     setScore(prev => prev + points)
   }, [])
 
-  const handleComplete = useCallback((finalScore: number) => {
+  const handleComplete = useCallback(async (finalScore: number) => {
     const total = gameConfig.rounds * 100
     const accuracy = Math.round((finalScore / total) * 100)
 
     // Settle the VFC bet
-    const settlement = settleGame(userId, difficulty, accuracy)
+    const settlement = await settleGame(userId, difficulty, accuracy)
 
     // Also record XP
     const xpResult = recordGameScore(
@@ -130,7 +139,7 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
       accuracy
     )
 
-    refreshWallet()
+    await refreshWallet()
 
     setResults({
       finalScore,
@@ -141,14 +150,27 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
       outcome: settlement.outcome,
       vfcLabel: settlement.label,
       newBalance: settlement.newBalance,
+      droppedItem: null // Default
     })
+
+    // Roll for item drop if accuracy is decent
+    if (accuracy >= 50) {
+      const drop = rollForDrop(accuracy, difficulty)
+      if (drop) {
+        addItemToInventory(userId, drop)
+        setResults(prev => prev ? { ...prev, droppedItem: drop } : null)
+        triggerFeedback('perfect')
+      }
+    }
+
     setPhase('results')
     setBetDeducted(false)
 
     if (accuracy >= 80) triggerFeedback('perfect')
 
     // Check bankrupt after settlement
-    if (isBankrupt(userId)) {
+    const bankrupt = await isBankrupt(userId)
+    if (bankrupt) {
       setTimeout(() => setShowBankrupt(true), 2000)
     }
   }, [gameConfig, userId, difficulty, refreshWallet])
@@ -160,7 +182,7 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
   if (phase === 'splash') {
     return (
       <div className="min-h-screen bg-[#fafafa] flex items-center justify-center p-6 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-emerald-500/5" />
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-blue-500/5" />
 
         {/* Bankrupt overlay */}
         {showBankrupt && (
@@ -232,15 +254,15 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
                 <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Hòa (50-79%)</div>
                 <div className="text-lg font-black text-slate-500">±0</div>
               </div>
-              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+              <div className="p-4 rounded-2xl bg-blue-50 border border-blue-100">
                 <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Win (80%+)</div>
-                <div className="text-lg font-black text-emerald-600">+{formatVFC(betConfig.winPayout - betConfig.bet)}</div>
+                <div className="text-lg font-black text-blue-600">+{formatVFC(betConfig.winPayout - betConfig.bet)}</div>
               </div>
             </div>
 
             {/* Stats row */}
             <div className="space-y-3 pt-2 border-t border-slate-50">
-              <StatRow label="Độ khó" value={difficulty === 'easy' ? 'Dễ' : difficulty === 'medium' ? 'Trung bình' : 'Khó'} icon={Target} color={difficulty === 'easy' ? 'text-emerald-500' : difficulty === 'medium' ? 'text-amber-500' : 'text-red-500'} />
+              <StatRow label="Độ khó" value={difficulty === 'easy' ? 'Dễ' : difficulty === 'medium' ? 'Trung bình' : 'Khó'} icon={Target} color={difficulty === 'easy' ? 'text-blue-500' : difficulty === 'medium' ? 'text-amber-500' : 'text-red-500'} />
               <StatRow label="XP Thưởng" value={`${gameConfig.xpRange[0]}-${gameConfig.xpRange[1]} XP`} icon={Zap} color="text-yellow-500" />
               <StatRow label="Vòng chơi" value={`${gameConfig.rounds}`} icon={RotateCcw} color="text-blue-500" />
               {highScore && (
@@ -266,7 +288,7 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
                   : 'bg-slate-100 text-slate-300 cursor-not-allowed'
               }`}
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-emerald-500 to-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-blue-500 opacity-0 group-hover:opacity-100 transition-opacity" />
               <span className="relative z-10 flex items-center gap-3">
                 <Coins size={18} /> {userId.startsWith('admin-') ? 'FREE Play' : `Cược ${formatVFC(betConfig.bet)} VFC`} & Bắt đầu
               </span>
@@ -295,7 +317,7 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
 
   // ── Playing Screen ─────────────────────────────────────────────────────────
   if (phase === 'playing') {
-    const gamesWithoutHUD = ['dead-cat-bounce', 'short-squeeze-jumper', 'trend-rider', 'candle-match', 'margin-sweeper']
+    const gamesWithoutHUD = ['dead-cat-bounce', 'short-squeeze-jumper', 'trend-rider', 'candle-match', 'margin-sweeper', 'time-traveler']
     const hideHUD = gamesWithoutHUD.includes(gameConfig.slug)
 
     return (
@@ -326,8 +348,8 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
   // ── Results Screen ─────────────────────────────────────────────────────────
   if (phase === 'results' && results) {
     const OutcomeIcon = results.outcome === 'win' ? TrendingUp : results.outcome === 'loss' ? TrendingDown : Minus
-    const outcomeColor = results.outcome === 'win' ? 'text-emerald-500' : results.outcome === 'loss' ? 'text-red-500' : 'text-slate-400'
-    const outcomeBg = results.outcome === 'win' ? 'bg-emerald-50 border-emerald-100' : results.outcome === 'loss' ? 'bg-red-50 border-red-100' : 'bg-slate-50 border-slate-100'
+    const outcomeColor = results.outcome === 'win' ? 'text-blue-600' : results.outcome === 'loss' ? 'text-red-500' : 'text-slate-400'
+    const outcomeBg = results.outcome === 'win' ? 'bg-blue-50 border-blue-100' : results.outcome === 'loss' ? 'bg-red-50 border-red-100' : 'bg-slate-50 border-slate-100'
 
     return (
       <div className="min-h-screen bg-[#fafafa] flex items-center justify-center p-6 relative overflow-hidden">
@@ -390,17 +412,43 @@ export default function GameShell({ gameConfig, userId, children }: GameShellPro
               </div>
               <div>
                 <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Chính xác</div>
-                <div className={`text-3xl font-black ${results.accuracy >= 80 ? 'text-emerald-500' : results.accuracy >= 50 ? 'text-amber-500' : 'text-red-500'}`}>
+                <div className={`text-3xl font-black ${results.accuracy >= 80 ? 'text-blue-600' : results.accuracy >= 50 ? 'text-amber-500' : 'text-red-500'}`}>
                   {results.accuracy}%
                 </div>
               </div>
             </div>
 
+            {/* Item Drop Section */}
+            {results.droppedItem && (
+              <motion.div 
+                initial={{ scale: 0.5, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="p-6 rounded-[2.5rem] bg-slate-900 text-white relative overflow-hidden group border-4 border-white/10 shadow-2xl"
+              >
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-purple-500/20 animate-pulse" />
+                <div className="relative z-10 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="px-3 py-1 rounded-full bg-blue-600 text-[8px] font-black uppercase tracking-widest">Loot Found</span>
+                    <span className={`text-[8px] font-black uppercase tracking-widest ${results.droppedItem.color}`}>{results.droppedItem.rarity}</span>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center text-3xl">
+                      {results.droppedItem.icon}
+                    </div>
+                    <div className="text-left">
+                      <h4 className="font-black italic uppercase text-lg leading-none">{results.droppedItem.name}</h4>
+                      <p className="text-[9px] text-slate-400 font-medium mt-1 uppercase tracking-wider">Có thể bán tại Bazaar</p>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
                 <Sparkles size={14} className="text-yellow-400" /> XP nhận
               </div>
-              <div className="text-emerald-500 font-black">+{results.xpEarned} XP</div>
+              <div className="text-blue-600 font-black">+{results.xpEarned} XP</div>
             </div>
           </div>
 

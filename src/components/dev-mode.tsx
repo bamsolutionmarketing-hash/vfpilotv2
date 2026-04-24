@@ -71,10 +71,10 @@ function DevModeSwitcher({
   onClose: () => void 
 }) {
   const roles: { value: UserRole; label: string; color: string; user: MockUser }[] = [
-    { value: 'admin', label: 'ADMIN', color: 'bg-purple-500', user: MOCK_ADMIN },
-    { value: 'pro', label: 'PRO', color: 'bg-amber-500', user: MOCK_PRO },
-    { value: 'customer', label: 'CUSTOMER', color: 'bg-emerald-500', user: MOCK_CUSTOMER },
-    { value: 'newbie', label: 'NEWBIE', color: 'bg-blue-500', user: MOCK_NEWBIE },
+    { value: 'admin', label: 'ADMIN', color: 'bg-purple-600', user: MOCK_ADMIN },
+    { value: 'pro', label: 'PRO', color: 'bg-amber-600', user: MOCK_PRO },
+    { value: 'customer', label: 'CUSTOMER', color: 'bg-blue-600', user: MOCK_CUSTOMER },
+    { value: 'newbie', label: 'NEWBIE', color: 'bg-cyan-600', user: MOCK_NEWBIE },
   ]
 
   const current = roles.find(r => r.value === currentRole)
@@ -82,38 +82,38 @@ function DevModeSwitcher({
   return (
     <div className="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2">
       {/* Main Panel */}
-      <div className="bg-surface-900 border border-surface-700 rounded-xl shadow-2xl p-4 min-w-[280px]">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl p-4 min-w-[280px]">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-            <span className="text-xs font-bold text-surface-400 tracking-wider">DEV MODE</span>
+            <span className="text-xs font-bold text-slate-400 tracking-wider">DEV MODE</span>
           </div>
-          <button onClick={onClose} className="text-surface-500 hover:text-white text-xs">
+          <button onClick={onClose} className="text-slate-500 hover:text-white text-xs">
             ✕
           </button>
         </div>
 
         {/* Current User Info */}
-        <div className="mb-4 p-3 bg-surface-800 rounded-lg">
+        <div className="mb-4 p-3 bg-slate-800 rounded-lg">
           <div className="flex items-center gap-3">
             <div className={`w-10 h-10 rounded-full ${current?.color} flex items-center justify-center text-white font-bold text-sm`}>
               {current?.user.avatar}
             </div>
             <div>
               <div className="text-sm font-medium text-white">{current?.user.name}</div>
-              <div className="text-xs text-surface-400">{current?.user.email}</div>
+              <div className="text-xs text-slate-400">{current?.user.email}</div>
             </div>
           </div>
           <div className="mt-2 flex items-center gap-3 text-xs">
             <span className="text-amber-400">⭐ {current?.user.xp.toLocaleString()} XP</span>
-            <span className="text-emerald-400">Lv.{current?.user.level}</span>
+            <span className="text-blue-400">Lv.{current?.user.level}</span>
             <span className="text-orange-400">🔥 {current?.user.streak}d</span>
           </div>
         </div>
 
         {/* Role Switcher */}
         <div className="space-y-1">
-          <div className="text-[10px] font-bold text-surface-500 mb-2 tracking-wider">SWITCH ROLE:</div>
+          <div className="text-[10px] font-bold text-slate-500 mb-2 tracking-wider">SWITCH ROLE:</div>
           {roles.map(({ value, label, color }) => (
             <button
               key={value}
@@ -121,7 +121,7 @@ function DevModeSwitcher({
               className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                 currentRole === value 
                   ? `${color} text-white` 
-                  : 'bg-surface-800 text-surface-300 hover:bg-surface-700'
+                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
               }`}
             >
               <span className={`w-2 h-2 rounded-full ${currentRole === value ? 'bg-white' : color}`} />
@@ -132,31 +132,31 @@ function DevModeSwitcher({
         </div>
 
         {/* Quick Stats */}
-        <div className="mt-4 pt-3 border-t border-surface-800">
-          <div className="text-[10px] font-bold text-surface-500 mb-2 tracking-wider">QUICK STATS:</div>
+        <div className="mt-4 pt-3 border-t border-slate-800">
+          <div className="text-[10px] font-bold text-slate-500 mb-2 tracking-wider">QUICK STATS:</div>
           <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="bg-surface-800 rounded px-2 py-1.5">
-              <div className="text-surface-500 text-[10px]">Trades</div>
+            <div className="bg-slate-800 rounded px-2 py-1.5">
+              <div className="text-slate-500 text-[10px]">Trades</div>
               <div className="text-white font-medium">{current?.user.totalTrades}</div>
             </div>
-            <div className="bg-surface-800 rounded px-2 py-1.5">
-              <div className="text-surface-500 text-[10px]">Win Rate</div>
-              <div className="text-emerald-400 font-medium">{current?.user.winRate}%</div>
+            <div className="bg-slate-800 rounded px-2 py-1.5">
+              <div className="text-slate-500 text-[10px]">Win Rate</div>
+              <div className="text-blue-400 font-medium">{current?.user.winRate}%</div>
             </div>
-            <div className="bg-surface-800 rounded px-2 py-1.5">
-              <div className="text-surface-500 text-[10px]">Badges</div>
+            <div className="bg-slate-800 rounded px-2 py-1.5">
+              <div className="text-slate-500 text-[10px]">Badges</div>
               <div className="text-amber-400 font-medium">{current?.user.badges.length}</div>
             </div>
-            <div className="bg-surface-800 rounded px-2 py-1.5">
-              <div className="text-surface-500 text-[10px]">Journals</div>
+            <div className="bg-slate-800 rounded px-2 py-1.5">
+              <div className="text-slate-500 text-[10px]">Journals</div>
               <div className="text-blue-400 font-medium">{current?.user.journalsWritten}</div>
             </div>
           </div>
         </div>
 
         {/* Login Info */}
-        <div className="mt-3 p-2 bg-surface-800/50 rounded text-[10px] text-surface-500">
-          <div className="font-medium text-surface-400 mb-1">Login:</div>
+        <div className="mt-3 p-2 bg-slate-800/50 rounded text-[10px] text-slate-500">
+          <div className="font-medium text-slate-400 mb-1">Login:</div>
           <div className="font-mono">{current?.user.email}</div>
           <div className="font-mono">{current?.user.password}</div>
         </div>

@@ -112,14 +112,14 @@ export function calcTraderGrade(
     journalScore * 0.2 +
     habitScore * 0.2
 
-  if (weighted >= 90) return { grade: 'A+', color: 'text-emerald-400' }
-  if (weighted >= 80) return { grade: 'A', color: 'text-emerald-400' }
-  if (weighted >= 70) return { grade: 'B+', color: 'text-cyan-400' }
-  if (weighted >= 60) return { grade: 'B', color: 'text-cyan-400' }
-  if (weighted >= 50) return { grade: 'C+', color: 'text-amber-400' }
-  if (weighted >= 40) return { grade: 'C', color: 'text-amber-400' }
-  if (weighted >= 30) return { grade: 'D', color: 'text-orange-400' }
-  return { grade: 'F', color: 'text-red-400' }
+  if (weighted >= 90) return { grade: 'A+', color: 'text-blue-600' }
+  if (weighted >= 80) return { grade: 'A', color: 'text-blue-600' }
+  if (weighted >= 70) return { grade: 'B+', color: 'text-blue-500' }
+  if (weighted >= 60) return { grade: 'B', color: 'text-blue-500' }
+  if (weighted >= 50) return { grade: 'C+', color: 'text-amber-500' }
+  if (weighted >= 40) return { grade: 'C', color: 'text-amber-500' }
+  if (weighted >= 30) return { grade: 'D', color: 'text-orange-500' }
+  return { grade: 'F', color: 'text-red-500' }
 }
 
 // Compute all metrics at once

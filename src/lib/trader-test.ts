@@ -4,6 +4,7 @@ export interface Question {
   id: number
   text: string
   options: string[]
+  dimension: 'discipline' | 'intuition' | 'risk' | 'patience' | 'dummy'
 }
 
 export interface PersonalityResult {
@@ -28,49 +29,74 @@ export type DimScores = {
 
 export const QUESTIONS: Question[] = [
   // Discipline (Q1–Q10)
-  { id: 1,  text: 'Khi thị trường biến động mạnh, bạn thường:', options: ['Bám sát kế hoạch đã đề ra', 'Điều chỉnh nhẹ rồi tiếp tục', 'Thay đổi chiến thuật theo thị trường', 'Theo cảm xúc lúc đó'] },
-  { id: 2,  text: 'Bạn đặt SL/TP trước khi vào lệnh:', options: ['Luôn luôn luôn', 'Thường xuyên', 'Thỉnh thoảng', 'Hiếm khi'] },
-  { id: 3,  text: 'Sau 3 lệnh thua liên tiếp, bạn:', options: ['Dừng hẳn, review lại', 'Giảm lot size xuống', 'Tìm lệnh ngược để gỡ', 'Tăng lot để gỡ nhanh'] },
-  { id: 4,  text: 'Bạn có quy tắc risk management rõ ràng:', options: ['Có, viết ra và tuân thủ', 'Có trong đầu nhưng không viết', 'Nắm ý chính thôi', 'Không có quy tắc cụ thể'] },
-  { id: 5,  text: 'Khi thấy cơ hội "sure thing", bạn:', options: ['Vẫn kiểm tra theo checklist', 'Tăng lot một chút', 'Vào ngay không nghĩ nhiều', 'All-in vì cơ hội hiếm'] },
-  { id: 6,  text: 'Bạn ghi chép journal sau mỗi session:', options: ['Chi tiết, có phân tích', 'Ngắn gọn, ghi kết quả', 'Thỉnh thoảng nhớ thì ghi', 'Không bao giờ'] },
-  { id: 7,  text: 'Số lệnh tối đa bạn trade trong 1 ngày:', options: ['Có giới hạn nghiêm ngặt', 'Khoảng 3–5 lệnh', 'Tùy tâm trạng', 'Không giới hạn'] },
-  { id: 8,  text: 'Khi trade đang lãi, bạn:', options: ['Chốt đúng kế hoạch', 'Chốt sớm cho chắc', 'Chạy trail stop', 'Giữ hy vọng lãi thêm'] },
-  { id: 9,  text: 'Bạn review trading plan bao lâu một lần:', options: ['Hàng ngày', 'Hàng tuần', 'Hàng tháng', 'Chỉ khi thua nhiều'] },
-  { id: 10, text: 'Bạn tuân thủ "không trade trong tin tức lớn":', options: ['Tuyệt đối', 'Thường xuyên', 'Thỉnh thoảng quên', 'Tin tức = cơ hội'] },
+  { id: 1,  dimension: 'discipline', text: 'Khi thị trường biến động mạnh, bạn thường:', options: ['Bám sát kế hoạch đã đề ra', 'Điều chỉnh nhẹ rồi tiếp tục', 'Thay đổi chiến thuật theo thị trường', 'Theo cảm xúc lúc đó'] },
+  { id: 2,  dimension: 'discipline', text: 'Bạn đặt SL/TP trước khi vào lệnh:', options: ['Luôn luôn luôn', 'Thường xuyên', 'Thỉnh thoảng', 'Hiếm khi'] },
+  { id: 3,  dimension: 'discipline', text: 'Sau 3 lệnh thua liên tiếp, bạn:', options: ['Dừng hẳn, review lại', 'Giảm lot size xuống', 'Tìm lệnh ngược để gỡ', 'Tăng lot để gỡ nhanh'] },
+  { id: 4,  dimension: 'discipline', text: 'Bạn có quy tắc risk management rõ ràng:', options: ['Có, viết ra và tuân thủ', 'Có trong đầu nhưng không viết', 'Nắm ý chính thôi', 'Không có quy tắc cụ thể'] },
+  { id: 5,  dimension: 'discipline', text: 'Khi thấy cơ hội "sure thing", bạn:', options: ['Vẫn kiểm tra theo checklist', 'Tăng lot một chút', 'Vào ngay không nghĩ nhiều', 'All-in vì cơ hội hiếm'] },
+  { id: 6,  dimension: 'discipline', text: 'Bạn ghi chép journal sau mỗi session:', options: ['Chi tiết, có phân tích', 'Ngắn gọn, ghi kết quả', 'Thỉnh thoảng nhớ thì ghi', 'Không bao giờ'] },
+  { id: 7,  dimension: 'discipline', text: 'Số lệnh tối đa bạn trade trong 1 ngày:', options: ['Có giới hạn nghiêm ngặt', 'Khoảng 3–5 lệnh', 'Tùy tâm trạng', 'Không giới hạn'] },
+  { id: 8,  dimension: 'discipline', text: 'Khi trade đang lãi, bạn:', options: ['Chốt đúng kế hoạch', 'Chốt sớm cho chắc', 'Chạy trail stop', 'Giữ hy vọng lãi thêm'] },
+  { id: 9,  dimension: 'discipline', text: 'Bạn review trading plan bao lâu một lần:', options: ['Hàng ngày', 'Hàng tuần', 'Hàng tháng', 'Chỉ khi thua nhiều'] },
+  { id: 10, dimension: 'discipline', text: 'Bạn tuân thủ "không trade trong tin tức lớn":', options: ['Tuyệt đối', 'Thường xuyên', 'Thỉnh thoảng quên', 'Tin tức = cơ hội'] },
+  
   // Intuition (Q11–Q20)
-  { id: 11, text: 'Bạn ra quyết định trade dựa trên:', options: ['Phân tích kỹ thuật chi tiết', 'Kết hợp chart + linh cảm', 'Cảm giác thị trường', 'Theo đám đông'] },
-  { id: 12, text: 'Khi chart "nói" khác với phân tích, bạn:', options: ['Tin phân tích 100%', 'Cân nhắc cả hai', 'Tin linh cảm hơn', 'Bỏ qua cả hai'] },
-  { id: 13, text: 'Bạn có thể "cảm nhận" đảo chiều trước khi xảy ra:', options: ['Không, chỉ tin data', 'Đôi khi có linh cảm', 'Thường xuyên', 'Luôn tin vào linh cảm'] },
-  { id: 14, text: 'Khi thấy pattern không quen, bạn:', options: ['Bỏ qua, chỉ trade pattern quen', 'Quan sát thêm', 'Thử lệnh nhỏ', 'Vào luôn vì spidey sense'] },
-  { id: 15, text: 'Bạn tin vào "gut feeling" trong trading:', options: ['Không bao giờ', 'Đôi khi tham khảo', 'Thường xuyên', 'Là yếu tố quyết định'] },
-  { id: 16, text: 'Bạn nhận ra market sentiment thay đổi khi nào:', options: ['Khi data cho thấy', 'Trước data một chút', 'Sớm hơn hầu hết người', 'Tự nhiên biết được'] },
-  { id: 17, text: 'Bạn trade tốt nhất trong trạng thái:', options: ['Tỉnh táo, phân tích', 'Thư giãn, flow', 'Cảm xúc mạnh', 'Không để ý'] },
-  { id: 18, text: 'Khi market "im lặng", bạn:', options: ['Đợi tín hiệu rõ ràng', 'Cảm nhận sức ép tích tụ', 'Muốn vào lệnh cho có', 'Không quan tâm'] },
-  { id: 19, text: 'Bạn có trải nghiệm "déjà vu" với chart:', options: ['Không', 'Đôi khi', 'Thường xuyên', 'Rất hay gặp'] },
-  { id: 20, text: 'Bạn chọn thời điểm vào lệnh dựa trên:', options: ['Setup kỹ thuật rõ ràng', 'Chart + linh cảm kết hợp', 'Cảm giác thời điểm đúng', 'Ngẫu nhiên'] },
+  { id: 11, dimension: 'intuition', text: 'Bạn ra quyết định trade dựa trên:', options: ['Phân tích kỹ thuật chi tiết', 'Kết hợp chart + linh cảm', 'Cảm giác thị trường', 'Theo đám đông'] },
+  { id: 12, dimension: 'intuition', text: 'Khi chart "nói" khác với phân tích, bạn:', options: ['Tin phân tích 100%', 'Cân nhắc cả hai', 'Tin linh cảm hơn', 'Bỏ qua cả hai'] },
+  { id: 13, dimension: 'intuition', text: 'Bạn có thể "cảm nhận" đảo chiều trước khi xảy ra:', options: ['Không, chỉ tin data', 'Đôi khi có linh cảm', 'Thường xuyên', 'Luôn tin vào linh cảm'] },
+  { id: 14, dimension: 'intuition', text: 'Khi thấy pattern không quen, bạn:', options: ['Bỏ qua, chỉ trade pattern quen', 'Quan sát thêm', 'Thử lệnh nhỏ', 'Vào luôn vì spidey sense'] },
+  { id: 15, dimension: 'intuition', text: 'Bạn tin vào "gut feeling" trong trading:', options: ['Không bao giờ', 'Đôi khi tham khảo', 'Thường xuyên', 'Là yếu tố quyết định'] },
+  { id: 16, dimension: 'intuition', text: 'Bạn nhận ra market sentiment thay đổi khi nào:', options: ['Khi data cho thấy', 'Trước data một chút', 'Sớm hơn hầu hết người', 'Tự nhiên biết được'] },
+  { id: 17, dimension: 'intuition', text: 'Bạn trade tốt nhất trong trạng thái:', options: ['Tỉnh táo, phân tích', 'Thư giãn, flow', 'Cảm xúc mạnh', 'Không để ý'] },
+  { id: 18, dimension: 'intuition', text: 'Khi market "im lặng", bạn:', options: ['Đợi tín hiệu rõ ràng', 'Cảm nhận sức ép tích tụ', 'Muốn vào lệnh cho có', 'Không quan tâm'] },
+  { id: 19, dimension: 'intuition', text: 'Bạn có trải nghiệm "déjà vu" với chart:', options: ['Không', 'Đôi khi', 'Thường xuyên', 'Rất hay gặp'] },
+  { id: 20, dimension: 'intuition', text: 'Bạn chọn thời điểm vào lệnh dựa trên:', options: ['Setup kỹ thuật rõ ràng', 'Chart + linh cảm kết hợp', 'Cảm giác thời điểm đúng', 'Ngẫu nhiên'] },
+  
   // Risk Tolerance (Q21–Q30)
-  { id: 21, text: 'Risk tối đa bạn chấp nhận trên 1 lệnh:', options: ['<1% account', '1–2% account', '3–5% account', '>5% account'] },
-  { id: 22, text: 'Bạn sử dụng đòn bẩy (leverage) bao nhiêu:', options: ['1:1 – 1:10', '1:10 – 1:50', '1:50 – 1:100', '>1:100'] },
-  { id: 23, text: 'Khi account giảm 20%, bạn:', options: ['Dừng hoàn toàn, review', 'Giảm risk đáng kể', 'Tăng risk để gỡ', 'Gửi thêm tiền'] },
-  { id: 24, text: 'Bạn có bao nhiêu vị thế mở cùng lúc:', options: ['1–2', '3–5', '6–10', '>10'] },
-  { id: 25, text: 'Bạn trade loại tài sản nào:', options: ['Chỉ 1–2 quen thuộc', '3–5 loại', 'Bất cứ gì biến động', 'Tất cả mọi thứ'] },
-  { id: 26, text: 'Khi lệnh đang lỗ, bạn:', options: ['Cắt lỗ đúng SL', 'Mở vị thế ngược chiều', 'Nới SL ra', 'Xoá SL hy vọng quay lại'] },
-  { id: 27, text: 'Bạn cảm thấy thế nào về drawdown:', options: ['Không chấp nhận >10%', 'Chấp nhận tới 20%', 'Chấp nhận tới 30%', 'Drawdown = cơ hội'] },
-  { id: 28, text: 'Sau khi chốt lãi lớn, bạn:', options: ['Rút lợi nhuận', 'Tiếp tục trade bình thường', 'Tăng lot vì đang hot', 'All-in lần nữa'] },
-  { id: 29, text: 'Bạn có quỹ dự phòng riêng cho trading:', options: ['Có, tách biệt hoàn toàn', 'Có nhưng hay xài lẫn', 'Không cần', 'Toàn bộ account là dự phòng'] },
-  { id: 30, text: 'Mục tiêu lợi nhuận hàng tháng:', options: ['1–5% ổn định', '5–15%', '15–30%', '>30% hoặc không trade'] },
+  { id: 21, dimension: 'risk', text: 'Risk tối đa bạn chấp nhận trên 1 lệnh:', options: ['<1% account', '1–2% account', '3–5% account', '>5% account'] },
+  { id: 22, dimension: 'risk', text: 'Bạn sử dụng đòn bẩy (leverage) bao nhiêu:', options: ['1:1 – 1:10', '1:10 – 1:50', '1:50 – 1:100', '>1:100'] },
+  { id: 23, dimension: 'risk', text: 'Khi account giảm 20%, bạn:', options: ['Dừng hoàn toàn, review', 'Giảm risk đáng kể', 'Tăng risk để gỡ', 'Gửi thêm tiền'] },
+  { id: 24, dimension: 'risk', text: 'Bạn có bao nhiêu vị thế mở cùng lúc:', options: ['1–2', '3–5', '6–10', '>10'] },
+  { id: 25, dimension: 'risk', text: 'Bạn trade loại tài sản nào:', options: ['Chỉ 1–2 quen thuộc', '3–5 loại', 'Bất cứ gì biến động', 'Tất cả mọi thứ'] },
+  { id: 26, dimension: 'risk', text: 'Khi lệnh đang lỗ, bạn:', options: ['Cắt lỗ đúng SL', 'Mở vị thế ngược chiều', 'Nới SL ra', 'Xoá SL hy vọng quay lại'] },
+  { id: 27, dimension: 'risk', text: 'Bạn cảm thấy thế nào về drawdown:', options: ['Không chấp nhận >10%', 'Chấp nhận tới 20%', 'Chấp nhận tới 30%', 'Drawdown = cơ hội'] },
+  { id: 28, dimension: 'risk', text: 'Sau khi chốt lãi lớn, bạn:', options: ['Rút lợi nhuận', 'Tiếp tục trade bình thường', 'Tăng lot vì đang hot', 'All-in lần nữa'] },
+  { id: 29, dimension: 'risk', text: 'Bạn có quỹ dự phòng riêng cho trading:', options: ['Có, tách biệt hoàn toàn', 'Có nhưng hay xài lẫn', 'Không cần', 'Toàn bộ account là dự phòng'] },
+  { id: 30, dimension: 'risk', text: 'Mục tiêu lợi nhuận hàng tháng:', options: ['1–5% ổn định', '5–15%', '15–30%', '>30% hoặc không trade'] },
+  
   // Patience (Q31–Q40)
-  { id: 31, text: 'Bạn đợi setup hoàn hảo bao lâu:', options: ['Sẵn sàng đợi cả ngày', 'Vài giờ', 'Vài chục phút', 'Vào ngay khi có ý tưởng'] },
-  { id: 32, text: 'Khi không có setup, bạn:', options: ['Đóng chart, làm việc khác', 'Quan sát nhưng không vào', 'Tìm setup trên TF nhỏ hơn', 'Vào lệnh cho đỡ buồn'] },
-  { id: 33, text: 'Bạn giữ lệnh thắng bao lâu:', options: ['Đúng kế hoạch, có thể hàng ngày', 'Trail stop, để chạy', 'Chốt nhanh cho chắc', 'Chốt ngay khi thấy lãi'] },
-  { id: 34, text: 'Bạn trade timeframe nào chính:', options: ['D1/W1', 'H4/H1', 'M15/M5', 'M1/Tick'] },
-  { id: 35, text: 'Sau khi vào lệnh, bạn check chart:', options: ['Theo lịch trình định kỳ', 'Thỉnh thoảng', 'Thường xuyên', 'Liên tục không rời mắt'] },
-  { id: 36, text: 'Bạn có thể không trade cả tuần:', options: ['Dễ dàng, nếu không có setup', 'Khó nhưng làm được', 'Rất khó', 'Không bao giờ, phải có lệnh'] },
-  { id: 37, text: 'Khi market sideways, bạn:', options: ['Đợi patiently', 'Vẽ S/R chờ breakout', 'Scalping trong range', 'Bực mình, muốn action'] },
-  { id: 38, text: 'Bạn chuẩn bị trước session bao lâu:', options: ['30+ phút review kỹ', '10–15 phút', 'Nhanh lướt qua', 'Không chuẩn bị'] },
-  { id: 39, text: 'Bạn có "fear of missing out" khi:', options: ['Hiếm khi', 'Đôi khi thấy người khác lãi', 'Thường xuyên', 'Luôn luôn'] },
-  { id: 40, text: 'Mục tiêu trading trong 1 năm:', options: ['Phát triển kỹ năng ổn định', 'Lợi nhuận ổn định', 'Nhân đôi account', 'Giàu nhanh'] },
+  { id: 31, dimension: 'patience', text: 'Bạn đợi setup hoàn hảo bao lâu:', options: ['Sẵn sàng đợi cả ngày', 'Vài giờ', 'Vài chục phút', 'Vào ngay khi có ý tưởng'] },
+  { id: 32, dimension: 'patience', text: 'Khi không có setup, bạn:', options: ['Đóng chart, làm việc khác', 'Quan sát nhưng không vào', 'Tìm setup trên TF nhỏ hơn', 'Vào lệnh cho đỡ buồn'] },
+  { id: 33, dimension: 'patience', text: 'Bạn giữ lệnh thắng bao lâu:', options: ['Đúng kế hoạch, có thể hàng ngày', 'Trail stop, để chạy', 'Chốt nhanh cho chắc', 'Chốt ngay khi thấy lãi'] },
+  { id: 34, dimension: 'patience', text: 'Bạn trade timeframe nào chính:', options: ['D1/W1', 'H4/H1', 'M15/M5', 'M1/Tick'] },
+  { id: 35, dimension: 'patience', text: 'Sau khi vào lệnh, bạn check chart:', options: ['Theo lịch trình định kỳ', 'Thỉnh thoảng', 'Thường xuyên', 'Liên tục không rời mắt'] },
+  { id: 36, dimension: 'patience', text: 'Bạn có thể không trade cả tuần:', options: ['Dễ dàng, nếu không có setup', 'Khó nhưng làm được', 'Rất khó', 'Không bao giờ, phải có lệnh'] },
+  { id: 37, dimension: 'patience', text: 'Khi market sideways, bạn:', options: ['Đợi patiently', 'Vẽ S/R chờ breakout', 'Scalping trong range', 'Bực mình, muốn action'] },
+  { id: 38, dimension: 'patience', text: 'Bạn chuẩn bị trước session bao lâu:', options: ['30+ phút review kỹ', '10–15 phút', 'Nhanh lướt qua', 'Không chuẩn bị'] },
+  { id: 39, dimension: 'patience', text: 'Bạn có "fear of missing out" khi:', options: ['Hiếm khi', 'Đôi khi thấy người khác lãi', 'Thường xuyên', 'Luôn luôn'] },
+  { id: 40, dimension: 'patience', text: 'Mục tiêu trading trong 1 năm:', options: ['Phát triển kỹ năng ổn định', 'Lợi nhuận ổn định', 'Nhân đôi account', 'Giàu nhanh'] },
+
+  // Dummy / Bait Questions (Q41–Q60)
+  { id: 41, dimension: 'dummy', text: 'Bạn có tin rằng AI có thể dự đoán 100% thị trường?', options: ['Có, hoàn toàn tin', 'Đang phát triển đến đó', 'Không bao giờ có thể', 'Không quan tâm'] },
+  { id: 42, dimension: 'dummy', text: 'Màu sắc yêu thích của bạn khi xem biểu đồ:', options: ['Xanh/Đỏ truyền thống', 'Đen/Trắng tối giản', 'Neon Cyberpunk', 'Tùy theo tâm trạng'] },
+  { id: 43, dimension: 'dummy', text: 'Bạn thường nghe nhạc gì khi trading?', options: ['Nhạc không lời/Lo-fi', 'Nhạc sôi động', 'Không nghe gì để tập trung', 'Podcast tài chính'] },
+  { id: 44, dimension: 'dummy', text: 'Bạn có tin vào phong thủy trong trading không?', options: ['Có, rất quan trọng', 'Một chút cho an tâm', 'Không tin', 'Vừa tin vừa không'] },
+  { id: 45, dimension: 'dummy', text: 'Bạn thích trade ở đâu nhất?', options: ['Phòng làm việc riêng', 'Quán cà phê sôi động', 'Bất cứ đâu có laptop', 'Trên giường'] },
+  { id: 46, dimension: 'dummy', text: 'Bạn có dùng nhiều màn hình không?', options: ['1 màn hình duy nhất', '2 màn hình', '3 màn hình trở lên', 'Chỉ dùng điện thoại'] },
+  { id: 47, dimension: 'dummy', text: 'Thời gian nào bạn cảm thấy minh mẫn nhất?', options: ['Sáng sớm', 'Chiều muộn', 'Đêm khuya', 'Lúc nào cũng vậy'] },
+  { id: 48, dimension: 'dummy', text: 'Bạn có thường xuyên thay đổi broker không?', options: ['Chung thủy với 1 broker', 'Dùng 2-3 cái song song', 'Hay thay đổi khi có promo', 'Chưa bao giờ để ý'] },
+  { id: 49, dimension: 'dummy', text: 'Bạn nghĩ gì về "Trading là một trò chơi"?', options: ['Đúng, trò chơi xác suất', 'Không, là công việc nghiêm túc', 'Vừa là game vừa là nghề', 'Chỉ là cách kiếm tiền'] },
+  { id: 50, dimension: 'dummy', text: 'Bạn có dùng các bot tín hiệu trả phí không?', options: ['Đã từng và thấy hiệu quả', 'Đã từng và thấy lừa đảo', 'Chưa bao giờ', 'Đang tự code bot riêng'] },
+  { id: 51, dimension: 'dummy', text: 'Trang phục khi trade của bạn thường là:', options: ['Đồ ngủ cho thoải mái', 'Đồ đi làm chỉn chu', 'Bất cứ thứ gì', 'Không quan trọng'] },
+  { id: 52, dimension: 'dummy', text: 'Bạn có thường xuyên xem livestream trading không?', options: ['Hàng ngày', 'Thỉnh thoảng giải trí', 'Không bao giờ', 'Tự mình livestream'] },
+  { id: 53, dimension: 'dummy', text: 'Bạn nghĩ gì về Crypto so với Forex?', options: ['Crypto tiềm năng hơn', 'Forex ổn định hơn', 'Cả hai như nhau', 'Không quan tâm Crypto'] },
+  { id: 54, dimension: 'dummy', text: 'Số vốn khởi đầu lý tưởng theo bạn là:', options: ['Dưới $1000', '$1000 - $10,000', 'Trên $10,000', 'Không giới hạn'] },
+  { id: 55, dimension: 'dummy', text: 'Bạn có tin vào "luật hoa quả" trong trading?', options: ['Có, trade bẩn sẽ mất', 'Không, market là data', 'Tin một chút', 'Chưa nghĩ tới'] },
+  { id: 56, dimension: 'dummy', text: 'Bạn thích phong cách nào hơn?', options: ['Cẩn thận, tỉ mỉ', 'Nhanh nhẹn, chớp nhoáng', 'Đơn giản, hiệu quả', 'Phức tạp, chuyên sâu'] },
+  { id: 57, dimension: 'dummy', text: 'Bạn có hay đọc sách về tâm lý trader?', options: ['Rất nhiều', 'Vài cuốn nổi tiếng', 'Chưa đọc bao giờ', 'Chỉ xem video tóm tắt'] },
+  { id: 58, dimension: 'dummy', text: 'Bạn cảm thấy thế nào khi thấy người khác khoe lãi?', options: ['Mừng cho họ', 'Thấy áp lực', 'Nghi ngờ là fake', 'Bình thường'] },
+  { id: 59, dimension: 'dummy', text: 'Bạn có dùng trà hay cà phê khi trade?', options: ['Cà phê đặc', 'Trà thanh tịnh', 'Nước lọc thôi', 'Nước tăng lực'] },
+  { id: 60, dimension: 'dummy', text: 'Nếu được chọn 1 siêu năng lực trade, bạn chọn:', options: ['Nhìn thấy tương lai 5 phút', 'Không bao giờ biết sợ', 'Tính toán siêu tốc', 'Kiên nhẫn vô hạn'] },
 ]
 
 // ── 16 Archetypes (D-I-R-P: low/high each) ────────────────────────────────────
@@ -96,15 +122,26 @@ const ARCHETYPES: Record<Key, Omit<PersonalityResult, 'dims'>> = {
   'low-low-low-low': { archetype: 'the-fish', title: 'Con Cá', emoji: '🐟', description: 'Thiếu mọi yếu tố — nhưng ĐÂY LÀ ĐIỂM XUẤT PHÁT. Ai cũng bắt đầu từ đây. Điều quan trọng là bạn đang làm test này!', strengths: ['Đang tự nhận thức', 'Muốn cải thiện', 'Mở lòng với học hỏi', 'Chưa có thói quen xấu'], weaknesses: ['Thiếu kỷ luật', 'Không linh cảm', 'Không quản lý rủi ro', 'Thiếu kiên nhẫn'], tips: ['Bắt đầu với 1 thói quen: VIẾT JOURNAL', 'Học 1 strategy → practice 100 lần', 'Demo account ít nhất 3 tháng', 'Đọc "Trading in the Zone"'], famousTrader: 'Mark Douglas (tác giả)', coachingEmphasis: 'Xây nền tảng — journal, 1 strategy, demo account 3 tháng' },
 }
 
-export function calculatePersonality(answers: number[]): PersonalityResult {
-  const sum = (start: number, end: number) =>
-    answers.slice(start, end).reduce((a, b) => a + b, 0)
+export function calculatePersonality(shuffledQuestions: Question[], answers: number[]): PersonalityResult {
+  // Map answers back to original dimensions
+  const scores: Record<string, number> = {
+    discipline: 0,
+    intuition: 0,
+    risk: 0,
+    patience: 0
+  }
+
+  shuffledQuestions.forEach((q, idx) => {
+    if (q.dimension !== 'dummy') {
+      scores[q.dimension] += answers[idx]
+    }
+  })
 
   const dims: DimScores = {
-    discipline: Math.round((sum(0, 10) / 30) * 10),
-    intuition:  Math.round((sum(10, 20) / 30) * 10),
-    risk:       Math.round((sum(20, 30) / 30) * 10),
-    patience:   Math.round((sum(30, 40) / 30) * 10),
+    discipline: Math.round((scores.discipline / 30) * 10),
+    intuition:  Math.round((scores.intuition / 30) * 10),
+    risk:       Math.round((scores.risk / 30) * 10),
+    patience:   Math.round((scores.patience / 30) * 10),
   }
 
   const d: Dim = dims.discipline >= 5 ? 'high' : 'low'

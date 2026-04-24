@@ -23,7 +23,7 @@ export default function ClientLayout({
       case 'admin': return 'bg-purple-100 text-purple-700'
       case 'pro': return 'bg-amber-100 text-amber-700'
       case 'newbie': return 'bg-blue-100 text-blue-700'
-      default: return 'bg-emerald-100 text-emerald-700'
+      default: return 'bg-blue-100 text-blue-700'
     }
   }
 
@@ -36,13 +36,13 @@ export default function ClientLayout({
         <div className="max-w-6xl mx-auto px-6">
           <div className="flex items-center justify-between h-14">
             <Link href="/home" className="text-xl j-heading flex items-center gap-2 group">
-              <div className="w-7 h-7 rounded-lg bg-[#059669] flex items-center justify-center text-white group-hover:scale-110 transition-transform shadow-sm">
+              <div className="w-7 h-7 rounded-lg bg-[#2563eb] flex items-center justify-center text-white group-hover:scale-110 transition-transform shadow-sm">
                 <Zap size={16} fill="currentColor" />
               </div>
               <span className="text-slate-900">VFPilot</span>
             </Link>
             
-            <nav className="hidden md:flex items-center gap-8">
+            <nav className="hidden md:flex items-center gap-4 lg:gap-8">
               <HeaderLink href="/home" active={pathname === '/home'}>Dashboard</HeaderLink>
               <HeaderLink href="/journal" active={pathname === '/journal'}>Journal</HeaderLink>
               <HeaderLink href="/arcade" active={pathname === '/arcade'}>Arcade</HeaderLink>
@@ -56,7 +56,7 @@ export default function ClientLayout({
                   <span className="text-slate-700">{user.xp.toLocaleString()}</span>
                 </div>
                 <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100">
-                  <Trophy size={14} className="text-[#059669]" />
+                  <Trophy size={14} className="text-[#2563eb]" />
                   <span className="text-slate-700">Lv.{user.level}</span>
                 </div>
                 <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100">
@@ -109,12 +109,12 @@ function HeaderLink({ href, active, children }: { href: string; active: boolean;
     <Link 
       href={href} 
       className={`text-[11px] font-bold uppercase tracking-[0.2em] transition-all relative py-2 ${
-        active ? 'text-[#059669]' : 'text-slate-700 hover:text-slate-900'
+        active ? 'text-[#2563eb]' : 'text-slate-700 hover:text-slate-900'
       }`}
     >
       {children}
       {active && (
-        <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#059669] rounded-full" />
+        <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[#2563eb] rounded-full" />
       )}
     </Link>
   )

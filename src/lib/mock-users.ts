@@ -428,13 +428,13 @@ export const MOCK_PRO: MockUser = {
 // ============================================
 
 export const FEATURE_REQUIREMENTS: Record<string, { xp?: number; level?: number; badge?: string; desc: string }> = {
-  'habits': { xp: 100, level: 1, desc: 'Đạt 100 XP' },
-  'ai_coach': { xp: 300, level: 2, badge: 'first_journal', desc: 'Viết 1 journal + 300 XP' },
-  'learning': { xp: 500, level: 3, desc: 'Đạt 500 XP' },
-  'predictions': { xp: 800, level: 4, desc: 'Đạt 800 XP' },
-  'games': { xp: 600, level: 3, desc: 'Đạt 600 XP' },
-  'ib_program': { xp: 1000, level: 5, desc: 'Đạt 1000 XP' },
-  'pro_analytics': { xp: 3000, level: 8, badge: 'streak_21_days', desc: 'Streak 21 ngày + 3000 XP' },
+  'habits': { xp: 100, level: 1, desc: 'Reach 100 XP' },
+  'ai_coach': { xp: 300, level: 2, badge: 'first_journal', desc: 'Write 1 Journal + 300 XP' },
+  'learning': { xp: 500, level: 3, desc: 'Reach 500 XP' },
+  'predictions': { xp: 800, level: 4, desc: 'Reach 800 XP' },
+  'games': { xp: 600, level: 3, desc: 'Reach 600 XP' },
+  'ib_program': { xp: 1000, level: 5, desc: 'Reach 1000 XP' },
+  'pro_analytics': { xp: 3000, level: 8, badge: 'streak_21_days', desc: '21-Day Streak + 3000 XP' },
 }
 
 // ============================================
@@ -465,7 +465,7 @@ export function canAccessFeature(user: MockUser, feature: string): boolean {
 
 export function getUnlockRequirement(feature: string): string {
   const req = FEATURE_REQUIREMENTS[feature]
-  return req ? req.desc : 'Liên hệ admin'
+  return req ? req.desc : 'Contact Admin'
 }
 
 export function getNextUnlock(user: MockUser): { feature: string; requirement: string } | null {

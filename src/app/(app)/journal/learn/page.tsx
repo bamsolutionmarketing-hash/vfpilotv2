@@ -47,19 +47,19 @@ export default function LearnPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
-            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest border border-emerald-100">
+            <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest border border-blue-100">
               Tactical Education
             </span>
           </div>
           <h1 className="text-5xl j-heading text-slate-900">
-            Lesson <span className="text-emerald-500">Library</span>
+            Intelligence <span className="text-blue-600">Base</span>
           </h1>
           <p className="text-slate-500 text-lg font-medium max-w-xl">
             Master the psychological and strategic protocols of professional mission execution.
           </p>
         </div>
         <div className="text-right shrink-0">
-          <div className="text-[10px] font-black text-emerald-500 uppercase tracking-widest mb-1">+10 XP per session</div>
+          <div className="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-1">+10 XP per session</div>
           <div className="text-2xl font-black text-slate-900">{progress.read} <span className="text-slate-300">/ {progress.total}</span></div>
         </div>
       </div>
@@ -68,14 +68,14 @@ export default function LearnPage() {
       <div className="bg-white border border-slate-100 rounded-[2rem] p-8 shadow-sm">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <GraduationCap className="text-emerald-500" size={20} />
+            <GraduationCap className="text-blue-600" size={20} />
             <span className="text-[10px] font-black text-slate-900 uppercase tracking-widest">Mastery Progress</span>
           </div>
-          <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">{progress.percentage}% Synced</span>
+          <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest">{progress.percentage}% Synced</span>
         </div>
         <div className="h-2.5 bg-slate-50 rounded-full overflow-hidden border border-slate-100">
           <div 
-            className="h-full bg-emerald-500 rounded-full transition-all duration-1000"
+            className="h-full bg-blue-600 rounded-full transition-all duration-1000"
             style={{ width: `${progress.percentage}%` }}
           />
         </div>
@@ -92,7 +92,7 @@ export default function LearnPage() {
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search tactical protocols, psychology, or risk management..."
-            className="w-full pl-12 pr-6 py-4 rounded-2xl bg-slate-50 border-none text-slate-900 placeholder-slate-300 text-xs font-bold focus:ring-2 focus:ring-emerald-400 transition-all"
+            className="w-full pl-12 pr-6 py-4 rounded-2xl bg-slate-50 border-none text-slate-900 placeholder-slate-300 text-xs font-bold focus:ring-2 focus:ring-blue-500 transition-all"
           />
         </div>
 
@@ -104,7 +104,7 @@ export default function LearnPage() {
             </div>
             <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar px-1">
               <button onClick={() => setCat('all')}
-                className={`flex items-center gap-2 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${cat === 'all' ? 'bg-slate-900 text-white shadow-lg' : 'bg-white text-slate-400 border border-slate-100 hover:border-emerald-200 hover:text-emerald-600'}`}>
+                className={`flex items-center gap-2 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${cat === 'all' ? 'bg-slate-900 text-white shadow-lg' : 'bg-white text-slate-400 border border-slate-100 hover:border-blue-200 hover:text-blue-600'}`}>
                 <GraduationCap size={14} /> ALL
               </button>
               {[
@@ -118,7 +118,7 @@ export default function LearnPage() {
                 const Icon = c.icon
                 return (
                   <button key={c.id} onClick={() => setCat(c.id as any)}
-                    className={`flex items-center gap-2 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${cat === c.id ? 'bg-slate-900 text-white shadow-lg' : 'bg-white text-slate-400 border border-slate-100 hover:border-emerald-200 hover:text-emerald-600'}`}>
+                    className={`flex items-center gap-2 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${cat === c.id ? 'bg-slate-900 text-white shadow-lg' : 'bg-white text-slate-400 border border-slate-100 hover:border-blue-200 hover:text-blue-600'}`}>
                     <Icon size={14} /> {c.label}
                   </button>
                 )
@@ -136,7 +136,7 @@ export default function LearnPage() {
                     onClick={() => setDifficulty(d)}
                     className={`px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${
                       difficulty === d 
-                        ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-200'
+                        ? 'bg-blue-600 text-white shadow-lg shadow-blue-200'
                         : 'bg-white text-slate-400 border border-slate-100 hover:bg-slate-50'
                     }`}
                   >
@@ -156,11 +156,11 @@ export default function LearnPage() {
       {/* Stats Matrix */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
-          { label: 'Beginner', count: beginnerLessons.length, color: 'text-emerald-500', bg: 'bg-emerald-50' },
+          { label: 'Beginner', count: beginnerLessons.length, color: 'text-blue-600', bg: 'bg-blue-50' },
           { label: 'Intermediate', count: intermediateLessons.length, color: 'text-blue-500', bg: 'bg-blue-50' },
           { label: 'Advanced', count: advancedLessons.length, color: 'text-purple-500', bg: 'bg-purple-50' },
         ].map(stat => (
-          <div key={stat.label} className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm flex items-center justify-between md:flex-col md:justify-center md:text-center group hover:border-emerald-200 transition-all">
+          <div key={stat.label} className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm flex items-center justify-between md:flex-col md:justify-center md:text-center group hover:border-blue-200 transition-all">
             <div className="order-2 md:order-1">
               <div className={`text-3xl font-black ${stat.color}`}>{stat.count}</div>
               <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">{stat.label}</div>
@@ -191,7 +191,7 @@ export default function LearnPage() {
             {beginnerLessons.length > 0 && (
               <div className="space-y-4">
                 <div className="flex items-center gap-3 ml-2">
-                  <div className="w-1.5 h-6 bg-emerald-500 rounded-full" />
+                  <div className="w-1.5 h-6 bg-blue-600 rounded-full" />
                   <h2 className="text-[10px] font-black text-slate-900 uppercase tracking-widest">
                     Foundational Protocols (1-50)
                   </h2>
@@ -251,14 +251,14 @@ export default function LearnPage() {
 // Lesson Card Component
 function LessonCard({ article }: { article: typeof ARTICLES[0] }) {
   const diffStyles = {
-    Beginner: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+    Beginner: 'bg-blue-50 text-blue-600 border-blue-100',
     Intermediate: 'bg-blue-50 text-blue-600 border-blue-100',
     Advanced: 'bg-purple-50 text-purple-600 border-purple-100',
   }
 
   return (
     <Link href={`/journal/learn/${article.slug}`}
-      className="block bg-white border border-slate-100 rounded-2xl p-5 hover:border-emerald-200 hover:shadow-md transition-all group">
+      className="block bg-white border border-slate-100 rounded-2xl p-5 hover:border-blue-200 hover:shadow-md transition-all group">
       <div className="flex items-start justify-between gap-6">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3 mb-2">
@@ -268,7 +268,7 @@ function LessonCard({ article }: { article: typeof ARTICLES[0] }) {
             <span className="w-1 h-1 bg-slate-200 rounded-full" />
             <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{CATEGORY_LABELS[article.category]}</span>
           </div>
-          <h3 className="text-lg font-bold text-slate-900 group-hover:text-emerald-600 transition-colors truncate">
+          <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
             {article.nameVi}
           </h3>
           <p className="text-xs text-slate-500 mt-2 line-clamp-1 font-medium italic">{article.excerpt}</p>

@@ -804,7 +804,7 @@ export default function ShortSqueezeJumperGame({
           <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Fuel</span>
           <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
             <div 
-              className={`h-full transition-all duration-300 ${state.fuel < 25 ? 'bg-red-500' : 'bg-emerald-500'}`}
+              className={`h-full transition-all duration-300 ${state.fuel < 25 ? 'bg-red-500' : 'bg-blue-600'}`}
               style={{ width: `${state.fuel}%` }}
             />
           </div>
@@ -852,7 +852,7 @@ export default function ShortSqueezeJumperGame({
             
             <button
               onClick={startGame}
-              className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-2xl transition-all shadow-xl shadow-emerald-500/30 active:scale-95 uppercase tracking-widest"
+              className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-2xl transition-all shadow-xl shadow-blue-500/30 active:scale-95 uppercase tracking-widest"
             >
               START MISSION →
             </button>
@@ -865,7 +865,7 @@ export default function ShortSqueezeJumperGame({
           <div className="text-center space-y-6 max-w-sm px-8 py-10">
             <div className="text-6xl">💥</div>
             <h2 className="text-3xl font-black text-slate-900 italic">MISSION ENDED</h2>
-            <div className="text-5xl font-black text-emerald-500">{state.height}m</div>
+            <div className="text-5xl font-black text-blue-600">{state.height}m</div>
             <p className="text-sm text-slate-500 font-medium">
               {state.height > 800 ? 'Absolute short squeeze master! You beat the whales!' : 
                state.height > 400 ? 'Not bad! Watch out for those accumulation zones next time.' : 
@@ -886,7 +886,7 @@ export default function ShortSqueezeJumperGame({
           </button>
           <button
             onTouchStart={(e) => { e.preventDefault(); handleJump() }}
-            className="w-20 h-20 rounded-full bg-emerald-500/90 shadow-xl shadow-emerald-500/30 text-sm font-black text-white active:bg-emerald-600 flex items-center justify-center"
+            className="w-20 h-20 rounded-full bg-blue-600/90 shadow-xl shadow-blue-500/30 text-sm font-black text-white active:bg-blue-700 flex items-center justify-center"
           >
             {state.jumpDelay > 0 ? '⏳' : 'BOOST'}
           </button>

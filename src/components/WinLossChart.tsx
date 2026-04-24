@@ -22,8 +22,8 @@ export default function WinLossChart({ data, height = 180, className = '' }: Win
   
   if (total === 0) {
     return (
-      <div className={`flex items-center justify-center text-surface-500 text-sm ${className}`} style={{ height }}>
-        Chưa có dữ liệu giao dịch
+      <div className={`flex items-center justify-center text-slate-500 text-sm ${className}`} style={{ height }}>
+        No trade data available
       </div>
     )
   }
@@ -44,17 +44,17 @@ export default function WinLossChart({ data, height = 180, className = '' }: Win
         <div className="flex flex-col items-center">
           <div className="relative">
             <div
-              className="w-16 rounded-t-lg bg-gradient-to-t from-emerald-600 to-emerald-400 transition-all duration-700 flex items-end justify-center pb-2"
+              className="w-16 rounded-t-lg bg-gradient-to-t from-blue-700 to-blue-500 transition-all duration-700 flex items-end justify-center pb-2"
               style={{ height: winHeight }}
             >
               <span className="text-lg font-bold text-white">{winCount}</span>
             </div>
             {/* Glow effect */}
-            <div className="absolute -inset-1 bg-emerald-500/20 rounded-t-lg blur-sm -z-10" />
+            <div className="absolute -inset-1 bg-blue-500/20 rounded-t-lg blur-sm -z-10" />
           </div>
           <div className="mt-2 text-center">
-            <div className="text-xs font-medium text-emerald-400">THẮNG</div>
-            <div className="text-[10px] text-surface-500">{winRate}%</div>
+            <div className="text-xs font-black text-blue-600 uppercase tracking-widest">WINS</div>
+            <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{winRate}%</div>
           </div>
         </div>
 
@@ -78,42 +78,42 @@ export default function WinLossChart({ data, height = 180, className = '' }: Win
             <div className="absolute -inset-1 bg-red-500/20 rounded-t-lg blur-sm -z-10" />
           </div>
           <div className="mt-2 text-center">
-            <div className="text-xs font-medium text-red-400">THUA</div>
-            <div className="text-[10px] text-surface-500">{100 - winRate}%</div>
+            <div className="text-xs font-black text-red-500 uppercase tracking-widest">LOSSES</div>
+            <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{100 - winRate}%</div>
           </div>
         </div>
       </div>
 
       {/* Win Rate Progress Bar */}
       <div className="mb-4">
-        <div className="flex justify-between text-xs text-surface-400 mb-1">
-          <span>Tỷ lệ thắng</span>
-          <span className={winRate >= 50 ? 'text-emerald-400' : 'text-amber-400'}>{winRate}%</span>
+        <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">
+          <span>Win Rate</span>
+          <span className={winRate >= 50 ? 'text-blue-600' : 'text-amber-500'}>{winRate}%</span>
         </div>
-        <div className="h-3 bg-surface-800 rounded-full overflow-hidden flex">
+        <div className="h-3 bg-slate-100 rounded-full overflow-hidden flex border border-slate-200">
           <div 
-            className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-700"
+            className="h-full bg-gradient-to-r from-blue-600 to-blue-400 transition-all duration-700 shadow-[0_0_10px_rgba(37,99,235,0.2)]"
             style={{ width: `${winRate}%` }}
           />
           <div 
-            className="h-full bg-gradient-to-r from-red-400 to-red-500 transition-all duration-700"
+            className="h-full bg-gradient-to-r from-red-400 to-red-600 transition-all duration-700"
             style={{ width: `${100 - winRate}%` }}
           />
         </div>
       </div>
 
       {/* Recent Trades Mini List */}
-      <div className="border-t border-surface-700 pt-3">
-        <div className="text-[10px] text-surface-500 mb-2 uppercase tracking-wider">Giao dịch gần đây</div>
-        <div className="space-y-1.5">
+      <div className="border-t border-slate-100 pt-4">
+        <div className="text-[9px] font-black text-slate-400 mb-3 uppercase tracking-[0.2em]">Live Session Data</div>
+        <div className="space-y-2">
           {recentTrades.map((trade, idx) => (
-            <div key={idx} className="flex items-center justify-between text-xs">
-              <span className="font-mono text-surface-400">{trade.symbol}</span>
+            <div key={idx} className="flex items-center justify-between text-xs font-bold">
+              <span className="font-black text-slate-900 tracking-tight">{trade.symbol}</span>
               <div className="flex items-center gap-2">
-                <span className={`font-medium ${trade.result === 'win' ? 'text-emerald-400' : 'text-red-400'}`}>
+                <span className={`${trade.result === 'win' ? 'text-blue-600' : 'text-red-500'}`}>
                   {trade.result === 'win' ? '+' : ''}{trade.actualRR}R
                 </span>
-                <span className={`w-2 h-2 rounded-full ${trade.result === 'win' ? 'bg-emerald-500' : 'bg-red-500'}`} />
+                <div className={`w-2 h-2 rounded-full ${trade.result === 'win' ? 'bg-blue-600' : 'bg-red-500'}`} />
               </div>
             </div>
           ))}
@@ -121,22 +121,22 @@ export default function WinLossChart({ data, height = 180, className = '' }: Win
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-surface-700">
+      <div className="grid grid-cols-3 gap-2 mt-6 pt-4 border-t border-slate-100">
         <div className="text-center">
-          <div className="text-xs font-bold text-surface-200">{total}</div>
-          <div className="text-[9px] text-surface-500">Tổng</div>
+          <div className="text-sm font-black text-slate-900 tracking-tighter">{total}</div>
+          <div className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Total</div>
         </div>
         <div className="text-center">
-          <div className="text-xs font-bold text-emerald-400">
+          <div className="text-sm font-black text-blue-600 tracking-tighter">
             {wins.reduce((sum, w) => sum + (w.actualRR || 0), 0).toFixed(1)}R
           </div>
-          <div className="text-[9px] text-surface-500">Lợi nhuận</div>
+          <div className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Yield</div>
         </div>
         <div className="text-center">
-          <div className="text-xs font-bold text-red-400">
+          <div className="text-sm font-black text-red-500 tracking-tighter">
             {losses.reduce((sum, l) => sum + Math.abs(l.actualRR || 0), 0).toFixed(1)}R
           </div>
-          <div className="text-[9px] text-surface-500">Lỗ</div>
+          <div className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Drawdown</div>
         </div>
       </div>
     </div>

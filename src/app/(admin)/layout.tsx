@@ -16,6 +16,9 @@ export default function AdminLayout({
                 VFPilot Admin
               </Link>
               <nav className="hidden md:flex items-center gap-4">
+                <Link href="/dashboard/competitions" className="text-surface-300 hover:text-white text-sm">
+                  Competitions
+                </Link>
                 <Link href="/admin/articles" className="text-surface-300 hover:text-white text-sm">
                   Articles
                 </Link>

@@ -23,9 +23,9 @@ interface BankruptScreenProps {
 }
 
 const XP_PACKAGES = [
-  { xp: 30,  vfc: 1_000, label: '1 lần Nhật ký',     hint: '≈ viết 1 journal' },
-  { xp: 60,  vfc: 2_000, label: '3 lần Nhật ký',     hint: '≈ 3 journal sessions' },
-  { xp: 90,  vfc: 3_000, label: 'Streak 2 ngày',      hint: '≈ 4+ ngày ghi chép đều' },
+  { xp: 25,  vfc: 500,   label: 'Quick Refuel',    hint: '≈ 1.5 journal logs' },
+  { xp: 50,  vfc: 1_000, label: 'Daily Mission',   hint: '≈ Full day routine' },
+  { xp: 100, vfc: 2_000, label: 'Elite Bundle',    hint: '≈ 2-day consistent streak' },
 ]
 
 export default function BankruptScreen({ userId, currentBalance, onConverted }: BankruptScreenProps) {
@@ -34,14 +34,14 @@ export default function BankruptScreen({ userId, currentBalance, onConverted }: 
   const [success, setSuccess] = useState(false)
   const availableXP = getAvailableXP()
 
-  const handleConvert = () => {
+  const handleConvert = async () => {
     setError(null)
-    const result = convertXPtoVFC(userId, selectedPackage.xp)
+    const result = await convertXPtoVFC(userId, selectedPackage.xp)
     if (result.success) {
       setSuccess(true)
       setTimeout(() => onConverted(result.newBalance), 1500)
     } else {
-      setError(result.error || 'Đổi thất bại.')
+      setError(result.error || 'Conversion failed.')
     }
   }
 
@@ -69,11 +69,11 @@ export default function BankruptScreen({ userId, currentBalance, onConverted }: 
               Bankrupt!
             </h1>
             <p className="text-slate-400 font-medium mt-2">
-              Vốn ảo của bạn đã cạn kiệt. Cần nạp thêm VFC để tiếp tục chơi.
+              Your virtual capital has been depleted. Top up VFC to continue playing.
             </p>
           </div>
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/20 border border-red-500/30 text-red-400 text-sm font-black">
-            <TrendingDown size={14} /> Số dư: {formatVFC(currentBalance)} VFC
+            <TrendingDown size={14} /> Balance: {formatVFC(currentBalance)} VFC
           </div>
         </div>
 
@@ -83,37 +83,37 @@ export default function BankruptScreen({ userId, currentBalance, onConverted }: 
             {/* XP Balance Header */}
             <div className="bg-slate-900 p-8 flex items-center justify-between">
               <div>
-                <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">XP Hiện có</div>
+                <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Current XP</div>
                 <div className="text-3xl font-black text-yellow-400 flex items-center gap-2">
                   <Zap size={24} /> {availableXP} XP
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">Tỉ lệ</div>
+                <div className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">Rate</div>
                 <div className="text-sm font-black text-slate-300">50 XP = 1,000 VFC</div>
               </div>
             </div>
 
             {/* Package Selector */}
             <div className="p-8 space-y-4">
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Chọn gói đổi</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Choose package</p>
               <div className="space-y-3">
                 {XP_PACKAGES.map(pkg => (
                   <button
                     key={pkg.xp}
                     onClick={() => { setSelectedPackage(pkg); setError(null) }}
-                    disabled={availableXP < pkg.xp}
+                    disabled={!userId.startsWith('admin-') && availableXP < pkg.xp}
                     className={`w-full flex items-center justify-between p-6 rounded-2xl border-2 transition-all ${
                       selectedPackage.xp === pkg.xp
-                        ? 'border-emerald-500 bg-emerald-50'
-                        : availableXP < pkg.xp
+                        ? 'border-blue-600 bg-blue-50'
+                        : (!userId.startsWith('admin-') && availableXP < pkg.xp)
                         ? 'border-slate-100 bg-slate-50 opacity-40 cursor-not-allowed'
                         : 'border-slate-100 hover:border-slate-200'
                     }`}
                   >
                     <div className="flex items-center gap-4">
                       <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                        selectedPackage.xp === pkg.xp ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'
+                        selectedPackage.xp === pkg.xp ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-400'
                       }`}>
                         <Coins size={18} />
                       </div>
@@ -125,7 +125,7 @@ export default function BankruptScreen({ userId, currentBalance, onConverted }: 
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-lg font-black text-emerald-600">+{formatVFC(pkg.vfc)} VFC</div>
+                      <div className="text-lg font-black text-blue-600">+{formatVFC(pkg.vfc)} VFC</div>
                     </div>
                   </button>
                 ))}
@@ -137,17 +137,23 @@ export default function BankruptScreen({ userId, currentBalance, onConverted }: 
                 </div>
               )}
 
+              {userId.startsWith('admin-') && (
+                <div className="p-4 rounded-2xl bg-purple-50 border border-purple-100 text-purple-600 text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                  <Zap size={14} /> Admin Bypass Active
+                </div>
+              )}
+
               <button
                 onClick={handleConvert}
-                disabled={!canAfford}
+                disabled={!userId.startsWith('admin-') && !canAfford}
                 className={`w-full py-5 rounded-2xl font-black uppercase tracking-widest transition-all text-sm flex items-center justify-center gap-3 ${
-                  canAfford
+                  (userId.startsWith('admin-') || canAfford)
                     ? 'bg-slate-900 text-white hover:scale-[1.02] shadow-xl shadow-slate-900/20 active:scale-95'
                     : 'bg-slate-100 text-slate-300 cursor-not-allowed'
                 }`}
               >
                 <RefreshCw size={18} />
-                Đổi {selectedPackage.xp} XP → {formatVFC(selectedPackage.vfc)} VFC
+                Convert {selectedPackage.xp} XP → {formatVFC(selectedPackage.vfc)} VFC
               </button>
             </div>
           </div>
@@ -158,15 +164,15 @@ export default function BankruptScreen({ userId, currentBalance, onConverted }: 
             className="bg-white rounded-[3rem] p-16 text-center space-y-4 shadow-2xl"
           >
             <div className="text-6xl">🎉</div>
-            <h3 className="text-2xl font-black text-slate-900">Nạp tiền thành công!</h3>
-            <p className="text-emerald-600 font-black">+{formatVFC(selectedPackage.vfc)} VFC đã vào ví</p>
+            <h3 className="text-2xl font-black text-slate-900">Top-up Successful!</h3>
+            <p className="text-blue-600 font-black">+{formatVFC(selectedPackage.vfc)} VFC added to wallet</p>
           </motion.div>
         )}
 
         {/* Go Earn XP Section */}
         <div className="bg-white/5 backdrop-blur-sm rounded-[2.5rem] p-8 space-y-4 border border-white/10">
           <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">
-            Hoặc kiếm thêm XP tại đây
+            Or earn more XP here
           </p>
           <div className="grid grid-cols-3 gap-4">
             <Link
@@ -175,18 +181,18 @@ export default function BankruptScreen({ userId, currentBalance, onConverted }: 
             >
               <BookOpen size={22} className="text-blue-400 group-hover:scale-110 transition-transform" />
               <div>
-                <div className="text-xs font-black">Nhật ký</div>
-                <div className="text-[9px] text-slate-400 font-bold">+20 XP/lần</div>
+                <div className="text-xs font-black">Journal</div>
+                <div className="text-[9px] text-slate-400 font-bold">+20 XP/entry</div>
               </div>
             </Link>
             <Link
               href="/journal/habits"
               className="flex flex-col items-center gap-3 p-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white transition-all text-center group"
             >
-              <Calendar size={22} className="text-emerald-400 group-hover:scale-110 transition-transform" />
+              <Calendar size={22} className="text-blue-400 group-hover:scale-110 transition-transform" />
               <div>
-                <div className="text-xs font-black">Thói quen</div>
-                <div className="text-[9px] text-slate-400 font-bold">+5 XP/ngày</div>
+                <div className="text-xs font-black">Habits</div>
+                <div className="text-[9px] text-slate-400 font-bold">+5 XP/day</div>
               </div>
             </Link>
             <Link
@@ -195,8 +201,8 @@ export default function BankruptScreen({ userId, currentBalance, onConverted }: 
             >
               <GraduationCap size={22} className="text-purple-400 group-hover:scale-110 transition-transform" />
               <div>
-                <div className="text-xs font-black">Học tập</div>
-                <div className="text-[9px] text-slate-400 font-bold">+15 XP/bài</div>
+                <div className="text-xs font-black">Learning</div>
+                <div className="text-[9px] text-slate-400 font-bold">+15 XP/lesson</div>
               </div>
             </Link>
           </div>

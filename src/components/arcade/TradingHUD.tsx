@@ -61,9 +61,9 @@ export default function TradingHUD({
 
           {/* Balance */}
           <div className="hidden sm:flex items-center gap-2 text-sm">
-            <Wallet size={16} className="text-emerald-400" />
+            <Wallet size={16} className="text-blue-400" />
             <span className="text-surface-400">Balance:</span>
-            <span className="font-mono font-bold text-emerald-400">
+            <span className="font-mono font-bold text-blue-400">
               ${balance.toLocaleString()}
             </span>
           </div>
@@ -102,22 +102,22 @@ export default function TradingHUD({
         {showPauseMenu && (
           <div className="absolute inset-0 bg-surface-900/90 backdrop-blur-sm flex items-center justify-center">
             <div className="glass rounded-2xl p-6 text-center space-y-4">
-              <h3 className="text-xl font-bold">Đã tạm dừng</h3>
+              <h3 className="text-xl font-bold">Paused</h3>
               <div className="flex gap-3">
                 <button
                   onClick={() => {
                     onResume?.()
                     setShowPauseMenu(false)
                   }}
-                  className="px-6 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-lg transition-colors"
+                  className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
                 >
-                  Tiếp tục
+                  Resume
                 </button>
                 <button
                   onClick={onSettings}
                   className="px-6 py-2 bg-surface-700 hover:bg-surface-600 text-white font-medium rounded-lg transition-colors"
                 >
-                  Cài đặt
+                  Settings
                 </button>
               </div>
             </div>
@@ -130,10 +130,10 @@ export default function TradingHUD({
         <button
           onClick={onBuy}
           disabled={disabled || isPaused}
-          className="py-4 bg-emerald-500/20 hover:bg-emerald-500/30 disabled:opacity-50 disabled:cursor-not-allowed text-emerald-400 font-bold rounded-xl transition-all active:scale-95"
+          className="py-4 bg-blue-600/20 hover:bg-blue-600/30 disabled:opacity-50 disabled:cursor-not-allowed text-blue-400 font-bold rounded-xl transition-all active:scale-95"
         >
           <div className="text-lg">📈 BUY</div>
-          <div className="text-xs font-normal opacity-70">Mua</div>
+          <div className="text-xs font-normal opacity-70">Long</div>
         </button>
 
         <button
@@ -142,7 +142,7 @@ export default function TradingHUD({
           className="py-4 bg-surface-700 hover:bg-surface-600 disabled:opacity-50 disabled:cursor-not-allowed text-surface-300 font-bold rounded-xl transition-all active:scale-95"
         >
           <div className="text-lg">⏸️ HOLD</div>
-          <div className="text-xs font-normal opacity-70">Giữ</div>
+          <div className="text-xs font-normal opacity-70">Skip</div>
         </button>
 
         <button
@@ -151,7 +151,7 @@ export default function TradingHUD({
           className="py-4 bg-red-500/20 hover:bg-red-500/30 disabled:opacity-50 disabled:cursor-not-allowed text-red-400 font-bold rounded-xl transition-all active:scale-95"
         >
           <div className="text-lg">📉 SELL</div>
-          <div className="text-xs font-normal opacity-70">Bán</div>
+          <div className="text-xs font-normal opacity-70">Short</div>
         </button>
       </div>
     </div>

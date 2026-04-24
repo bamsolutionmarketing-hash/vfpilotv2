@@ -23,12 +23,14 @@ export interface GameRound {
 }
 
 // ── GAME REGISTRY ─────────────────────────────────────────────────────────────
+
 export const IMPLEMENTED_GAMES = [
   'dead-cat-bounce',
   'short-squeeze-jumper',
   'trend-rider',
   'candle-match',
-  'margin-sweeper'
+  'margin-sweeper',
+  'time-traveler'
 ]
 
 export const GAME_REGISTRY: Map<string, GameConfig> = new Map()
@@ -164,7 +166,21 @@ registerGame({
 })
 
 registerGame({
-  slug: 'cooking-mama',
+  slug: 'time-traveler',
+  name: 'Time Traveler',
+  nameVi: 'Du Hành Thời Gian',
+  description: 'Giao dịch qua các kịch bản lịch sử thực tế. Bạn có bắt kịp con sóng?',
+  category: 'arcade',
+  icon: '⏳',
+  emoji: '⏳',
+  xpRange: [15, 25],
+  rounds: 1,
+  difficulty: 'medium',
+  requiresLevel: 1,
+})
+
+registerGame({
+  slug: 'order-kitchen',
   name: 'Order Kitchen',
   nameVi: 'Nhà Bếp Lệnh',
   description: 'Kéo lệnh BUY/SELL/HOLD đúng pattern trong thời gian.',
@@ -373,6 +389,8 @@ registerGame({
   difficulty: 'hard',
   requiresLevel: 6,
 })
+
+
 
 // ── Export Categories ─────────────────────────────────────────────────────────
 export const ALL_CATEGORIES: GameCategory[] = ['platformer', 'arcade', 'tycoon', 'rpg', 'rhythm']

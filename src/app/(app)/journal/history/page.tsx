@@ -35,16 +35,25 @@ const sampleEntries: HistoryEntry[] = MOCK_JOURNALS.map(j => ({
 }))
 
 const TYPE_BADGE: Record<string, { label: string; color: string }> = {
-  pre_trade: { label: 'PRE-MISSION', color: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
+  pre_trade: { label: 'PRE-MISSION', color: 'bg-blue-50 text-blue-600 border-blue-100' },
   post_trade: { label: 'POST-ANALYSIS', color: 'bg-blue-50 text-blue-600 border-blue-100' },
   daily: { label: 'DAILY INTEL', color: 'bg-purple-50 text-purple-600 border-purple-100' },
 }
 
+const EMOTION_MAP: Record<string, string> = {
+  confident: '🔥',
+  in_the_zone: '😊',
+  neutral: '😐',
+  frustrated: '😤',
+  anxious: '😨',
+  desperate: '😭',
+}
+
 function getPreviewText(entry: HistoryEntry): string {
   const c = entry.content
-  if (entry.type === 'pre_trade') return c.thesis || c.symbol || 'No content'
-  if (entry.type === 'post_trade') return c.lesson || c.symbol || 'No content'
-  return c.markets || c.tomorrow_focus || 'No content'
+  if (entry.type === 'pre_trade') return c.thesis || c.symbol || 'Operational Plan Initialized'
+  if (entry.type === 'post_trade') return c.lesson || c.symbol || 'Post-Mission Analysis'
+  return c.markets || c.tomorrow_focus || 'Market Intel Log'
 }
 
 function EntryCard({ entry }: { entry: HistoryEntry }) {
@@ -64,7 +73,9 @@ function EntryCard({ entry }: { entry: HistoryEntry }) {
           {badge.label}
         </span>
         <div className="flex items-center gap-2 flex-1 min-w-0">
-          <span className="text-xl group-hover:scale-110 transition-transform">{entry.content.emotion || '😐'}</span>
+          <span className="text-xl group-hover:scale-110 transition-transform">
+            {EMOTION_MAP[entry.content.emotion] || entry.content.emotion || '😐'}
+          </span>
           <span className="text-sm font-bold text-slate-700 truncate">{preview}</span>
         </div>
         <div className="flex flex-col items-end shrink-0">
@@ -86,7 +97,7 @@ function EntryCard({ entry }: { entry: HistoryEntry }) {
                     <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Asset Protocol</div>
                     <div className="text-sm font-black text-slate-900 flex items-center gap-2">
                       {entry.content.symbol} 
-                      <span className={`text-[10px] px-2 py-0.5 rounded ${entry.content.direction === 'LONG' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
+                      <span className={`text-[10px] px-2 py-0.5 rounded ${entry.content.direction === 'LONG' ? 'bg-blue-50 text-blue-600' : 'bg-red-50 text-red-600'}`}>
                         {entry.content.direction}
                       </span>
                     </div>
@@ -103,7 +114,7 @@ function EntryCard({ entry }: { entry: HistoryEntry }) {
                   </div>
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
                     <div className="text-[8px] font-bold text-slate-400 uppercase">TP</div>
-                    <div className="text-[11px] font-black text-emerald-500">{entry.content.tp_price}</div>
+                    <div className="text-[11px] font-black text-blue-600">{entry.content.tp_price}</div>
                   </div>
                 </div>
               </div>
@@ -130,7 +141,7 @@ function EntryCard({ entry }: { entry: HistoryEntry }) {
                 <div className="flex items-center gap-6">
                   <div>
                     <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Mission Result</div>
-                    <div className={`text-xl font-black ${entry.content.result === 'win' ? 'text-emerald-500' : 'text-red-500'}`}>
+                    <div className={`text-xl font-black ${entry.content.result === 'win' ? 'text-blue-600' : 'text-red-500'}`}>
                       {entry.content.result?.toUpperCase() || 'N/A'}
                     </div>
                   </div>
@@ -198,12 +209,12 @@ export default function HistoryPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
-            <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest border border-emerald-100">
-              Mission Archives
+            <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest border border-blue-100">
+              Operational Archives
             </span>
           </div>
           <h1 className="text-5xl j-heading text-slate-900">
-            Log <span className="text-emerald-500">History</span>
+            Log <span className="text-blue-600">History</span>
           </h1>
           <p className="text-slate-500 text-lg font-medium max-w-xl">
             A comprehensive record of your trading operations and strategic analysis.
@@ -246,7 +257,7 @@ export default function HistoryPage() {
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search logs by asset, setup, or keywords..."
-            className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-50 border-none text-slate-900 placeholder-slate-300 text-xs font-bold focus:ring-2 focus:ring-emerald-400 transition-all"
+            className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-50 border-none text-slate-900 placeholder-slate-300 text-xs font-bold focus:ring-2 focus:ring-blue-500 transition-all"
           />
         </div>
       </div>
@@ -256,7 +267,7 @@ export default function HistoryPage() {
         <div className="bg-white border border-slate-100 rounded-[2rem] p-8 shadow-sm">
           <div className="flex items-center justify-between mb-8">
             <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] flex items-center gap-2">
-              <Activity size={14} className="text-emerald-500" /> Psychological Distribution
+              <Activity size={14} className="text-blue-600" /> Behavioral Flux
             </h3>
             <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest">Rolling 30 Days</span>
           </div>
@@ -265,7 +276,7 @@ export default function HistoryPage() {
               <div key={emoji} className="flex flex-col items-center gap-2">
                 <div className="w-1.5 bg-slate-50 rounded-full h-16 relative overflow-hidden">
                   <div 
-                    className="absolute bottom-0 w-full bg-emerald-400 transition-all duration-1000" 
+                    className="absolute bottom-0 w-full bg-blue-600 transition-all duration-1000" 
                     style={{ height: `${[65, 80, 45, 30, 15, 10][i]}%`, opacity: (i+1)/6 }}
                   />
                 </div>

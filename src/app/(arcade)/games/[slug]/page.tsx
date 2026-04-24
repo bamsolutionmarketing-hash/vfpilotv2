@@ -7,6 +7,14 @@ import CandleChart from '@/components/arcade/CandleChart'
 import { useState, useEffect, useCallback } from 'react'
 import { fetchKlines, Candle, getGameDisplay } from '@/lib/arcade/market-engine'
 
+// Real Game Components
+import DeadCatBounceGame from '@/components/arcade/games/DeadCatBounceGame'
+import ShortSqueezeJumperGame from '@/components/arcade/games/ShortSqueezeJumperGame'
+import TrendRiderGame from '@/components/arcade/games/TrendRiderGame'
+import CandleMatchGame from '@/components/arcade/games/CandleMatchGame'
+import MarginSweeperGame from '@/components/arcade/games/MarginSweeperGame'
+import TimeTravelerGame from '@/components/arcade/games/TimeTravelerGame'
+
 // ── Simple Game Implementations ────────────────────────────────────────────────
 
 // Demo rhythm game
@@ -299,6 +307,23 @@ export default function GameDetailPage() {
 
   // Render appropriate game based on category
   const renderGame = (props: { onScore: (points: number) => void; onComplete: (score: number) => void; isPaused: boolean }) => {
+    // Specific implemented games
+    switch (game.slug) {
+      case 'dead-cat-bounce':
+        return <DeadCatBounceGame {...props} />
+      case 'short-squeeze-jumper':
+        return <ShortSqueezeJumperGame {...props} />
+      case 'trend-rider':
+        return <TrendRiderGame {...props} />
+      case 'candle-match':
+        return <CandleMatchGame {...props} />
+      case 'margin-sweeper':
+        return <MarginSweeperGame {...props} />
+      case 'time-traveler':
+        return <TimeTravelerGame {...props} />
+    }
+
+    // Fallback to category-based generic games
     switch (game.category) {
       case 'rhythm':
         return <RhythmGame {...props} />
@@ -311,7 +336,7 @@ export default function GameDetailPage() {
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
               <div className="text-4xl mb-4">🚧</div>
-              <p className="text-surface-400">Game đang phát triển</p>
+              <p className="text-surface-400">Game đang phát triển ({game.slug})</p>
             </div>
           </div>
         )

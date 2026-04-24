@@ -1,36 +1,25 @@
 // ── Arcade Wallet Engine — VFC (Virtual Finance Coins) ─────────────────────────
 // Shared capital pool used across ALL Trade Arcade games.
-// When bankrupt, users must earn XP in other sections to convert back to VFC.
+// Now backed by Supabase for secure P2P transfers and global sync.
+
+import { supabase } from '@/lib/supabase/client'
 
 // ── Constants ──────────────────────────────────────────────────────────────────
-// Design Goal:
-// - Non-journaling player: runs out in ~15-25 games (~1.5 hrs active play)
-// - Journal once (20 XP): earns back ~1,300 VFC ≈ 2-3 easy games
-// - Full day routine (50 XP cap): earns ~1,650 VFC ≈ 3-4 easy games
-export const VFC_STARTING_BALANCE = 3_000    // enough for ~6-20 games depending on skill
-export const VFC_MIN_BET = 50               // Easy bet minimum
-export const XP_TO_VFC_RATE = 1_000 / 30   // 30 XP = 1,000 VFC (1 journal write ≈ 667 VFC)
+export const VFC_STARTING_BALANCE = 2_000
+export const VFC_MIN_BET = 100
+export const XP_TO_VFC_RATE = 20
 export const VFC_CURRENCY = 'VFC'
-export const DAILY_XP_CAP = 50             // Max XP/day → max 1,667 VFC/day from journaling
+export const DAILY_XP_CAP = 50
 
-// ── Bet Configuration by Difficulty ───────────────────────────────────────────
-// House edge: players need 75%+ accuracy to win (not 80%)
-// At average 40% win rate:
-//   Easy  → net ≈ -190 VFC/game  → 3,000 drains in ~16 games
-//   Medium → net ≈ -430 VFC/game → 3,000 drains in ~7 games  
-//   Hard  → net ≈ -950 VFC/game → 3,000 drains in ~3 games
 export const BET_CONFIG = {
-  easy:   { bet: 50,  winPayout: 80,   label: 'Dễ' },           // net +30 on win
-  medium: { bet: 100, winPayout: 170,  label: 'Trung bình' },   // net +70 on win
-  hard:   { bet: 200, winPayout: 350,  label: 'Khó' },          // net +150 on win
+  easy:   { bet: 100, winPayout: 160,  label: 'Dễ' },
+  medium: { bet: 250, winPayout: 425,  label: 'Trung bình' },
+  hard:   { bet: 500, winPayout: 900,  label: 'Khó' },
 } as const
 
 export type GameDifficulty = keyof typeof BET_CONFIG
 
 // ── Payout Multiplier by Accuracy ─────────────────────────────────────────────
-// 75%+   → full win payout  (threshold reduced to 75% from 80% to feel more attainable)
-// 50-74% → break-even only  (get bet back, no profit)
-// <50%   → full loss
 export function calculatePayout(
   difficulty: GameDifficulty,
   accuracy: number
@@ -39,31 +28,17 @@ export function calculatePayout(
   const netWin = config.winPayout - config.bet
 
   if (accuracy >= 75) {
-    return {
-      outcome: 'win',
-      vfcDelta: netWin,
-      label: `+${netWin} VFC`,
-    }
+    return { outcome: 'win', vfcDelta: netWin, label: `+${netWin} VFC` }
   } else if (accuracy >= 50) {
-    return {
-      outcome: 'partial',
-      vfcDelta: 0,
-      label: '±0 VFC (Hòa vốn)',
-    }
+    return { outcome: 'partial', vfcDelta: 0, label: '±0 VFC (Hòa vốn)' }
   } else {
-    return {
-      outcome: 'loss',
-      vfcDelta: -config.bet,
-      label: `-${config.bet} VFC`,
-    }
+    return { outcome: 'loss', vfcDelta: -config.bet, label: `-${config.bet} VFC` }
   }
 }
 
-// ── Storage Keys ───────────────────────────────────────────────────────────────
-const WALLET_KEY = 'vf_arcade_wallet'
-const XP_BALANCE_KEY = 'vf_xp_balance' // mirror of the real XP system for arcade use
+// ── Storage Keys (Fallback) ───────────────────────────────────────────────────
+const XP_BALANCE_KEY = 'vf_xp_balance'
 
-// ── Wallet Interface ───────────────────────────────────────────────────────────
 export interface ArcadeWallet {
   userId: string
   balance: number
@@ -73,20 +48,28 @@ export interface ArcadeWallet {
   lastUpdated: number
 }
 
-// ── Get Wallet ─────────────────────────────────────────────────────────────────
-export function getWallet(userId: string): ArcadeWallet {
-  try {
-    const raw = localStorage.getItem(WALLET_KEY)
-    if (!raw) return createWallet(userId)
-    const wallets: Record<string, ArcadeWallet> = JSON.parse(raw)
-    return wallets[userId] ?? createWallet(userId)
-  } catch {
-    return createWallet(userId)
-  }
-}
+// ── Get Wallet (Async) ─────────────────────────────────────────────────────────
+export async function getWallet(userId: string): Promise<ArcadeWallet> {
+  // 1. Try Supabase
+  const { data, error } = await supabase
+    .from('arcade_wallets')
+    .select('*')
+    .eq('user_id', userId)
+    .single()
 
-function createWallet(userId: string): ArcadeWallet {
-  const wallet: ArcadeWallet = {
+  if (data) {
+    return {
+      userId: data.user_id,
+      balance: data.balance ?? VFC_STARTING_BALANCE,
+      totalWon: data.total_won ?? 0,
+      totalLost: data.total_lost ?? 0,
+      gamesPlayed: data.games_played ?? 0,
+      lastUpdated: data.updated_at ? new Date(data.updated_at).getTime() : Date.now(),
+    }
+  }
+
+  // 2. Create if not exists
+  const newWallet: ArcadeWallet = {
     userId,
     balance: VFC_STARTING_BALANCE,
     totalWon: 0,
@@ -94,113 +77,165 @@ function createWallet(userId: string): ArcadeWallet {
     gamesPlayed: 0,
     lastUpdated: Date.now(),
   }
-  saveWallet(wallet)
-  return wallet
-}
 
-function saveWallet(wallet: ArcadeWallet): void {
   try {
-    const raw = localStorage.getItem(WALLET_KEY)
-    const wallets: Record<string, ArcadeWallet> = raw ? JSON.parse(raw) : {}
-    wallets[wallet.userId] = { ...wallet, lastUpdated: Date.now() }
-    localStorage.setItem(WALLET_KEY, JSON.stringify(wallets))
-  } catch {}
-}
-
-// ── Deduct Bet (call before game starts) ──────────────────────────────────────
-export function deductBet(
-  userId: string,
-  difficulty: GameDifficulty
-): { success: boolean; newBalance: number; betAmount: number } {
-  const wallet = getWallet(userId)
-  const betAmount = BET_CONFIG[difficulty].bet
-
-  // Admin bypass - unlimited play
-  if (userId.startsWith('admin-')) {
-    return { success: true, newBalance: wallet.balance, betAmount: 0 }
+    await supabase.from('arcade_wallets').insert({
+      user_id: userId,
+      balance: VFC_STARTING_BALANCE,
+      total_won: 0,
+      total_lost: 0,
+      games_played: 0
+    })
+  } catch (e) {
+    // Already exists or network error
   }
 
-  if (wallet.balance < betAmount) {
+  return newWallet
+}
+
+// ── Deduct Bet (Async) ────────────────────────────────────────────────────────
+export async function deductBet(
+  userId: string,
+  difficulty: GameDifficulty
+): Promise<{ success: boolean; newBalance: number; betAmount: number }> {
+  const betAmount = BET_CONFIG[difficulty].bet
+
+  // Admin bypass
+  if (userId.startsWith('admin-')) {
+    return { success: true, newBalance: 999999, betAmount: 0 }
+  }
+
+  // We use a transaction-like update with a filter to ensure balance doesn't go negative
+  const { data, error } = await supabase.rpc('deduct_vfc_safe', {
+    p_user_id: userId,
+    p_amount: betAmount
+  })
+
+  if (error || !data) {
+    // Fallback or detailed error
+    const wallet = await getWallet(userId)
     return { success: false, newBalance: wallet.balance, betAmount }
   }
 
-  wallet.balance -= betAmount
-  wallet.gamesPlayed += 1
-  saveWallet(wallet)
-
-  return { success: true, newBalance: wallet.balance, betAmount }
+  return { success: true, newBalance: data as number, betAmount }
 }
 
-// ── Credit Win / Record Loss (call after game ends) ────────────────────────────
-export function settleGame(
+// ── Spend VFC (Generic) ────────────────────────────────────────────────────────
+export async function spendVFC(userId: string, amount: number): Promise<{ success: boolean; newBalance: number }> {
+  if (userId.startsWith('admin-')) return { success: true, newBalance: 999999 }
+
+  const { data, error } = await supabase.rpc('deduct_vfc_safe', {
+    p_user_id: userId,
+    p_amount: amount
+  })
+
+  if (error || !data) {
+    const wallet = await getWallet(userId)
+    return { success: false, newBalance: wallet.balance }
+  }
+
+  return { success: true, newBalance: data as number }
+}
+
+// ── Settle Game (Async) ────────────────────────────────────────────────────────
+export async function settleGame(
   userId: string,
   difficulty: GameDifficulty,
   accuracy: number
-): { outcome: 'win' | 'partial' | 'loss'; vfcDelta: number; newBalance: number; label: string } {
-  const wallet = getWallet(userId)
+): Promise<{ outcome: 'win' | 'partial' | 'loss'; vfcDelta: number; newBalance: number; label: string }> {
   const { outcome, vfcDelta, label } = calculatePayout(difficulty, accuracy)
+  const config = BET_CONFIG[difficulty]
 
-  // Bet was already deducted, now credit winnings
-  // On win: credit back bet + profit (net = winPayout - bet)
-  // On partial: credit back bet (net = 0, already deducted)
-  // On loss: nothing more to do
+  let payout = 0
+  let winDelta = 0
+  let lossDelta = 0
 
   if (outcome === 'win') {
-    wallet.balance += BET_CONFIG[difficulty].winPayout // full payout credited
-    wallet.totalWon += BET_CONFIG[difficulty].winPayout - BET_CONFIG[difficulty].bet
+    payout = config.winPayout
+    winDelta = config.winPayout - config.bet
   } else if (outcome === 'partial') {
-    wallet.balance += BET_CONFIG[difficulty].bet // refund bet
+    payout = config.bet
   } else {
-    wallet.totalLost += BET_CONFIG[difficulty].bet
+    lossDelta = config.bet
   }
 
-  saveWallet(wallet)
+  const { data, error } = await supabase.rpc('settle_vfc_game', {
+    p_user_id: userId,
+    p_payout: payout,
+    p_win_delta: winDelta,
+    p_loss_delta: lossDelta
+  })
 
-  return { outcome, vfcDelta, newBalance: wallet.balance, label }
+  return { 
+    outcome, 
+    vfcDelta, 
+    newBalance: (data as number) || 0, 
+    label 
+  }
 }
 
-// ── Bankruptcy Check ───────────────────────────────────────────────────────────
-export function isBankrupt(userId: string): boolean {
+// ── Bankruptcy Check (Async) ───────────────────────────────────────────────────
+export async function isBankrupt(userId: string): Promise<boolean> {
   if (userId.startsWith('admin-')) return false
-  return getWallet(userId).balance < VFC_MIN_BET
+  const wallet = await getWallet(userId)
+  return wallet.balance < VFC_MIN_BET
 }
 
-// ── XP → VFC Conversion ────────────────────────────────────────────────────────
+// ── XP → VFC Conversion (Async) ────────────────────────────────────────────────
 export function getAvailableXP(): number {
   try {
     return parseInt(localStorage.getItem(XP_BALANCE_KEY) || '0')
-  } catch {
-    return 0
-  }
+  } catch { return 0 }
 }
 
-export function convertXPtoVFC(
+export async function convertXPtoVFC(
   userId: string,
   xpAmount: number
-): { success: boolean; vfcReceived: number; newBalance: number; error?: string } {
-  // Minimum 30 XP per conversion (= 1 journal write = 1,000 VFC)
+): Promise<{ success: boolean; vfcReceived: number; newBalance: number; error?: string }> {
   if (xpAmount < 30) {
-    return { success: false, vfcReceived: 0, newBalance: getWallet(userId).balance, error: 'Cần ít nhất 30 XP để đổi.' }
+    const wallet = await getWallet(userId)
+    return { success: false, vfcReceived: 0, newBalance: wallet.balance, error: 'Cần ít nhất 30 XP.' }
   }
 
   const available = getAvailableXP()
-  if (available < xpAmount) {
-    return { success: false, vfcReceived: 0, newBalance: getWallet(userId).balance, error: `Không đủ XP. Hiện có: ${available} XP.` }
+  const isAdmin = userId.startsWith('admin-')
+  const vfcReceived = Math.floor(xpAmount * XP_TO_VFC_RATE)
+
+  if (isAdmin) {
+    return { success: true, vfcReceived, newBalance: 999999 }
   }
 
-  const vfcReceived = Math.floor(xpAmount * XP_TO_VFC_RATE)
-  const wallet = getWallet(userId)
-  wallet.balance += vfcReceived
+  if (available < xpAmount) {
+    const wallet = await getWallet(userId)
+    return { success: false, vfcReceived: 0, newBalance: wallet.balance, error: 'Không đủ XP.' }
+  }
+  
+  const { data, error } = await supabase.rpc('add_vfc_safe', {
+    p_user_id: userId,
+    p_amount: vfcReceived
+  })
 
-  saveWallet(wallet)
+  if (error) {
+    const wallet = await getWallet(userId)
+    return { success: false, vfcReceived: 0, newBalance: wallet.balance, error: 'Lỗi hệ thống.' }
+  }
 
-  // Deduct XP
-  localStorage.setItem(XP_BALANCE_KEY, String(available - xpAmount))
+  // Deduct XP locally (only for non-admins)
+  if (!isAdmin) {
+    localStorage.setItem(XP_BALANCE_KEY, String(available - xpAmount))
+  }
 
-  return { success: true, vfcReceived, newBalance: wallet.balance }
+  return { success: true, vfcReceived, newBalance: data as number }
 }
 
-// ── Award XP to arcade pool (call from other sections) ──────────────────────────
+export async function addVFC(userId: string, amount: number): Promise<number> {
+  const { data } = await supabase.rpc('add_vfc_safe', {
+    p_user_id: userId,
+    p_amount: amount
+  })
+  return (data as number) || 0
+}
+
 export function awardXPToPool(xpAmount: number): void {
   try {
     const current = getAvailableXP()
@@ -208,19 +243,9 @@ export function awardXPToPool(xpAmount: number): void {
   } catch {}
 }
 
-// ── Format VFC display ─────────────────────────────────────────────────────────
 export function formatVFC(amount: number): string {
+  if (amount === undefined || amount === null || isNaN(amount)) return '0'
   if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(1)}M`
   if (amount >= 1_000) return `${(amount / 1_000).toFixed(1)}K`
   return amount.toString()
-}
-
-// ── Reset (dev only) ──────────────────────────────────────────────────────────
-export function resetWallet(userId: string): void {
-  try {
-    const raw = localStorage.getItem(WALLET_KEY)
-    const wallets: Record<string, ArcadeWallet> = raw ? JSON.parse(raw) : {}
-    delete wallets[userId]
-    localStorage.setItem(WALLET_KEY, JSON.stringify(wallets))
-  } catch {}
 }
