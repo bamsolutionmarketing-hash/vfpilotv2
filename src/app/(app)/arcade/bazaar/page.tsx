@@ -57,7 +57,7 @@ export default function BazaarPage() {
   const [acceptedBounties, setAcceptedBounties] = useState<string[]>([])
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false)
   const [selectedBounty, setSelectedBounty] = useState<Bounty | null>(null)
-  
+
   // New Unified State
   const [activeTab, setActiveTab] = useState<TabType>('contracts')
   const [activeFilter, setActiveFilter] = useState<FilterType>('all')
@@ -131,7 +131,7 @@ export default function BazaarPage() {
         .select('*, creator:user_profiles(display_name)')
         .in('status', ['open', 'verified'])
         .order('created_at', { ascending: false })
-      
+
       let combinedBounties = [...DEFAULT_BOUNTIES]
 
       if (data && data.length > 0) {
@@ -142,7 +142,7 @@ export default function BazaarPage() {
         }))
         combinedBounties = [...dbBounties, ...DEFAULT_BOUNTIES]
       }
-      
+
       setBounties(combinedBounties)
     } catch (e) {
       setBounties(DEFAULT_BOUNTIES)
@@ -165,7 +165,7 @@ export default function BazaarPage() {
   const filteredBounties = bounties.filter(b => {
     const matchesSearch = b.title.toLowerCase().includes(searchQuery.toLowerCase()) || b.description.toLowerCase().includes(searchQuery.toLowerCase())
     if (!matchesSearch) return false
-    
+
     if (activeFilter === 'all') return true
     return b.job_type === activeFilter
   })
@@ -204,7 +204,7 @@ export default function BazaarPage() {
                 </div>
               </div>
             </div>
-            
+
             {/* Dynamic CTA Button */}
             {activeTab === 'contracts' && (
               <button
@@ -219,19 +219,17 @@ export default function BazaarPage() {
 
         {/* Navigation Tabs */}
         <div className="flex flex-wrap items-center gap-4 p-2 bg-slate-200/50 rounded-full w-fit">
-          <button 
+          <button
             onClick={() => setActiveTab('contracts')}
-            className={`flex items-center gap-2 px-10 py-4 rounded-full text-sm font-black uppercase tracking-widest transition-all ${
-              activeTab === 'contracts' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
-            }`}
+            className={`flex items-center gap-2 px-10 py-4 rounded-full text-sm font-black uppercase tracking-widest transition-all ${activeTab === 'contracts' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
+              }`}
           >
             <Briefcase size={18} /> Contract Board
           </button>
-          <button 
+          <button
             onClick={() => setActiveTab('marketplace')}
-            className={`flex items-center gap-2 px-10 py-4 rounded-full text-sm font-black uppercase tracking-widest transition-all ${
-              activeTab === 'marketplace' ? 'bg-white text-purple-600 shadow-sm' : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
-            }`}
+            className={`flex items-center gap-2 px-10 py-4 rounded-full text-sm font-black uppercase tracking-widest transition-all ${activeTab === 'marketplace' ? 'bg-white text-purple-600 shadow-sm' : 'text-slate-500 hover:text-slate-900 hover:bg-white/50'
+              }`}
           >
             <ShoppingBag size={18} /> Item Shop
           </button>
@@ -240,24 +238,24 @@ export default function BazaarPage() {
         <div className="grid lg:grid-cols-12 gap-16">
           {/* Left: Main Content Section */}
           <div className="lg:col-span-8 space-y-12">
-            
+
             {activeTab === 'contracts' && (
               <div className="bg-white/40 p-8 lg:p-12 rounded-[4rem] border border-white shadow-sm space-y-8">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div className="flex items-center gap-6">
-                    <button 
+                    <button
                       onClick={() => setActiveFilter('all')}
                       className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all ${activeFilter === 'all' ? 'bg-slate-900 text-white' : 'text-slate-400 hover:bg-slate-100'}`}
                     >
                       All Contracts
                     </button>
-                    <button 
+                    <button
                       onClick={() => setActiveFilter('request')}
                       className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all ${activeFilter === 'request' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:bg-blue-50'}`}
                     >
                       Bounties
                     </button>
-                    <button 
+                    <button
                       onClick={() => setActiveFilter('service')}
                       className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all ${activeFilter === 'service' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:bg-emerald-50'}`}
                     >
@@ -283,10 +281,10 @@ export default function BazaarPage() {
                 ) : filteredBounties.length > 0 ? (
                   <div className="grid md:grid-cols-2 gap-6">
                     {filteredBounties.map(bounty => (
-                      <BountyCard 
-                        key={bounty.id} 
-                        bounty={bounty} 
-                        userId={userId} 
+                      <BountyCard
+                        key={bounty.id}
+                        bounty={bounty}
+                        userId={userId}
                         isAccepted={acceptedBounties.includes(bounty.id)}
                         onAccept={() => handleAccept(bounty.id)}
                         onSubmit={() => handleSubmitProof(bounty)}
@@ -322,32 +320,32 @@ export default function BazaarPage() {
                 </h2>
               </div>
 
-            <div className="space-y-4">
-              {syndicate_perks.map(item => (
-                <div key={item.id} className="group bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all space-y-4 relative">
-                  <div className="absolute top-4 right-4">
-                    <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-600 text-[8px] font-black uppercase tracking-widest animate-pulse">Operational</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className={`w-12 h-12 rounded-2xl ${item.bg} ${item.color} flex items-center justify-center`}>
-                      <item.icon size={24} />
+              <div className="space-y-4">
+                {syndicate_perks.map(item => (
+                  <div key={item.id} className="group bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all space-y-4 relative">
+                    <div className="absolute top-4 right-4">
+                      <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-600 text-[8px] font-black uppercase tracking-widest animate-pulse">Operational</span>
                     </div>
-                    <div className="text-right">
-                      <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Fee</div>
-                      <div className="text-xl font-black text-slate-900">{formatVFC(item.price)} VFC</div>
+                    <div className="flex items-center justify-between">
+                      <div className={`w-12 h-12 rounded-2xl ${item.bg} ${item.color} flex items-center justify-center`}>
+                        <item.icon size={24} />
+                      </div>
+                      <div className="text-right">
+                        <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Fee</div>
+                        <div className="text-xl font-black text-slate-900">{formatVFC(item.price)} VFC</div>
+                      </div>
                     </div>
+                    <div>
+                      <h4 className="font-black text-slate-900 uppercase italic">{item.name}</h4>
+                      <p className="text-[11px] font-medium text-slate-400 leading-relaxed mt-1">{item.desc}</p>
+                    </div>
+                    <button className="w-full py-3 rounded-2xl bg-blue-600 text-white font-black uppercase tracking-widest text-[10px] hover:scale-[1.02] active:scale-95 shadow-lg shadow-blue-200 transition-all">
+                      Activate Perk
+                    </button>
                   </div>
-                  <div>
-                    <h4 className="font-black text-slate-900 uppercase italic">{item.name}</h4>
-                    <p className="text-[11px] font-medium text-slate-400 leading-relaxed mt-1">{item.desc}</p>
-                  </div>
-                  <button className="w-full py-3 rounded-2xl bg-blue-600 text-white font-black uppercase tracking-widest text-[10px] hover:scale-[1.02] active:scale-95 shadow-lg shadow-blue-200 transition-all">
-                    Activate Perk
-                  </button>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
 
             {/* Top Intelligence Mercenaries */}
             <div className="bg-slate-900 rounded-[3rem] p-8 text-white space-y-8 shadow-2xl relative overflow-hidden border border-white/5">
@@ -359,7 +357,7 @@ export default function BazaarPage() {
                   <h3 className="text-xl font-black uppercase italic text-blue-400">Top Mercenaries</h3>
                   <p className="text-slate-500 text-[9px] font-black uppercase tracking-widest">Ranked by Intel VFC Earned</p>
                 </div>
-                
+
                 <div className="space-y-4">
                   {[
                     { name: 'GhostTrader', earned: '1.2M', rank: 1, color: 'text-amber-400' },
@@ -401,25 +399,25 @@ export default function BazaarPage() {
       />
 
       {selectedBounty && (
-        <SubmitProofModal 
-          isOpen={isSubmitModalOpen} 
-          onClose={() => setIsSubmitModalOpen(false)} 
-          bounty={selectedBounty} 
+        <SubmitProofModal
+          isOpen={isSubmitModalOpen}
+          onClose={() => setIsSubmitModalOpen(false)}
+          bounty={selectedBounty}
         />
       )}
     </div>
   )
 }
 
-function BountyCard({ 
-  bounty, 
-  userId, 
-  isAccepted, 
+function BountyCard({
+  bounty,
+  userId,
+  isAccepted,
   onAccept,
   onSubmit
-}: { 
-  bounty: Bounty; 
-  userId: string; 
+}: {
+  bounty: Bounty;
+  userId: string;
   isAccepted: boolean;
   onAccept: () => void;
   onSubmit: () => void;
@@ -427,7 +425,7 @@ function BountyCard({
   const isRequest = bounty.job_type === 'request'
   const accentColor = isRequest ? 'text-blue-600' : 'text-emerald-600'
   const bgBadge = isRequest ? 'bg-blue-50 text-blue-600' : 'bg-emerald-50 text-emerald-600'
-  
+
   return (
     <motion.div
       whileHover={{ y: -5 }}
@@ -463,27 +461,26 @@ function BountyCard({
         <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-300">
           <Clock size={12} /> {new Date(bounty.created_at).toLocaleDateString()}
         </div>
-        
+
         <div className="flex gap-2">
           {bounty.creator_id === userId ? (
             <button className="px-4 py-2 rounded-xl bg-slate-900 text-white text-[9px] font-black uppercase tracking-widest hover:bg-blue-600 transition-all flex items-center gap-2">
               Review (2) <ChevronRight size={12} />
             </button>
           ) : isAccepted ? (
-            <button 
+            <button
               onClick={onSubmit}
               className="px-4 py-2 rounded-xl bg-amber-50 text-amber-600 text-[9px] font-black uppercase tracking-widest hover:bg-amber-500 hover:text-white transition-all flex items-center gap-2 group border border-amber-100"
             >
               {isRequest ? 'Submit Proof' : 'Verify Delivery'} <ChevronRight size={12} className="group-hover:translate-x-1 transition-transform" />
             </button>
           ) : (
-            <button 
+            <button
               onClick={onAccept}
-              className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all flex items-center gap-2 group border shadow-sm ${
-                isRequest 
+              className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all flex items-center gap-2 group border shadow-sm ${isRequest
                   ? 'bg-blue-50 text-blue-600 border-blue-100 hover:bg-blue-600 hover:text-white'
                   : 'bg-emerald-50 text-emerald-600 border-emerald-100 hover:bg-emerald-600 hover:text-white'
-              }`}
+                }`}
             >
               {isRequest ? 'Accept Challenge' : 'Hire Mercenary'} <ChevronRight size={12} className="group-hover:translate-x-1 transition-transform" />
             </button>
@@ -498,7 +495,7 @@ function ItemMarketplace({ userId }: { userId: string }) {
   const [inventory, setInventory] = useState<InventoryItem[]>([])
   const [pendingSales, setPendingSales] = useState<string[]>([])
   const [prices, setPrices] = useState<Record<string, number>>({})
-  
+
   const refreshInventory = useCallback(() => {
     setInventory(getInventory(userId))
   }, [userId])
@@ -543,7 +540,7 @@ function ItemMarketplace({ userId }: { userId: string }) {
 
     const sellPrice = getDynamicPrice(item.basePrice, 'sell')
     setPendingSales(prev => [...prev, item.instanceId])
-    
+
     const waitTime = Math.floor(Math.random() * 10000) + 5000
 
     setTimeout(() => {
@@ -591,14 +588,13 @@ function ItemMarketplace({ userId }: { userId: string }) {
                       </div>
                     </div>
                   </div>
-                  <button 
+                  <button
                     onClick={() => handleSell(item)}
                     disabled={isPending}
-                    className={`px-5 py-2.5 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${
-                      isPending 
-                        ? 'bg-amber-500 text-white cursor-wait' 
+                    className={`px-5 py-2.5 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${isPending
+                        ? 'bg-amber-500 text-white cursor-wait'
                         : 'bg-blue-600 text-white hover:bg-blue-500'
-                    }`}
+                      }`}
                   >
                     {isPending ? 'Pending...' : 'Đăng bán'}
                   </button>
@@ -634,7 +630,7 @@ function ItemMarketplace({ userId }: { userId: string }) {
                   </div>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={() => handleBuy(item)}
                 className="px-6 py-3 rounded-2xl bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest hover:bg-emerald-600 transition-colors"
               >
@@ -648,16 +644,16 @@ function ItemMarketplace({ userId }: { userId: string }) {
   )
 }
 
-function CreateBountyModal({ 
-  isOpen, 
-  onClose, 
-  userId, 
+function CreateBountyModal({
+  isOpen,
+  onClose,
+  userId,
   jobType,
-  onSuccess 
-}: { 
-  isOpen: boolean; 
-  onClose: () => void; 
-  userId: string; 
+  onSuccess
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  userId: string;
   jobType: JobType;
   onSuccess: () => void;
 }) {
@@ -681,7 +677,7 @@ function CreateBountyModal({
     try {
       const rewardNum = parseInt(reward)
       const fullDesc = `${desc}\n\n[STRATEGIC DATA]\nTarget: ${asset}\nTimeframe: ${timeframe}\n${isRequest ? 'Required' : 'Providing'}: ${deliverables}`
-      
+
       const { error: dbError } = await supabase
         .from('bazaar_bounties')
         .insert({
@@ -818,7 +814,7 @@ function CreateBountyModal({
           >
             {isSubmitting ? 'Processing...' : (
               <>
-                {isRequest ? <Zap size={18} /> : <UserCheck size={18} />} 
+                {isRequest ? <Zap size={18} /> : <UserCheck size={18} />}
                 {isRequest ? 'Issue Intelligence Contract' : 'List Service & Find Clients'}
               </>
             )}
@@ -837,11 +833,11 @@ function SubmitProofModal({ isOpen, onClose, bounty }: { isOpen: boolean; onClos
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSubmitting(true)
-    
+
     try {
       const result = await submitBounty(bounty.id, bounty.creator_id, proof, [])
       if (result.error) throw new Error(result.error)
-      
+
       onClose()
       alert(isRequest ? 'Intel report submitted to Syndicate Command. AI Review in progress.' : 'Verification sent! Wait for the client to confirm.')
     } catch (err: any) {
